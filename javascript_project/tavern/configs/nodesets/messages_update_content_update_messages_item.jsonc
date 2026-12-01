@@ -72,32 +72,12 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose_item",
-        "to": "one_item",
-        "when": "era_tavern_messages_update_content_update_messages_item_choose_item_route == 'item'"
-      },
-      {
-        "from": "choose_item",
-        "to": "empty",
-        "when": "era_tavern_messages_update_content_update_messages_item_choose_item_route == 'done'"
-      },
-      [
-        "one_item",
-        "join_end"
-      ],
-      [
-        "empty",
-        "join_end"
-      ],
-      [
-        "start",
-        "choose_item"
-      ],
-      [
-        "join_end",
-        "end"
-      ]
+      {"from": "choose_item", "to": "one_item", "when": "era_tavern_messages_update_content_update_messages_item_choose_item_route == 'item'", "schedule": true, "transfer": true},
+      {"from": "choose_item", "to": "empty", "when": "era_tavern_messages_update_content_update_messages_item_choose_item_route == 'done'", "schedule": true, "transfer": true},
+      {"from": "one_item", "to": "join_end", "schedule": true, "transfer": true},
+      {"from": "empty", "to": "join_end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose_item", "schedule": true, "transfer": true},
+      {"from": "join_end", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

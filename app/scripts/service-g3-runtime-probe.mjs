@@ -488,8 +488,8 @@ async function probeWorkflowFrames(workflow) {
 
 const stagedWorkflow = await importGeneratedWorkflow();
 const workflow = stagedWorkflow.workflow;
-assert(workflow.VIBEFLOW_WORKFLOW_ABI === 'vibeflow.workflow.v12', 'Workflow ABI 不是 v12。');
-assert(workflow.VIBEFLOW_PLUGIN_ABI === 'vibeflow.plugin.v5', 'Plugin ABI 不是 v5。');
+assert(workflow.VIBEFLOW_WORKFLOW_ABI === 'vibeflow.workflow.v21', 'Workflow ABI 不是 v21。');
+assert(workflow.VIBEFLOW_PLUGIN_ABI === 'vibeflow.plugin.v6', 'Plugin ABI 不是 v6。');
 
 const report = {
   status: 'PASS',

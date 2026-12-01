@@ -75,26 +75,11 @@
       }
     ],
     "edges": [
-      [
-        "check_record",
-        "check_target"
-      ],
-      [
-        "check_target",
-        "encode_file"
-      ],
-      [
-        "encode_file",
-        "start_operation"
-      ],
-      [
-        "start",
-        "check_record"
-      ],
-      [
-        "start_operation",
-        "end"
-      ]
+      {"from": "check_record", "to": "check_target", "schedule": true, "transfer": true},
+      {"from": "check_target", "to": "encode_file", "schedule": true, "transfer": true},
+      {"from": "encode_file", "to": "start_operation", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_record", "schedule": true, "transfer": true},
+      {"from": "start_operation", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

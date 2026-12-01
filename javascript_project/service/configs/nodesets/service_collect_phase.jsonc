@@ -76,38 +76,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"unpack_service_state","schedule":true},
-      {
-        "from": "unpack_service_state",
-        "to": "receive_event",
-        "transfer": false
-      },
-      {
-        "from": "unpack_service_state",
-        "to": "reduce_collection",
-        "schedule": false
-      },
-      [
-        "receive_event",
-        "validate_transport"
-      ],
-      [
-        "validate_transport",
-        "reduce_collection"
-      ],
-      [
-        "reduce_collection",
-        "send_collection_control"
-      ],
-      {
-        "from": "send_collection_control",
-        "to": "end",
-        "transfer": false
-      },
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"unpack_service_state","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"receive_event","schedule":false},
-      {"from":"retain_host_resources","to":"send_collection_control","schedule":false}
+      {"from": "start", "to": "unpack_service_state", "schedule": true, "transfer": true},
+      {"from": "unpack_service_state", "to": "receive_event", "schedule": true, "transfer": false},
+      {"from": "unpack_service_state", "to": "reduce_collection", "schedule": false, "transfer": true},
+      {"from": "receive_event", "to": "validate_transport", "schedule": true, "transfer": true},
+      {"from": "validate_transport", "to": "reduce_collection", "schedule": true, "transfer": true},
+      {"from": "reduce_collection", "to": "send_collection_control", "schedule": true, "transfer": true},
+      {"from": "send_collection_control", "to": "end", "schedule": true, "transfer": false},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "unpack_service_state", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "receive_event", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "send_collection_control", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

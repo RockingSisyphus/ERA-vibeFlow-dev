@@ -45,42 +45,11 @@
         "id": "reject_pending_loop",
         "display_name": "逐项结束已失效作者的待确认请求",
         "description": "作者调用关闭后，每轮让一项仍在等待的操作以调用失效结束。全部处理完才进入参数解绑，保证没有作者提交永久等待。",
-        "requires": [
-          {
-            "type": "era.tavern.frame.functions_release.close_call",
-            "cardinality": "exactly_one",
-            "display_name": "结束作者调用并释放相关等待的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "era_tavern_flow_functions_release_reject_pending_loop_frame",
-            "type": "era.tavern.frame.functions_release.close_call",
-            "display_name": "结束作者调用并释放相关等待的处理进度及结果"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.functions_release_reject_pending_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.functions_release.close_call",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "era_tavern_flow_functions_release_reject_pending_loop_frame"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.functions_release.reject_pending_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.functions_release_reject_pending_item"
+        }
       },
       {
         "id": "reject_pending",
@@ -108,30 +77,12 @@
       }
     ],
     "edges": [
-      [
-        "close_call",
-        "reject_pending_loop"
-      ],
-      [
-        "reject_pending",
-        "unbind_context"
-      ],
-      [
-        "unbind_context",
-        "return_release"
-      ],
-      [
-        "reject_pending_loop",
-        "reject_pending"
-      ],
-      [
-        "start",
-        "close_call"
-      ],
-      [
-        "return_release",
-        "end"
-      ]
+      {"from": "close_call", "to": "reject_pending_loop", "schedule": true, "transfer": true},
+      {"from": "reject_pending", "to": "unbind_context", "schedule": true, "transfer": true},
+      {"from": "unbind_context", "to": "return_release", "schedule": true, "transfer": true},
+      {"from": "reject_pending_loop", "to": "reject_pending", "schedule": true, "transfer": true},
+      {"from": "start", "to": "close_call", "schedule": true, "transfer": true},
+      {"from": "return_release", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

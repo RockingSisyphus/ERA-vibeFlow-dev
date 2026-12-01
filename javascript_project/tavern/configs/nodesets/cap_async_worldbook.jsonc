@@ -117,70 +117,21 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose",
-        "to": "route_read__execute",
-        "when": "era_tavern_cap_async_worldbook_choose_route == 'read'"
-      },
-      [
-        "route_read__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_create__execute",
-        "when": "era_tavern_cap_async_worldbook_choose_route == 'create'"
-      },
-      [
-        "route_create__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_bind__execute",
-        "when": "era_tavern_cap_async_worldbook_choose_route == 'bind'"
-      },
-      [
-        "route_bind__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_replace_entries__execute",
-        "when": "era_tavern_cap_async_worldbook_choose_route == 'replace_entries'"
-      },
-      [
-        "route_replace_entries__return_result",
-        "join_return"
-      ],
-      [
-        "route_read__execute",
-        "route_read__return_result"
-      ],
-      [
-        "route_create__execute",
-        "route_create__return_result"
-      ],
-      [
-        "route_bind__read_back",
-        "route_bind__return_result"
-      ],
-      [
-        "route_bind__execute",
-        "route_bind__read_back"
-      ],
-      [
-        "route_replace_entries__execute",
-        "route_replace_entries__return_result"
-      ],
-      [
-        "start",
-        "choose"
-      ],
-      [
-        "join_return",
-        "end"
-      ]
+      {"from": "choose", "to": "route_read__execute", "when": "era_tavern_cap_async_worldbook_choose_route == 'read'", "schedule": true, "transfer": true},
+      {"from": "route_read__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_create__execute", "when": "era_tavern_cap_async_worldbook_choose_route == 'create'", "schedule": true, "transfer": true},
+      {"from": "route_create__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_bind__execute", "when": "era_tavern_cap_async_worldbook_choose_route == 'bind'", "schedule": true, "transfer": true},
+      {"from": "route_bind__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_replace_entries__execute", "when": "era_tavern_cap_async_worldbook_choose_route == 'replace_entries'", "schedule": true, "transfer": true},
+      {"from": "route_replace_entries__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "route_read__execute", "to": "route_read__return_result", "schedule": true, "transfer": true},
+      {"from": "route_create__execute", "to": "route_create__return_result", "schedule": true, "transfer": true},
+      {"from": "route_bind__read_back", "to": "route_bind__return_result", "schedule": true, "transfer": true},
+      {"from": "route_bind__execute", "to": "route_bind__read_back", "schedule": true, "transfer": true},
+      {"from": "route_replace_entries__execute", "to": "route_replace_entries__return_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

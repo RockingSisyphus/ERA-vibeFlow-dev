@@ -67,32 +67,12 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "await_due"
-      ],
-      {
-        "from": "await_due",
-        "to": "dispatch_due",
-        "when": "timer_wait_await_route == 'due'"
-      },
-      {
-        "from": "await_due",
-        "to": "cancelled",
-        "when": "timer_wait_await_route == 'cancelled'"
-      },
-      [
-        "dispatch_due",
-        "join"
-      ],
-      [
-        "cancelled",
-        "join"
-      ],
-      [
-        "join",
-        "end"
-      ]
+      {"from": "start", "to": "await_due", "schedule": true, "transfer": true},
+      {"from": "await_due", "to": "dispatch_due", "when": "timer_wait_await_route == 'due'", "schedule": true, "transfer": true},
+      {"from": "await_due", "to": "cancelled", "when": "timer_wait_await_route == 'cancelled'", "schedule": true, "transfer": true},
+      {"from": "dispatch_due", "to": "join", "schedule": true, "transfer": true},
+      {"from": "cancelled", "to": "join", "schedule": true, "transfer": true},
+      {"from": "join", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

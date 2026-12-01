@@ -77,42 +77,11 @@
         "id": "update_messages_loop",
         "display_name": "逐条整理本次消息批量修改",
         "description": "按本次更新清单，逐项合并需要保留的消息附加资料并记下影响范围。准备完后统一发起一次消息更新；本循环只整理清单，随后才等待保存及回读确认。",
-        "loop": {
-          "body": "era.tavern.flow.messages_update_content_update_messages_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.messages_update_content.choose_update",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "era_tavern_flow_messages_update_content_update_messages_loop_frame"
-            }
-          ]
-        },
-        "requires": [
-          {
-            "type": "era.tavern.frame.messages_update_content.choose_update",
-            "cardinality": "exactly_one",
-            "display_name": "准备并发起一次消息批量更新的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "era_tavern_flow_messages_update_content_update_messages_loop_frame",
-            "type": "era.tavern.frame.messages_update_content.choose_update",
-            "display_name": "准备并发起一次消息批量更新的处理进度及结果"
-          }
-        ],
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.messages_update_content.update_messages_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.messages_update_content_update_messages_item"
+        }
       },
       {
         "id": "start_operation",
@@ -128,44 +97,15 @@
       }
     ],
     "edges": [
-      [
-        "check_target",
-        "choose_update"
-      ],
-      {
-        "from": "choose_update",
-        "to": "select_single",
-        "when": "era_tavern_messages_update_content_choose_update_route == 'single'"
-      },
-      [
-        "select_single",
-        "join_update_messages_loop"
-      ],
-      {
-        "from": "choose_update",
-        "to": "select_many",
-        "when": "era_tavern_messages_update_content_choose_update_route == 'many'"
-      },
-      [
-        "select_many",
-        "join_update_messages_loop"
-      ],
-      [
-        "join_update_messages_loop",
-        "update_messages_loop"
-      ],
-      [
-        "update_messages_loop",
-        "start_operation"
-      ],
-      [
-        "start",
-        "check_target"
-      ],
-      [
-        "start_operation",
-        "end"
-      ]
+      {"from": "check_target", "to": "choose_update", "schedule": true, "transfer": true},
+      {"from": "choose_update", "to": "select_single", "when": "era_tavern_messages_update_content_choose_update_route == 'single'", "schedule": true, "transfer": true},
+      {"from": "select_single", "to": "join_update_messages_loop", "schedule": true, "transfer": true},
+      {"from": "choose_update", "to": "select_many", "when": "era_tavern_messages_update_content_choose_update_route == 'many'", "schedule": true, "transfer": true},
+      {"from": "select_many", "to": "join_update_messages_loop", "schedule": true, "transfer": true},
+      {"from": "join_update_messages_loop", "to": "update_messages_loop", "schedule": true, "transfer": true},
+      {"from": "update_messages_loop", "to": "start_operation", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_target", "schedule": true, "transfer": true},
+      {"from": "start_operation", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

@@ -45,45 +45,12 @@
       },
       {
         "id": "operation_loop",
-        "definition_id": "vibeflow.loop.while",
+        "definition_id": "era.service.loop.workflow_resource_candidate_identity.operation_loop",
         "display_name": "按业务顺序完成实际需要的酒馆操作",
         "description": "本步骤用于“为消息身份准备同一候选保存请求”：每次接回当前操作的实际结果后才准备下一项，保持原错误和取消处理；不预先并发所有可能操作。",
-        "requires": [
-          {
-            "type": "era.communication.candidate_identity.state",
-            "cardinality": "exactly_one",
-            "display_name": "本业务段的本地计算和酒馆操作进度"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "ready",
-            "type": "era.communication.candidate_identity.ready",
-            "display_name": "已完成全部酒馆操作的业务进度"
-          }
-        ],
-        "loop": {
-          "body": "era.communication.candidate_identity.step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.communication.candidate_identity.state",
-              "as": "state",
-              "update": "next_state"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "next_state",
-              "as": "ready"
-            }
-          ]
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.communication.candidate_identity.step"
         }
       },
       {
@@ -107,32 +74,15 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare","schedule":true},
-      {
-        "from": "prepare",
-        "to": "operation_loop",
-        "when": "needs_operation == 'call'"
-      },
-      {
-        "from": "prepare",
-        "to": "skip",
-        "when": "needs_operation == 'done'"
-      },
-      [
-        "operation_loop",
-        "finish"
-      ],
-      [
-        "skip",
-        "finish"
-      ],
-      [
-        "finish",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare","schedule":true},
-      {"from":"retain_host_resources","to":"operation_loop","schedule":false}
+      {"from": "start", "to": "prepare", "schedule": true, "transfer": true},
+      {"from": "prepare", "to": "operation_loop", "when": "needs_operation == 'call'", "schedule": true, "transfer": true},
+      {"from": "prepare", "to": "skip", "when": "needs_operation == 'done'", "schedule": true, "transfer": true},
+      {"from": "operation_loop", "to": "finish", "schedule": true, "transfer": true},
+      {"from": "skip", "to": "finish", "schedule": true, "transfer": true},
+      {"from": "finish", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "operation_loop", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

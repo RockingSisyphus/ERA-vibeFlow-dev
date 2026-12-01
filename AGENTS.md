@@ -39,24 +39,24 @@
 
 ## 当前开发协议
 
-采用 [人机协同开发协议](kernel/docs/user/profiles/collaborative.md)，按该文档规定的变更清单、架构审阅和人工批准顺序推进。
+本项目的工作流变更由执行者审阅并决定是否通过。执行结构变更仍按[协同开发协议](kernel/docs/user/profiles/collaborative.md)维护变更清单、在真实 Config 表达 planned 结构，并生成受影响完整工作流的 HTML。执行者核对入口、契约、边、资源归属与检查结果，解决阻断问题后直接实施。此项目约定覆盖分发协议的人工批准步骤。
 
 # ERA 项目约定
 
-本项目工具链已升级到 VibeFlow 1.5.6，包含五个 JavaScript AOT root：异步领域服务 `javascript_project/service`、同步宏 `javascript_project/macro`、表达式 `javascript_project/expression`、命令压缩 `javascript_project/compaction` 和酒馆辅助流程 `javascript_project/tavern`。酒馆同步、异步操作、实例运行和并行读取使用独立 Workflow。同步、异步操作和实例运行各自共用一个业务处理节点，调用须显式填写 options.entry。工具链与等价声明迁移已完成；Macro共享转换和Tavern五职责普通分支已实现并通过原生执行探针。既有迁移已实施；当前构建和实际验收范围见开发交接。先阅读所选root的 `vibeflow_project.jsonc`、`root_rules.jsonc` 和已登记的Architecture，沿真实source定位Config、NodesetType、Node、BaseLib或Plugin包。生成文档只通过VibeFlow命令更新，具体状态见交接。
+本项目工具链已升级到 VibeFlow 1.7.1，包含五个 JavaScript AOT root：异步领域服务 `javascript_project/service`、同步宏 `javascript_project/macro`、表达式 `javascript_project/expression`、命令压缩 `javascript_project/compaction` 和酒馆辅助流程 `javascript_project/tavern`。酒馆同步、异步操作、实例运行和并行读取使用独立 Workflow。同步、异步操作和实例运行各自共用一个业务处理节点，调用须显式填写 options.entry。1.7.1 内核已同步，Loop 迁移已实施；Macro共享转换和Tavern五职责普通分支已实现并通过原生执行探针。既有迁移已实施；当前构建和实际验收范围见开发交接。先阅读所选root的 `vibeflow_project.jsonc`、`root_rules.jsonc` 和已登记的Architecture，沿真实source定位Config、NodesetType、Node、BaseLib或Plugin包。生成文档只通过VibeFlow命令更新，具体状态见交接。
 
-优先遵循[架构阅读与维护指南](kernel/docs/user/architecture.md)：先读项目 `PROJECT_ARCHITECTURE.jsonc`、目标root条目及相关workflow架构，再沿source定位真实源码。审核使用HTML；只有用户主动要求时才生成、打开或渲染SVG。工具链按本机 VibeFlow 1.5.6 协同分发同步；工具链更新与已验收业务包分开记录，当前结论见[交接说明](docs/developer/交接说明.md)。
+优先遵循[架构阅读与维护指南](kernel/docs/user/architecture.md)：先读项目 `PROJECT_ARCHITECTURE.jsonc`、目标root条目及相关workflow架构，再沿source定位真实源码。审核使用HTML；只有用户主动要求时才生成、打开或渲染SVG。工具链按本机 VibeFlow 1.7.1 协同分发同步；工具链更新与已验收业务包分开记录，当前结论见[交接说明](docs/developer/交接说明.md)。
 
 
 当前工具链使用固定 `@vibeflow/plugin` SDK。业务Node位于 `nodes/`，以 `id` 声明并引用 `node_type`；Config调用以 `definition_id` 引用业务定义或NodesetType。Plugin位于独立 `plugins/<包名>/`，只贡献类型、规则、Schema 及包内支持资源；独立BaseLib位于 `base_lib/`。支撑源码通过 `implementation_files` 登记，路径相对声明模块；源码实现引用沿用所属root路径。Node明确选择Ruleset，库引用用 `base_libs`。两级治理由 `project_rules.jsonc` 和 `root_rules.jsonc` 承担，不能用关闭默认规则掩盖归属错误。
 
-Workflow / Plugin / Rule ABI 分别为 v12 / v5 / v3，AOT 构建清单为 v6。每项 `pipeline.inputs` 显式填写布尔 `required`。task_manager、task_targets、TaskRef、context.tasks、Host Extension与原生io调用已退役；跨工作流节点通过原生 context.workflow 完成调用和收发，声明 workflow_operations，并在 Config 指明实际目标与入口。同页资源由所属实例通过本地输入传入。并发使用显式普通分支与独立all汇合，取消后须等待实际执行和异步finally完成。不得引入旧执行器回退、把context存入Session或在Node返回后用context回调遥控流程。作者函数按消息位置串行执行，并与当前Service任务协作完成提交和回执；通知终态及计时分别由自己的普通Loop处理。审核快照只证明结构已展示，执行成绩须来自对应实际AOT。
+Workflow / Plugin / Rule ABI 分别为 v21 / v6 / v6，AOT 构建清单为 v6。每项 `pipeline.inputs` 显式填写布尔 `required`。每条边显式填写布尔 `schedule` 和 `transfer`；纯数据边只启用 `transfer`。task_manager、task_targets、TaskRef、context.tasks、Host Extension与原生io调用已退役；跨工作流节点通过原生 context.workflow 完成调用和收发，声明 workflow_operations，并在 Config 指明实际目标与入口。同页资源由所属实例通过本地输入传入。并发使用显式普通分支与独立all汇合，取消后须等待实际执行和异步finally完成。不得引入旧执行器回退、把context存入Session或在Node返回后用context回调遥控流程。作者函数按消息位置串行执行，并与当前Service任务协作完成提交和回执；通知终态及计时分别由自己的普通Loop处理。审核快照只证明结构已展示，执行成绩须来自对应实际AOT。
 
 完成修改后更新 Architecture，并执行适用的 validate、quality、build 和工作流执行探针。按结果中的实际证据报告完成状态。
 
 # 当前迁移状态
 
-既有通信迁移与本轮原生候选修复方向、具体审核图及实施已获批准；同范围等价修复不重复请求方向批准。批准范围包含计算、酒馆资源操作、消息路径、Tavern生命周期、值封装和原有并行读取。当前工具链为 1.5.6。工具链验证和各版 ERA 正式包的验收分别见交接。当前正式包和实际验收范围见[交接说明](docs/developer/交接说明.md)。日常酒馆部署、推送与发布仍须单独授权。
+当前工具链为 1.7.1，本轮 Loop 迁移已实施，候选包和正式包的验收分别记录在[交接说明](docs/developer/交接说明.md)。日常酒馆部署、推送与发布仍须单独授权。
 
 # 酒馆运行时与 ERA 宿主路由
 

@@ -99,48 +99,16 @@
       }
     ],
     "edges": [
-      [
-        "prepare",
-        "prefix_route_read__check_request"
-      ],
-      [
-        "prefix_route_read__check_request",
-        "prefix_route_read__start_operation"
-      ],
-      [
-        "prefix_route_read__start_operation",
-        "classify"
-      ],
-      {
-        "from": "classify",
-        "to": "suffix_route_read__execute",
-        "when": "read_route == 'wait'"
-      },
-      {
-        "from": "classify",
-        "to": "project_immediate",
-        "when": "read_route == 'immediate'"
-      },
-      [
-        "suffix_route_read__execute",
-        "suffix_route_read__return_result"
-      ],
-      [
-        "suffix_route_read__return_result",
-        "project_wait"
-      ],
-      [
-        "start",
-        "prepare"
-      ],
-      [
-        "project_immediate",
-        "end"
-      ],
-      [
-        "project_wait",
-        "end"
-      ]
+      {"from": "prepare", "to": "prefix_route_read__check_request", "schedule": true, "transfer": true},
+      {"from": "prefix_route_read__check_request", "to": "prefix_route_read__start_operation", "schedule": true, "transfer": true},
+      {"from": "prefix_route_read__start_operation", "to": "classify", "schedule": true, "transfer": true},
+      {"from": "classify", "to": "suffix_route_read__execute", "when": "read_route == 'wait'", "schedule": true, "transfer": true},
+      {"from": "classify", "to": "project_immediate", "when": "read_route == 'immediate'", "schedule": true, "transfer": true},
+      {"from": "suffix_route_read__execute", "to": "suffix_route_read__return_result", "schedule": true, "transfer": true},
+      {"from": "suffix_route_read__return_result", "to": "project_wait", "schedule": true, "transfer": true},
+      {"from": "start", "to": "prepare", "schedule": true, "transfer": true},
+      {"from": "project_immediate", "to": "end", "schedule": true, "transfer": true},
+      {"from": "project_wait", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

@@ -67,26 +67,11 @@
       }
     ],
     "edges": [
-      [
-        "check_call",
-        "bind_context"
-      ],
-      [
-        "bind_context",
-        "schedule_tool"
-      ],
-      [
-        "schedule_tool",
-        "return_call"
-      ],
-      [
-        "start",
-        "check_call"
-      ],
-      [
-        "return_call",
-        "end"
-      ]
+      {"from": "check_call", "to": "bind_context", "schedule": true, "transfer": true},
+      {"from": "bind_context", "to": "schedule_tool", "schedule": true, "transfer": true},
+      {"from": "schedule_tool", "to": "return_call", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_call", "schedule": true, "transfer": true},
+      {"from": "return_call", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

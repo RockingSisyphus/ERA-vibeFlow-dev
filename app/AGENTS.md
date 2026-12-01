@@ -7,7 +7,7 @@
 - 主Service决定领域规划、变量操作、历史同步与回退；`javascript_project/tavern`通过官方工作流通信交接事件和回信，由原生Node执行页面操作、事件准入、回执和资源生命周期。App保留API发现、公共Facade、宏及展示端口，不重建图外Host或调度器。
 - Tavern Helper/SillyTavern接口唯一类型参考是`@types/function/**`、`@types/iframe/**`；实际可用性须由目标酒馆页面验证。优先使用现有高层API，不因底层字段存在就绕过高层接口。
 - 公开ERA类型在`@types/iframe/exported.era.d.ts`；跨层DTO与Schema在`../packages/era-contracts`。不要复制接口或另造权威状态。
-- 修改前读取对应root的配置和Architecture。执行结构先按协同协议审核；生成物通过正式命令更新。
+- 修改前读取对应 root 的配置和 Architecture。执行结构按根目录协议由执行者审核，生成物通过正式命令更新。
 
 ## 浏览器联调
 

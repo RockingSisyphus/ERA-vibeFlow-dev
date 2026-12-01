@@ -117,42 +117,11 @@
         "id": "start_notifications_loop",
         "display_name": "按清单发起通知并登记完成等待",
         "description": "接收本批需要发送的页面和阶段通知，按原顺序逐条发起并记录实际完成位置。清单遍历完即结束本段，监听处理的真实完成由通知分支持续收集。",
-        "requires": [
-          {
-            "type": "era.tavern.frame.notification_batch.begin",
-            "cardinality": "exactly_one",
-            "display_name": "执行主服务回传的确认、计时和通知的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "era_tavern_frame_send_start_notifications_loop_frame",
-            "type": "era.tavern.frame.notification_batch.begin",
-            "display_name": "执行主服务回传的确认、计时和通知的处理进度及结果"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.notification_start_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.notification_batch.begin",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "era_tavern_frame_send_start_notifications_loop_frame"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.frame_send.start_notifications_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.notification_start_item"
+        }
       },
       {
         "id": "activate_notification_batch",
@@ -168,81 +137,24 @@
       }
     ],
     "edges": [
-      [
-        "check_frame",
-        "choose_frame"
-      ],
-      [
-        "apply_frame",
-        "remember_frame"
-      ],
-      {
-        "from": "choose_frame",
-        "to": "branch_control_prepare",
-        "when": "era_tavern_frame_send_choose_frame_route == 'control'"
-      },
-      [
-        "branch_control",
-        "join_apply_frame"
-      ],
-      {
-        "from": "choose_frame",
-        "to": "branch_batch_prepare",
-        "when": "era_tavern_frame_send_choose_frame_route == 'batch'"
-      },
-      [
-        "branch_batch",
-        "join_apply_frame"
-      ],
-      {
-        "from": "choose_frame",
-        "to": "branch_duplicate",
-        "when": "era_tavern_frame_send_choose_frame_route == 'duplicate'"
-      },
-      [
-        "branch_duplicate",
-        "join_apply_frame"
-      ],
-      [
-        "branch_batch_prepare",
-        "branch_batch_shared"
-      ],
-      [
-        "branch_batch_shared",
-        "branch_batch"
-      ],
-      [
-        "branch_control_prepare",
-        "branch_control_shared"
-      ],
-      [
-        "branch_control_shared",
-        "branch_control"
-      ],
-      [
-        "join_apply_frame",
-        "apply_frame"
-      ],
-      [
-        "remember_frame",
-        "prepare_notification_batch"
-      ],
-      [
-        "prepare_notification_batch",
-        "start_notifications_loop"
-      ],
-      [
-        "start_notifications_loop",
-        "activate_notification_batch"
-      ],
-      [
-        "start",
-        "check_frame"
-      ],
-      [
-        "activate_notification_batch",
-        "end"
-      ]
+      {"from": "check_frame", "to": "choose_frame", "schedule": true, "transfer": true},
+      {"from": "apply_frame", "to": "remember_frame", "schedule": true, "transfer": true},
+      {"from": "choose_frame", "to": "branch_control_prepare", "when": "era_tavern_frame_send_choose_frame_route == 'control'", "schedule": true, "transfer": true},
+      {"from": "branch_control", "to": "join_apply_frame", "schedule": true, "transfer": true},
+      {"from": "choose_frame", "to": "branch_batch_prepare", "when": "era_tavern_frame_send_choose_frame_route == 'batch'", "schedule": true, "transfer": true},
+      {"from": "branch_batch", "to": "join_apply_frame", "schedule": true, "transfer": true},
+      {"from": "choose_frame", "to": "branch_duplicate", "when": "era_tavern_frame_send_choose_frame_route == 'duplicate'", "schedule": true, "transfer": true},
+      {"from": "branch_duplicate", "to": "join_apply_frame", "schedule": true, "transfer": true},
+      {"from": "branch_batch_prepare", "to": "branch_batch_shared", "schedule": true, "transfer": true},
+      {"from": "branch_batch_shared", "to": "branch_batch", "schedule": true, "transfer": true},
+      {"from": "branch_control_prepare", "to": "branch_control_shared", "schedule": true, "transfer": true},
+      {"from": "branch_control_shared", "to": "branch_control", "schedule": true, "transfer": true},
+      {"from": "join_apply_frame", "to": "apply_frame", "schedule": true, "transfer": true},
+      {"from": "remember_frame", "to": "prepare_notification_batch", "schedule": true, "transfer": true},
+      {"from": "prepare_notification_batch", "to": "start_notifications_loop", "schedule": true, "transfer": true},
+      {"from": "start_notifications_loop", "to": "activate_notification_batch", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_frame", "schedule": true, "transfer": true},
+      {"from": "activate_notification_batch", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

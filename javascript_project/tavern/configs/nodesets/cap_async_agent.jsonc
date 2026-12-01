@@ -165,132 +165,35 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose",
-        "to": "route_await_native_completion__wait_terminal",
-        "when": "era_tavern_cap_async_agent_choose_route == 'await_native_completion'"
-      },
-      [
-        "route_await_native_completion__return_native",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_write_configuration__execute",
-        "when": "era_tavern_cap_async_agent_choose_route == 'write_configuration'"
-      },
-      [
-        "route_write_configuration__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_upsert_connection_profile__execute",
-        "when": "era_tavern_cap_async_agent_choose_route == 'upsert_connection_profile'"
-      },
-      [
-        "route_upsert_connection_profile__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_delete_connection_profile__execute",
-        "when": "era_tavern_cap_async_agent_choose_route == 'delete_connection_profile'"
-      },
-      [
-        "route_delete_connection_profile__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_clear_connection_profile_key__execute",
-        "when": "era_tavern_cap_async_agent_choose_route == 'clear_connection_profile_key'"
-      },
-      [
-        "route_clear_connection_profile_key__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_list_connection_models",
-        "when": "era_tavern_cap_async_agent_choose_route == 'list_connection_models'"
-      },
-      [
-        "route_list_connection_models",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_list_connection_models_draft",
-        "when": "era_tavern_cap_async_agent_choose_route == 'list_connection_models_draft'"
-      },
-      [
-        "route_list_connection_models_draft",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_generate",
-        "when": "era_tavern_cap_async_agent_choose_route == 'generate'"
-      },
-      [
-        "route_generate",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_generate_story",
-        "when": "era_tavern_cap_async_agent_choose_route == 'generate_story'"
-      },
-      [
-        "route_generate_story",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_create_error_message__execute",
-        "when": "era_tavern_cap_async_agent_choose_route == 'create_error_message'"
-      },
-      [
-        "route_create_error_message__return_result",
-        "join_return"
-      ],
-      [
-        "route_await_native_completion__wait_terminal",
-        "route_await_native_completion__read_current"
-      ],
-      [
-        "route_await_native_completion__read_current",
-        "route_await_native_completion__return_native"
-      ],
-      [
-        "route_write_configuration__execute",
-        "route_write_configuration__return_result"
-      ],
-      [
-        "route_upsert_connection_profile__execute",
-        "route_upsert_connection_profile__return_result"
-      ],
-      [
-        "route_delete_connection_profile__execute",
-        "route_delete_connection_profile__return_result"
-      ],
-      [
-        "route_clear_connection_profile_key__execute",
-        "route_clear_connection_profile_key__return_result"
-      ],
-      [
-        "route_create_error_message__execute",
-        "route_create_error_message__return_result"
-      ],
-      [
-        "start",
-        "choose"
-      ],
-      [
-        "join_return",
-        "end"
-      ]
+      {"from": "choose", "to": "route_await_native_completion__wait_terminal", "when": "era_tavern_cap_async_agent_choose_route == 'await_native_completion'", "schedule": true, "transfer": true},
+      {"from": "route_await_native_completion__return_native", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_write_configuration__execute", "when": "era_tavern_cap_async_agent_choose_route == 'write_configuration'", "schedule": true, "transfer": true},
+      {"from": "route_write_configuration__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_upsert_connection_profile__execute", "when": "era_tavern_cap_async_agent_choose_route == 'upsert_connection_profile'", "schedule": true, "transfer": true},
+      {"from": "route_upsert_connection_profile__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_delete_connection_profile__execute", "when": "era_tavern_cap_async_agent_choose_route == 'delete_connection_profile'", "schedule": true, "transfer": true},
+      {"from": "route_delete_connection_profile__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_clear_connection_profile_key__execute", "when": "era_tavern_cap_async_agent_choose_route == 'clear_connection_profile_key'", "schedule": true, "transfer": true},
+      {"from": "route_clear_connection_profile_key__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_list_connection_models", "when": "era_tavern_cap_async_agent_choose_route == 'list_connection_models'", "schedule": true, "transfer": true},
+      {"from": "route_list_connection_models", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_list_connection_models_draft", "when": "era_tavern_cap_async_agent_choose_route == 'list_connection_models_draft'", "schedule": true, "transfer": true},
+      {"from": "route_list_connection_models_draft", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_generate", "when": "era_tavern_cap_async_agent_choose_route == 'generate'", "schedule": true, "transfer": true},
+      {"from": "route_generate", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_generate_story", "when": "era_tavern_cap_async_agent_choose_route == 'generate_story'", "schedule": true, "transfer": true},
+      {"from": "route_generate_story", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_create_error_message__execute", "when": "era_tavern_cap_async_agent_choose_route == 'create_error_message'", "schedule": true, "transfer": true},
+      {"from": "route_create_error_message__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "route_await_native_completion__wait_terminal", "to": "route_await_native_completion__read_current", "schedule": true, "transfer": true},
+      {"from": "route_await_native_completion__read_current", "to": "route_await_native_completion__return_native", "schedule": true, "transfer": true},
+      {"from": "route_write_configuration__execute", "to": "route_write_configuration__return_result", "schedule": true, "transfer": true},
+      {"from": "route_upsert_connection_profile__execute", "to": "route_upsert_connection_profile__return_result", "schedule": true, "transfer": true},
+      {"from": "route_delete_connection_profile__execute", "to": "route_delete_connection_profile__return_result", "schedule": true, "transfer": true},
+      {"from": "route_clear_connection_profile_key__execute", "to": "route_clear_connection_profile_key__return_result", "schedule": true, "transfer": true},
+      {"from": "route_create_error_message__execute", "to": "route_create_error_message__return_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

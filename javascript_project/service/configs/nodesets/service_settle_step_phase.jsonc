@@ -87,36 +87,16 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"merge_task_result","schedule":true},
-      [
-        "merge_task_result",
-        "route_completion"
-      ],
-      {
-        "from": "route_completion",
-        "to": "carry_execution",
-        "when": "completion_route == 'continue'"
-      },
-      {
-        "from": "route_completion",
-        "to": "promote_done_state",
-        "when": "completion_route == 'finish'"
-      },
-      [
-        "promote_done_state",
-        "finish_batch"
-      ],
-      [
-        "carry_execution",
-        "end"
-      ],
-      [
-        "finish_batch",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"merge_task_result","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"finish_batch","schedule":false}
+      {"from": "start", "to": "merge_task_result", "schedule": true, "transfer": true},
+      {"from": "merge_task_result", "to": "route_completion", "schedule": true, "transfer": true},
+      {"from": "route_completion", "to": "carry_execution", "when": "completion_route == 'continue'", "schedule": true, "transfer": true},
+      {"from": "route_completion", "to": "promote_done_state", "when": "completion_route == 'finish'", "schedule": true, "transfer": true},
+      {"from": "promote_done_state", "to": "finish_batch", "schedule": true, "transfer": true},
+      {"from": "carry_execution", "to": "end", "schedule": true, "transfer": true},
+      {"from": "finish_batch", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "merge_task_result", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "finish_batch", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

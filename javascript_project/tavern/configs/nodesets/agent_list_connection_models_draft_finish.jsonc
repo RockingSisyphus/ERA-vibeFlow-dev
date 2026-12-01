@@ -81,30 +81,12 @@
       }
     ],
     "edges": [
-      [
-        "project_models",
-        "return_result"
-      ],
-      [
-        "execute",
-        "check_response"
-      ],
-      [
-        "check_response",
-        "read_json"
-      ],
-      [
-        "read_json",
-        "project_models"
-      ],
-      [
-        "start",
-        "execute"
-      ],
-      [
-        "return_result",
-        "end"
-      ]
+      {"from": "project_models", "to": "return_result", "schedule": true, "transfer": true},
+      {"from": "execute", "to": "check_response", "schedule": true, "transfer": true},
+      {"from": "check_response", "to": "read_json", "schedule": true, "transfer": true},
+      {"from": "read_json", "to": "project_models", "schedule": true, "transfer": true},
+      {"from": "start", "to": "execute", "schedule": true, "transfer": true},
+      {"from": "return_result", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

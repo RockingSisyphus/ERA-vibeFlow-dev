@@ -44,42 +44,11 @@
         "id": "publish_loop",
         "display_name": "按序等待本阶段所有有效作者回调",
         "description": "按本阶段捕获的订阅清单逐项检查并执行匹配回调，等待本项结束后再处理下一项。取消或清单结束时退出，返回本阶段是否仍允许继续生成。",
-        "requires": [
-          {
-            "type": "era.tavern.frame.subscription_publish.read_cycle",
-            "cardinality": "exactly_one",
-            "display_name": "将阶段结果依次交给作者回调的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "subscription_publish_loop_frame",
-            "type": "era.tavern.call.frame",
-            "display_name": "将阶段结果依次交给作者回调的处理进度及结果"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.subscription_cycle",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.subscription_publish.read_cycle",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "subscription_publish_loop_frame"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.subscription_publish.publish_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.subscription_cycle"
+        }
       },
       {
         "id": "release_cycle",
@@ -95,22 +64,10 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "read_cycle"
-      ],
-      [
-        "read_cycle",
-        "publish_loop"
-      ],
-      [
-        "publish_loop",
-        "release_cycle"
-      ],
-      [
-        "release_cycle",
-        "end"
-      ]
+      {"from": "start", "to": "read_cycle", "schedule": true, "transfer": true},
+      {"from": "read_cycle", "to": "publish_loop", "schedule": true, "transfer": true},
+      {"from": "publish_loop", "to": "release_cycle", "schedule": true, "transfer": true},
+      {"from": "release_cycle", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

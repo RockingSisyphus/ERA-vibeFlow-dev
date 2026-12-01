@@ -84,39 +84,14 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "select_segment"
-      ],
-      [
-        "select_segment",
-        "execute"
-      ],
-      [
-        "execute",
-        "analyze_dependencies"
-      ],
-      [
-        "analyze_dependencies",
-        "rewrite"
-      ],
-      [
-        "rewrite",
-        "verify"
-      ],
-      [
-        "verify",
-        "advance_segment"
-      ],
-      [
-        "advance_segment",
-        "end"
-      ],
-      {
-        "from": "select_segment",
-        "to": "advance_segment",
-        "schedule": false
-      }
+      {"from": "start", "to": "select_segment", "schedule": true, "transfer": true},
+      {"from": "select_segment", "to": "execute", "schedule": true, "transfer": true},
+      {"from": "execute", "to": "analyze_dependencies", "schedule": true, "transfer": true},
+      {"from": "analyze_dependencies", "to": "rewrite", "schedule": true, "transfer": true},
+      {"from": "rewrite", "to": "verify", "schedule": true, "transfer": true},
+      {"from": "verify", "to": "advance_segment", "schedule": true, "transfer": true},
+      {"from": "advance_segment", "to": "end", "schedule": true, "transfer": true},
+      {"from": "select_segment", "to": "advance_segment", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

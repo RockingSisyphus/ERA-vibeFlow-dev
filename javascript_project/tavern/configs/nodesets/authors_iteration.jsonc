@@ -77,41 +77,14 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "ready"
-      ],
-      [
-        "ready",
-        "choose"
-      ],
-      {
-        "from": "choose",
-        "to": "work",
-        "when": "era_tavern_runtime_take_authors_route == 'work'"
-      },
-      {
-        "from": "choose",
-        "to": "stop",
-        "when": "era_tavern_runtime_take_authors_route == 'stop'"
-      },
-      {
-        "from": "ready",
-        "to": "advance",
-        "schedule": false
-      },
-      [
-        "work",
-        "advance"
-      ],
-      [
-        "advance",
-        "end"
-      ],
-      [
-        "stop",
-        "end"
-      ]
+      {"from": "start", "to": "ready", "schedule": true, "transfer": true},
+      {"from": "ready", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "work", "when": "era_tavern_runtime_take_authors_route == 'work'", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "stop", "when": "era_tavern_runtime_take_authors_route == 'stop'", "schedule": true, "transfer": true},
+      {"from": "ready", "to": "advance", "schedule": false, "transfer": true},
+      {"from": "work", "to": "advance", "schedule": true, "transfer": true},
+      {"from": "advance", "to": "end", "schedule": true, "transfer": true},
+      {"from": "stop", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

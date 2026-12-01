@@ -81,36 +81,13 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose",
-        "to": "route_update_content",
-        "when": "era_tavern_cap_async_messages_choose_route == 'update_content'"
-      },
-      [
-        "route_update_content",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_refresh__refresh",
-        "when": "era_tavern_cap_async_messages_choose_route == 'refresh'"
-      },
-      [
-        "route_refresh__return_refresh",
-        "join_return"
-      ],
-      [
-        "route_refresh__refresh",
-        "route_refresh__return_refresh"
-      ],
-      [
-        "start",
-        "choose"
-      ],
-      [
-        "join_return",
-        "end"
-      ]
+      {"from": "choose", "to": "route_update_content", "when": "era_tavern_cap_async_messages_choose_route == 'update_content'", "schedule": true, "transfer": true},
+      {"from": "route_update_content", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_refresh__refresh", "when": "era_tavern_cap_async_messages_choose_route == 'refresh'", "schedule": true, "transfer": true},
+      {"from": "route_refresh__return_refresh", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "route_refresh__refresh", "to": "route_refresh__return_refresh", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

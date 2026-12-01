@@ -141,96 +141,27 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose",
-        "to": "route_patch_single_floor__check_request",
-        "when": "era_tavern_cap_sync_character_choose_route == 'patch_single_floor'"
-      },
-      [
-        "route_patch_single_floor__start_operation",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_patch_external_statusbar__check_request",
-        "when": "era_tavern_cap_sync_character_choose_route == 'patch_external_statusbar'"
-      },
-      [
-        "route_patch_external_statusbar__start_operation",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_read_main_greeting__check_request",
-        "when": "era_tavern_cap_sync_character_choose_route == 'read_main_greeting'"
-      },
-      [
-        "route_read_main_greeting__start_operation",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_write_main_greeting__check_request",
-        "when": "era_tavern_cap_sync_character_choose_route == 'write_main_greeting'"
-      },
-      [
-        "route_write_main_greeting__start_operation",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_read_greeting_refresh_context__check_request",
-        "when": "era_tavern_cap_sync_character_choose_route == 'read_greeting_refresh_context'"
-      },
-      [
-        "route_read_greeting_refresh_context__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_apply_greeting_refresh__check_request",
-        "when": "era_tavern_cap_sync_character_choose_route == 'apply_greeting_refresh'"
-      },
-      [
-        "route_apply_greeting_refresh__start_operation",
-        "join_return"
-      ],
-      [
-        "route_patch_single_floor__check_request",
-        "route_patch_single_floor__start_operation"
-      ],
-      [
-        "route_patch_external_statusbar__check_request",
-        "route_patch_external_statusbar__start_operation"
-      ],
-      [
-        "route_read_main_greeting__check_request",
-        "route_read_main_greeting__start_operation"
-      ],
-      [
-        "route_write_main_greeting__check_request",
-        "route_write_main_greeting__start_operation"
-      ],
-      [
-        "route_read_greeting_refresh_context__check_request",
-        "route_read_greeting_refresh_context__execute"
-      ],
-      [
-        "route_read_greeting_refresh_context__execute",
-        "route_read_greeting_refresh_context__return_result"
-      ],
-      [
-        "route_apply_greeting_refresh__check_request",
-        "route_apply_greeting_refresh__start_operation"
-      ],
-      [
-        "start",
-        "choose"
-      ],
-      [
-        "join_return",
-        "end"
-      ]
+      {"from": "choose", "to": "route_patch_single_floor__check_request", "when": "era_tavern_cap_sync_character_choose_route == 'patch_single_floor'", "schedule": true, "transfer": true},
+      {"from": "route_patch_single_floor__start_operation", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_patch_external_statusbar__check_request", "when": "era_tavern_cap_sync_character_choose_route == 'patch_external_statusbar'", "schedule": true, "transfer": true},
+      {"from": "route_patch_external_statusbar__start_operation", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_read_main_greeting__check_request", "when": "era_tavern_cap_sync_character_choose_route == 'read_main_greeting'", "schedule": true, "transfer": true},
+      {"from": "route_read_main_greeting__start_operation", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_write_main_greeting__check_request", "when": "era_tavern_cap_sync_character_choose_route == 'write_main_greeting'", "schedule": true, "transfer": true},
+      {"from": "route_write_main_greeting__start_operation", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_read_greeting_refresh_context__check_request", "when": "era_tavern_cap_sync_character_choose_route == 'read_greeting_refresh_context'", "schedule": true, "transfer": true},
+      {"from": "route_read_greeting_refresh_context__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_apply_greeting_refresh__check_request", "when": "era_tavern_cap_sync_character_choose_route == 'apply_greeting_refresh'", "schedule": true, "transfer": true},
+      {"from": "route_apply_greeting_refresh__start_operation", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "route_patch_single_floor__check_request", "to": "route_patch_single_floor__start_operation", "schedule": true, "transfer": true},
+      {"from": "route_patch_external_statusbar__check_request", "to": "route_patch_external_statusbar__start_operation", "schedule": true, "transfer": true},
+      {"from": "route_read_main_greeting__check_request", "to": "route_read_main_greeting__start_operation", "schedule": true, "transfer": true},
+      {"from": "route_write_main_greeting__check_request", "to": "route_write_main_greeting__start_operation", "schedule": true, "transfer": true},
+      {"from": "route_read_greeting_refresh_context__check_request", "to": "route_read_greeting_refresh_context__execute", "schedule": true, "transfer": true},
+      {"from": "route_read_greeting_refresh_context__execute", "to": "route_read_greeting_refresh_context__return_result", "schedule": true, "transfer": true},
+      {"from": "route_apply_greeting_refresh__check_request", "to": "route_apply_greeting_refresh__start_operation", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

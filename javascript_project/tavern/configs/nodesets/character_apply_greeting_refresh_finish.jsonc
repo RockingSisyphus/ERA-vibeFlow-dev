@@ -87,34 +87,13 @@
       }
     ],
     "edges": [
-      [
-        "save_chat",
-        "return_result"
-      ],
-      [
-        "execute",
-        "clear_display"
-      ],
-      [
-        "clear_display",
-        "print_messages"
-      ],
-      [
-        "print_messages",
-        "emit_rendered"
-      ],
-      [
-        "emit_rendered",
-        "save_chat"
-      ],
-      [
-        "start",
-        "execute"
-      ],
-      [
-        "return_result",
-        "end"
-      ]
+      {"from": "save_chat", "to": "return_result", "schedule": true, "transfer": true},
+      {"from": "execute", "to": "clear_display", "schedule": true, "transfer": true},
+      {"from": "clear_display", "to": "print_messages", "schedule": true, "transfer": true},
+      {"from": "print_messages", "to": "emit_rendered", "schedule": true, "transfer": true},
+      {"from": "emit_rendered", "to": "save_chat", "schedule": true, "transfer": true},
+      {"from": "start", "to": "execute", "schedule": true, "transfer": true},
+      {"from": "return_result", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

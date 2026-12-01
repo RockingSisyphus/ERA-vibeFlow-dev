@@ -1,5 +1,6 @@
 {
   "type_key": "era.sync.block_step",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "处理消息中的一段指令或作者调用",
   "description": "根据当前消息位置识别变量指令、作者函数、生成阶段调用或消息结束，完成这一项处理并合入进度。随后整理已完成历史的压缩方案，交回下一位置，供外层按正文顺序继续。",
   "requires": [
@@ -135,115 +136,30 @@
       }
     ],
     "edges": [
-      {
-        "from": "start",
-        "to": "choose_message_action",
-        "schedule": true
-      },
-      {
-        "from": "choose_message_action",
-        "to": "author_function_step",
-        "when": "message_action == 'author'"
-      },
-      {
-        "from": "choose_message_action",
-        "to": "prepare_operations",
-        "when": "message_action == 'operations'"
-      },
-      {
-        "from": "choose_message_action",
-        "to": "install_author_frame",
-        "when": "message_action == 'author-call'"
-      },
-      {
-        "from": "choose_message_action",
-        "to": "skip_call",
-        "when": "message_action == 'skip'"
-      },
-      {
-        "from": "choose_message_action",
-        "to": "finish_message",
-        "when": "message_action == 'message-end'"
-      },
-      {
-        "from": "choose_message_action",
-        "to": "finish_message_step",
-        "when": "message_action == 'complete'"
-      },
-      [
-        "prepare_operations",
-        "operation_loop"
-      ],
-      {
-        "from": "prepare_operations",
-        "to": "accept_operations",
-        "schedule": false
-      },
-      [
-        "operation_loop",
-        "accept_operations"
-      ],
-      [
-        "author_function_step",
-        "finish_message_step"
-      ],
-      [
-        "accept_operations",
-        "finish_message_step"
-      ],
-      [
-        "install_author_frame",
-        "finish_message_step"
-      ],
-      [
-        "skip_call",
-        "finish_message_step"
-      ],
-      [
-        "finish_message",
-        "finish_message_step"
-      ],
-      [
-        "finish_message_step",
-        "apply_command_compaction"
-      ],
-      [
-        "apply_command_compaction",
-        "publish_block_application"
-      ],
-      [
-        "publish_block_application",
-        "end"
-      ],
-      [
-        "start",
-        "retain_host_resources"
-      ],
-      {
-        "from": "retain_host_resources",
-        "to": "choose_message_action",
-        "schedule": true
-      },
-      {
-        "from": "retain_host_resources",
-        "to": "author_function_step",
-        "schedule": false
-      },
-      {
-        "from": "retain_host_resources",
-        "to": "operation_loop",
-        "schedule": false
-      },
-      {
-        "from": "retain_host_resources",
-        "to": "apply_command_compaction",
-        "schedule": false
-      },
-      {
-        "from": "retain_host_resources",
-        "to": "publish_block_application",
-        "schedule": false
-      }
+      {"from": "start", "to": "choose_message_action", "schedule": true, "transfer": true},
+      {"from": "choose_message_action", "to": "author_function_step", "when": "message_action == 'author'", "schedule": true, "transfer": true},
+      {"from": "choose_message_action", "to": "prepare_operations", "when": "message_action == 'operations'", "schedule": true, "transfer": true},
+      {"from": "choose_message_action", "to": "install_author_frame", "when": "message_action == 'author-call'", "schedule": true, "transfer": true},
+      {"from": "choose_message_action", "to": "skip_call", "when": "message_action == 'skip'", "schedule": true, "transfer": true},
+      {"from": "choose_message_action", "to": "finish_message", "when": "message_action == 'message-end'", "schedule": true, "transfer": true},
+      {"from": "choose_message_action", "to": "finish_message_step", "when": "message_action == 'complete'", "schedule": true, "transfer": true},
+      {"from": "prepare_operations", "to": "operation_loop", "schedule": true, "transfer": true},
+      {"from": "prepare_operations", "to": "accept_operations", "schedule": false, "transfer": true},
+      {"from": "operation_loop", "to": "accept_operations", "schedule": true, "transfer": true},
+      {"from": "author_function_step", "to": "finish_message_step", "schedule": true, "transfer": true},
+      {"from": "accept_operations", "to": "finish_message_step", "schedule": true, "transfer": true},
+      {"from": "install_author_frame", "to": "finish_message_step", "schedule": true, "transfer": true},
+      {"from": "skip_call", "to": "finish_message_step", "schedule": true, "transfer": true},
+      {"from": "finish_message", "to": "finish_message_step", "schedule": true, "transfer": true},
+      {"from": "finish_message_step", "to": "apply_command_compaction", "schedule": true, "transfer": true},
+      {"from": "apply_command_compaction", "to": "publish_block_application", "schedule": true, "transfer": true},
+      {"from": "publish_block_application", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "choose_message_action", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "author_function_step", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "operation_loop", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "apply_command_compaction", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "publish_block_application", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

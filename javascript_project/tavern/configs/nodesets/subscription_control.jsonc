@@ -72,41 +72,14 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "choose"
-      ],
-      {
-        "from": "choose",
-        "to": "register",
-        "when": "subscription_control_choose_route == 'register'"
-      },
-      [
-        "register",
-        "join_result"
-      ],
-      {
-        "from": "choose",
-        "to": "stop",
-        "when": "subscription_control_choose_route == 'stop'"
-      },
-      [
-        "stop",
-        "join_result"
-      ],
-      {
-        "from": "choose",
-        "to": "cancel",
-        "when": "subscription_control_choose_route == 'cancel'"
-      },
-      [
-        "cancel",
-        "join_result"
-      ],
-      [
-        "join_result",
-        "end"
-      ]
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "register", "when": "subscription_control_choose_route == 'register'", "schedule": true, "transfer": true},
+      {"from": "register", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "stop", "when": "subscription_control_choose_route == 'stop'", "schedule": true, "transfer": true},
+      {"from": "stop", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "cancel", "when": "subscription_control_choose_route == 'cancel'", "schedule": true, "transfer": true},
+      {"from": "cancel", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "join_result", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

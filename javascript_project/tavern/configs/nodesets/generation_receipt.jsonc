@@ -90,54 +90,17 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "await_receipt"
-      ],
-      [
-        "await_receipt",
-        "choose"
-      ],
-      {
-        "from": "choose",
-        "to": "original",
-        "when": "generation_receipt_choose_route == 'original'"
-      },
-      {
-        "from": "choose",
-        "to": "await_handoff",
-        "when": "generation_receipt_choose_route == 'handoff'"
-      },
-      [
-        "await_handoff",
-        "choose_final"
-      ],
-      {
-        "from": "choose_final",
-        "to": "completed",
-        "when": "generation_receipt_choose_final_route == 'completed'"
-      },
-      {
-        "from": "choose_final",
-        "to": "cancelled",
-        "when": "generation_receipt_choose_final_route == 'cancelled'"
-      },
-      [
-        "original",
-        "join_result"
-      ],
-      [
-        "completed",
-        "join_result"
-      ],
-      [
-        "cancelled",
-        "join_result"
-      ],
-      [
-        "join_result",
-        "end"
-      ]
+      {"from": "start", "to": "await_receipt", "schedule": true, "transfer": true},
+      {"from": "await_receipt", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "original", "when": "generation_receipt_choose_route == 'original'", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "await_handoff", "when": "generation_receipt_choose_route == 'handoff'", "schedule": true, "transfer": true},
+      {"from": "await_handoff", "to": "choose_final", "schedule": true, "transfer": true},
+      {"from": "choose_final", "to": "completed", "when": "generation_receipt_choose_final_route == 'completed'", "schedule": true, "transfer": true},
+      {"from": "choose_final", "to": "cancelled", "when": "generation_receipt_choose_final_route == 'cancelled'", "schedule": true, "transfer": true},
+      {"from": "original", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "completed", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "cancelled", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "join_result", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

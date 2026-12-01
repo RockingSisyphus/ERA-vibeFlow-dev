@@ -83,45 +83,15 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose_next",
-        "to": "take_request",
-        "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'request'"
-      },
-      {
-        "from": "choose_next",
-        "to": "finish_call",
-        "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'done'"
-      },
-      {
-        "from": "choose_next",
-        "to": "await_wake",
-        "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'wait'"
-      },
-      [
-        "take_request",
-        "join_result"
-      ],
-      [
-        "finish_call",
-        "join_result"
-      ],
-      [
-        "await_wake",
-        "join_result"
-      ],
-      [
-        "wait_registered",
-        "choose_next"
-      ],
-      [
-        "start",
-        "wait_registered"
-      ],
-      [
-        "join_result",
-        "end"
-      ]
+      {"from": "choose_next", "to": "take_request", "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'request'", "schedule": true, "transfer": true},
+      {"from": "choose_next", "to": "finish_call", "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'done'", "schedule": true, "transfer": true},
+      {"from": "choose_next", "to": "await_wake", "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'wait'", "schedule": true, "transfer": true},
+      {"from": "take_request", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "finish_call", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "await_wake", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "wait_registered", "to": "choose_next", "schedule": true, "transfer": true},
+      {"from": "start", "to": "wait_registered", "schedule": true, "transfer": true},
+      {"from": "join_result", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

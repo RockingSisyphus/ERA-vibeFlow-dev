@@ -83,42 +83,11 @@
         "id": "cancel_receipts_loop",
         "display_name": "逐项向未完成事件说明实例停止",
         "description": "实例停止时，按序让尚未确认的原事件以取消结束，并释放其持有资料。全部处理完才继续停止收尾，已完成事件不会重复回告。",
-        "loop": {
-          "body": "era.tavern.flow.stop_cancel_receipts_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.stop.clear_timers",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "era_tavern_flow_stop_cancel_receipts_loop_frame"
-            }
-          ]
-        },
-        "requires": [
-          {
-            "type": "era.tavern.frame.stop.clear_timers",
-            "cardinality": "exactly_one",
-            "display_name": "解除实例监听、计时和剩余等待的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "era_tavern_flow_stop_cancel_receipts_loop_frame",
-            "type": "era.tavern.frame.stop.clear_timers",
-            "display_name": "解除实例监听、计时和剩余等待的处理进度及结果"
-          }
-        ],
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.stop_prefix.cancel_receipts_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.stop_cancel_receipts_item"
+        }
       },
       {
         "id": "cancel_receipts",
@@ -146,56 +115,18 @@
       }
     ],
     "edges": [
-      [
-        "abort_waiters",
-        "remove_listeners"
-      ],
-      [
-        "remove_listeners",
-        "clear_timers"
-      ],
-      [
-        "clear_timers",
-        "cancel_receipts_loop"
-      ],
-      [
-        "cancel_receipts",
-        "clear_prompt"
-      ],
-      [
-        "cancel_receipts_loop",
-        "cancel_receipts"
-      ],
-      [
-        "close_ingress",
-        "cancel_generations"
-      ],
-      [
-        "cancel_generations",
-        "abort_waiters"
-      ],
-      [
-        "start",
-        "claim_stop"
-      ],
-      {
-        "from": "claim_stop",
-        "to": "close_ingress",
-        "when": "owned_claim_stop_route == 'first'"
-      },
-      {
-        "from": "claim_stop",
-        "to": "reuse_stop",
-        "when": "owned_claim_stop_route == 'existing'"
-      },
-      [
-        "reuse_stop",
-        "end"
-      ],
-      [
-        "clear_prompt",
-        "end"
-      ]
+      {"from": "abort_waiters", "to": "remove_listeners", "schedule": true, "transfer": true},
+      {"from": "remove_listeners", "to": "clear_timers", "schedule": true, "transfer": true},
+      {"from": "clear_timers", "to": "cancel_receipts_loop", "schedule": true, "transfer": true},
+      {"from": "cancel_receipts", "to": "clear_prompt", "schedule": true, "transfer": true},
+      {"from": "cancel_receipts_loop", "to": "cancel_receipts", "schedule": true, "transfer": true},
+      {"from": "close_ingress", "to": "cancel_generations", "schedule": true, "transfer": true},
+      {"from": "cancel_generations", "to": "abort_waiters", "schedule": true, "transfer": true},
+      {"from": "start", "to": "claim_stop", "schedule": true, "transfer": true},
+      {"from": "claim_stop", "to": "close_ingress", "when": "owned_claim_stop_route == 'first'", "schedule": true, "transfer": true},
+      {"from": "claim_stop", "to": "reuse_stop", "when": "owned_claim_stop_route == 'existing'", "schedule": true, "transfer": true},
+      {"from": "reuse_stop", "to": "end", "schedule": true, "transfer": true},
+      {"from": "clear_prompt", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

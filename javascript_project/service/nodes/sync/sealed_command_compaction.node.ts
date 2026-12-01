@@ -2,11 +2,10 @@ import {defineNode} from "@vibeflow/plugin";
 
 export const publishCandidates = defineNode({
   "id": "era.sealed_command_compaction.publish_candidates",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "把通过比较的缩短正文合回历史结果",
   "description": "接收各份压缩方案的实际验证结论，将效果一致的缩短正文及处理标记合入同步结果。无变化或未通过的部分保留原文，相关历史记录按实际采用内容更新。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {

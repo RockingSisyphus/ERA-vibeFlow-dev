@@ -129,69 +129,24 @@
       {"id":"retain_host_resources","definition_id":"era.tavern.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"retain","schedule":true},
-      {
-        "from": "take_event",
-        "to": "encode_message",
-        "when": "has_event == true"
-      },
-      {
-        "from": "take_event",
-        "to": "closed",
-        "when": "has_event == false"
-      },
-      [
-        "send",
-        "advance"
-      ],
-      [
-        "advance",
-        "end"
-      ],
-      [
-        "closed",
-        "end"
-      ],
-      [
-        "encode_message",
-        "send"
-      ],
-      [
-        "retain",
-        "receive_pull"
-      ],
-      [
-        "receive_pull",
-        "check_pull"
-      ],
-      {
-        "from": "retain",
-        "to": "check_pull",
-        "schedule": false
-      },
-      {
-        "from": "check_pull",
-        "to": "take_event",
-        "when": "should_pull == true"
-      },
-      {
-        "from": "check_pull",
-        "to": "closed_control",
-        "when": "should_pull == false"
-      },
-      [
-        "closed_control",
-        "end"
-      ],
-      {
-        "from": "take_event",
-        "to": "send",
-        "schedule": false
-      },
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"retain","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"check_pull","schedule":false},
-      {"from":"retain_host_resources","to":"take_event","schedule":false}
+      {"from": "start", "to": "retain", "schedule": true, "transfer": true},
+      {"from": "take_event", "to": "encode_message", "when": "has_event == true", "schedule": true, "transfer": true},
+      {"from": "take_event", "to": "closed", "when": "has_event == false", "schedule": true, "transfer": true},
+      {"from": "send", "to": "advance", "schedule": true, "transfer": true},
+      {"from": "advance", "to": "end", "schedule": true, "transfer": true},
+      {"from": "closed", "to": "end", "schedule": true, "transfer": true},
+      {"from": "encode_message", "to": "send", "schedule": true, "transfer": true},
+      {"from": "retain", "to": "receive_pull", "schedule": true, "transfer": true},
+      {"from": "receive_pull", "to": "check_pull", "schedule": true, "transfer": true},
+      {"from": "retain", "to": "check_pull", "schedule": false, "transfer": true},
+      {"from": "check_pull", "to": "take_event", "when": "should_pull == true", "schedule": true, "transfer": true},
+      {"from": "check_pull", "to": "closed_control", "when": "should_pull == false", "schedule": true, "transfer": true},
+      {"from": "closed_control", "to": "end", "schedule": true, "transfer": true},
+      {"from": "take_event", "to": "send", "schedule": false, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "retain", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "check_pull", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "take_event", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

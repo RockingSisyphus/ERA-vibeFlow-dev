@@ -45,42 +45,11 @@
         "id": "apply_commands_loop",
         "display_name": "按清单逐条执行计时要求",
         "description": "接收主服务已确定的计时清单，每轮执行一条启动、取消或保留要求后推进。所有项目处理完才结束，随后返回整份控制确认。",
-        "requires": [
-          {
-            "type": "era.tavern.frame.collection_control.prepare_commands",
-            "cardinality": "exactly_one",
-            "display_name": "按顺序执行事件收集的计时要求的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "era_tavern_flow_collection_control_apply_commands_loop_frame",
-            "type": "era.tavern.frame.collection_control.prepare_commands",
-            "display_name": "按顺序执行事件收集的计时要求的处理进度及结果"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.collection_control_apply_commands_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.collection_control.prepare_commands",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "era_tavern_flow_collection_control_apply_commands_loop_frame"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.collection_control.apply_commands_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.collection_control_apply_commands_item"
+        }
       },
       {
         "id": "apply_commands",
@@ -102,26 +71,11 @@
       }
     ],
     "edges": [
-      [
-        "prepare_commands",
-        "apply_commands_loop"
-      ],
-      [
-        "apply_commands",
-        "return_control"
-      ],
-      [
-        "apply_commands_loop",
-        "apply_commands"
-      ],
-      [
-        "start",
-        "prepare_commands"
-      ],
-      [
-        "return_control",
-        "end"
-      ]
+      {"from": "prepare_commands", "to": "apply_commands_loop", "schedule": true, "transfer": true},
+      {"from": "apply_commands", "to": "return_control", "schedule": true, "transfer": true},
+      {"from": "apply_commands_loop", "to": "apply_commands", "schedule": true, "transfer": true},
+      {"from": "start", "to": "prepare_commands", "schedule": true, "transfer": true},
+      {"from": "return_control", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -140,88 +140,22 @@
       },
       {
         "id": "events",
-        "definition_id": "vibeflow.loop.while",
+        "definition_id": "era.tavern.loop.workflow_service.events",
         "display_name": "持续交接事件直到实例结束",
         "description": "由本地生命周期和明确结束通知退出，不保留图外调度循环；实际收发在可展开子流程中。",
-        "requires": [
-          {
-            "type": "era.tavern.call.frame",
-            "cardinality": "exactly_one",
-            "display_name": "当前酒馆实例的本地资源与生命周期"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "events_finished",
-            "type": "era.workflow.events_branch",
-            "display_name": "交接事件分支退出确认"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.workflow.events_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.call.frame",
-              "as": "frame",
-              "update": "next_frame"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "next_frame",
-              "as": "events_finished"
-            }
-          ]
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.workflow.events_step"
         }
       },
       {
         "id": "results",
-        "definition_id": "vibeflow.loop.while",
+        "definition_id": "era.tavern.loop.workflow_service.results",
         "display_name": "持续接收并落实回信直到实例结束",
         "description": "由本地生命周期和明确结束通知退出，不保留图外调度循环；实际收发在可展开子流程中。",
-        "requires": [
-          {
-            "type": "era.tavern.call.frame",
-            "cardinality": "exactly_one",
-            "display_name": "当前酒馆实例的本地资源与生命周期"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "results_finished",
-            "type": "era.workflow.results_branch",
-            "display_name": "接收并落实回信分支退出确认"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.workflow.results_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.call.frame",
-              "as": "frame",
-              "update": "next_frame"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "next_frame",
-              "as": "results_finished"
-            }
-          ]
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.workflow.results_step"
         }
       },
       {
@@ -267,125 +201,41 @@
       {"id":"retain_host_resources","definition_id":"era.tavern.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare","schedule":true},
-      [
-        "prepare",
-        "call_service"
-      ],
-      [
-        "call_service",
-        "register"
-      ],
-      [
-        "register",
-        "wait_service"
-      ],
-      [
-        "register",
-        "observe_stop"
-      ],
-      [
-        "register",
-        "events"
-      ],
-      [
-        "register",
-        "results"
-      ],
-      [
-        "wait_service",
-        "announce_end"
-      ],
-      [
-        "announce_end",
-        "encode_message"
-      ],
-      [
-        "observe_stop",
-        "kill_service"
-      ],
-      [
-        "kill_service",
-        "stop_done"
-      ],
-      [
-        "wait_done",
-        "collect"
-      ],
-      [
-        "stop_done",
-        "collect"
-      ],
-      [
-        "events",
-        "collect"
-      ],
-      [
-        "results",
-        "collect"
-      ],
-      [
-        "collect",
-        "end"
-      ],
-      {
-        "from": "prepare",
-        "to": "register",
-        "schedule": false
-      },
-      {
-        "from": "call_service",
-        "to": "wait_service",
-        "schedule": false
-      },
-      {
-        "from": "call_service",
-        "to": "kill_service",
-        "schedule": false
-      },
-      {
-        "from": "register",
-        "to": "announce_end",
-        "schedule": false
-      },
-      [
-        "encode_message",
-        "wake_results"
-      ],
-      [
-        "wake_results",
-        "prepare_end_pull"
-      ],
-      [
-        "prepare_end_pull",
-        "encode_end_pull"
-      ],
-      [
-        "encode_end_pull",
-        "wake_events"
-      ],
-      [
-        "wake_events",
-        "wait_done"
-      ],
-      {
-        "from": "register",
-        "to": "prepare_end_pull",
-        "schedule": false
-      },
-      {
-        "from": "announce_end",
-        "to": "wait_done",
-        "schedule": false
-      },
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"register","schedule":false},
-      {"from":"retain_host_resources","to":"wait_service","schedule":false},
-      {"from":"retain_host_resources","to":"events","schedule":false},
-      {"from":"retain_host_resources","to":"results","schedule":false},
-      {"from":"retain_host_resources","to":"announce_end","schedule":false},
-      {"from":"retain_host_resources","to":"prepare_end_pull","schedule":false}
+      {"from": "start", "to": "prepare", "schedule": true, "transfer": true},
+      {"from": "prepare", "to": "call_service", "schedule": true, "transfer": true},
+      {"from": "call_service", "to": "register", "schedule": true, "transfer": true},
+      {"from": "register", "to": "wait_service", "schedule": true, "transfer": true},
+      {"from": "register", "to": "observe_stop", "schedule": true, "transfer": true},
+      {"from": "register", "to": "events", "schedule": true, "transfer": true},
+      {"from": "register", "to": "results", "schedule": true, "transfer": true},
+      {"from": "wait_service", "to": "announce_end", "schedule": true, "transfer": true},
+      {"from": "announce_end", "to": "encode_message", "schedule": true, "transfer": true},
+      {"from": "observe_stop", "to": "kill_service", "schedule": true, "transfer": true},
+      {"from": "kill_service", "to": "stop_done", "schedule": true, "transfer": true},
+      {"from": "wait_done", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "stop_done", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "events", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "results", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "collect", "to": "end", "schedule": true, "transfer": true},
+      {"from": "prepare", "to": "register", "schedule": false, "transfer": true},
+      {"from": "call_service", "to": "wait_service", "schedule": false, "transfer": true},
+      {"from": "call_service", "to": "kill_service", "schedule": false, "transfer": true},
+      {"from": "register", "to": "announce_end", "schedule": false, "transfer": true},
+      {"from": "encode_message", "to": "wake_results", "schedule": true, "transfer": true},
+      {"from": "wake_results", "to": "prepare_end_pull", "schedule": true, "transfer": true},
+      {"from": "prepare_end_pull", "to": "encode_end_pull", "schedule": true, "transfer": true},
+      {"from": "encode_end_pull", "to": "wake_events", "schedule": true, "transfer": true},
+      {"from": "wake_events", "to": "wait_done", "schedule": true, "transfer": true},
+      {"from": "register", "to": "prepare_end_pull", "schedule": false, "transfer": true},
+      {"from": "announce_end", "to": "wait_done", "schedule": false, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "register", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "wait_service", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "events", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "results", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "announce_end", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_end_pull", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

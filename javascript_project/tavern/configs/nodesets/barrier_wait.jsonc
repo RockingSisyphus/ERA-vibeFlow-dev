@@ -75,26 +75,11 @@
       }
     ],
     "edges": [
-      [
-        "await_receipts",
-        "report_barrier"
-      ],
-      [
-        "report_barrier",
-        "await_handoff"
-      ],
-      [
-        "await_handoff",
-        "cleanup_watchdog"
-      ],
-      [
-        "start",
-        "await_receipts"
-      ],
-      [
-        "cleanup_watchdog",
-        "end"
-      ]
+      {"from": "await_receipts", "to": "report_barrier", "schedule": true, "transfer": true},
+      {"from": "report_barrier", "to": "await_handoff", "schedule": true, "transfer": true},
+      {"from": "await_handoff", "to": "cleanup_watchdog", "schedule": true, "transfer": true},
+      {"from": "start", "to": "await_receipts", "schedule": true, "transfer": true},
+      {"from": "cleanup_watchdog", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

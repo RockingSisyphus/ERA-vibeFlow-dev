@@ -297,69 +297,19 @@
       }
     ],
     "edges": [
-      {
-        "from": "protocol_start",
-        "to": "protocol_decode",
-        "schedule": true
-      },
-      [
-        "protocol_decode",
-        "business"
-      ],
-      [
-        "protocol_encode",
-        "protocol_end"
-      ],
-      [
-        "protocol_start",
-        "protocol_start_retain_host_resources"
-      ],
-      {
-        "from": "protocol_start_retain_host_resources",
-        "to": "protocol_decode",
-        "transfer": false,
-        "schedule": true
-      },
-      [
-        "start",
-        "prepare_direct_request"
-      ],
-      [
-        "prepare_direct_request",
-        "business"
-      ],
-      {
-        "from": "business",
-        "to": "select_entry_return",
-        "schedule": true,
-        "transfer": false
-      },
-      {
-        "from": "protocol_decode",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "prepare_direct_request",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "end",
-        "when": "return_route == 'direct'",
-        "transfer": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "protocol_encode",
-        "when": "return_route == 'protocol'"
-      },
-      {
-        "from": "business",
-        "to": "protocol_encode",
-        "schedule": false
-      }
+      {"from": "protocol_start", "to": "protocol_decode", "schedule": true, "transfer": true},
+      {"from": "protocol_decode", "to": "business", "schedule": true, "transfer": true},
+      {"from": "protocol_encode", "to": "protocol_end", "schedule": true, "transfer": true},
+      {"from": "protocol_start", "to": "protocol_start_retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "protocol_start_retain_host_resources", "to": "protocol_decode", "schedule": true, "transfer": false},
+      {"from": "start", "to": "prepare_direct_request", "schedule": true, "transfer": true},
+      {"from": "prepare_direct_request", "to": "business", "schedule": true, "transfer": true},
+      {"from": "business", "to": "select_entry_return", "schedule": true, "transfer": false},
+      {"from": "protocol_decode", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "prepare_direct_request", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "select_entry_return", "to": "end", "when": "return_route == 'direct'", "schedule": true, "transfer": false},
+      {"from": "select_entry_return", "to": "protocol_encode", "when": "return_route == 'protocol'", "schedule": true, "transfer": true},
+      {"from": "business", "to": "protocol_encode", "schedule": false, "transfer": true}
     ],
     "default_entry": "main"
   },

@@ -5,7 +5,6 @@
     }
   ],
   "type_key": "era.expression.execute_layer",
-  "flow_kind": "process",
   "display_name": "按顺序计算一轮变量公式",
   "description": "接收起始变量、自定义函数及有序公式，检查输入和函数定义，依次计算并更新本轮变量。记录随机使用及错误，同时整理可保持同样效果的公式缩短建议，返回计算结果而不保存到聊天。",
   "requires": [
@@ -105,42 +104,11 @@
         "id": "operation_loop",
         "display_name": "依次计算公式并沿用前项结果",
         "description": "按请求顺序逐项计算公式，携带当前变量、函数和随机进度，成功结果供后项读取，失败原因继续保留。所有操作处理完才返回本轮计算结果，随后整理可用的缩短建议。",
-        "requires": [
-          {
-            "type": "era.expression.sequence.state",
-            "cardinality": "exactly_one",
-            "display_name": "当前公式计算位置和已更新变量"
-          }
-        ],
-        "provides": [
-          {
-            "key": "numeric_execution",
-            "type": "era.expression.execution.result",
-            "display_name": "本轮公式得到的变量和随机使用记录"
-          }
-        ],
-        "loop": {
-          "body": "era.expression.operation_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "sequenceDone",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.expression.sequence.state",
-              "as": "sequence_state",
-              "update": "sequenceStateNext"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "operationExecutionResult",
-              "as": "numeric_execution"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.expression.loop.execute_layer.operation_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.expression.operation_step"
+        }
       },
       {
         "id": "derive_symbolic_layer",
@@ -168,99 +136,29 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "validate_request"
-      ],
-      [
-        "validate_request",
-        "validate_random_context"
-      ],
-      [
-        "validate_random_context",
-        "parse_function_definitions"
-      ],
-      [
-        "parse_function_definitions",
-        "extract_function_dependencies"
-      ],
-      [
-        "parse_function_definitions",
-        "validate_function_purity"
-      ],
-      [
-        "extract_function_dependencies",
-        "validate_function_purity"
-      ],
-      [
-        "extract_function_dependencies",
-        "build_function_call_graph"
-      ],
-      [
-        "validate_function_purity",
-        "build_function_call_graph"
-      ],
-      [
-        "build_function_call_graph",
-        "reject_recursive_functions"
-      ],
-      [
-        "parse_function_definitions",
-        "compile_callable_functions"
-      ],
-      [
-        "reject_recursive_functions",
-        "compile_callable_functions"
-      ],
-      [
-        "validate_random_context",
-        "parse_operations"
-      ],
-      [
-        "validate_random_context",
-        "initialize_sequence_state"
-      ],
-      [
-        "initialize_sequence_state",
-        "operation_loop"
-      ],
-      [
-        "initialize_sequence_state",
-        "derive_symbolic_layer"
-      ],
-      {
-        "from": "initialize_sequence_state",
-        "to": "normalize_compaction",
-        "schedule": false
-      },
-      [
-        "operation_loop",
-        "derive_symbolic_layer"
-      ],
-      [
-        "derive_symbolic_layer",
-        "guard_random_compaction"
-      ],
-      [
-        "guard_random_compaction",
-        "normalize_compaction"
-      ],
-      [
-        "operation_loop",
-        "normalize_compaction"
-      ],
-      [
-        "normalize_compaction",
-        "end"
-      ],
-      [
-        "compile_callable_functions",
-        "initialize_sequence_state"
-      ],
-      [
-        "parse_operations",
-        "initialize_sequence_state"
-      ]
+      {"from": "start", "to": "validate_request", "schedule": true, "transfer": true},
+      {"from": "validate_request", "to": "validate_random_context", "schedule": true, "transfer": true},
+      {"from": "validate_random_context", "to": "parse_function_definitions", "schedule": true, "transfer": true},
+      {"from": "parse_function_definitions", "to": "extract_function_dependencies", "schedule": true, "transfer": true},
+      {"from": "parse_function_definitions", "to": "validate_function_purity", "schedule": false, "transfer": true},
+      {"from": "extract_function_dependencies", "to": "validate_function_purity", "schedule": true, "transfer": true},
+      {"from": "extract_function_dependencies", "to": "build_function_call_graph", "schedule": false, "transfer": true},
+      {"from": "validate_function_purity", "to": "build_function_call_graph", "schedule": true, "transfer": true},
+      {"from": "build_function_call_graph", "to": "reject_recursive_functions", "schedule": true, "transfer": true},
+      {"from": "parse_function_definitions", "to": "compile_callable_functions", "schedule": false, "transfer": true},
+      {"from": "reject_recursive_functions", "to": "compile_callable_functions", "schedule": true, "transfer": true},
+      {"from": "validate_random_context", "to": "parse_operations", "schedule": true, "transfer": true},
+      {"from": "validate_random_context", "to": "initialize_sequence_state", "schedule": false, "transfer": true},
+      {"from": "initialize_sequence_state", "to": "operation_loop", "schedule": true, "transfer": true},
+      {"from": "initialize_sequence_state", "to": "derive_symbolic_layer", "schedule": false, "transfer": true},
+      {"from": "initialize_sequence_state", "to": "normalize_compaction", "schedule": false, "transfer": true},
+      {"from": "operation_loop", "to": "derive_symbolic_layer", "schedule": true, "transfer": true},
+      {"from": "derive_symbolic_layer", "to": "guard_random_compaction", "schedule": true, "transfer": true},
+      {"from": "guard_random_compaction", "to": "normalize_compaction", "schedule": true, "transfer": true},
+      {"from": "operation_loop", "to": "normalize_compaction", "schedule": false, "transfer": true},
+      {"from": "normalize_compaction", "to": "end", "schedule": true, "transfer": true},
+      {"from": "compile_callable_functions", "to": "initialize_sequence_state", "schedule": true, "transfer": true},
+      {"from": "parse_operations", "to": "initialize_sequence_state", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -81,36 +81,16 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"plan_batch","schedule":true},
-      [
-        "plan_batch",
-        "validate_coverage"
-      ],
-      {
-        "from": "validate_coverage",
-        "to": "begin_execution",
-        "when": "coverage_route == 'execute'"
-      },
-      {
-        "from": "validate_coverage",
-        "to": "coverage_failure",
-        "when": "coverage_route == 'invalid'"
-      },
-      [
-        "coverage_failure",
-        "finish_invalid_batch"
-      ],
-      [
-        "begin_execution",
-        "end"
-      ],
-      [
-        "finish_invalid_batch",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"plan_batch","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"finish_invalid_batch","schedule":false}
+      {"from": "start", "to": "plan_batch", "schedule": true, "transfer": true},
+      {"from": "plan_batch", "to": "validate_coverage", "schedule": true, "transfer": true},
+      {"from": "validate_coverage", "to": "begin_execution", "when": "coverage_route == 'execute'", "schedule": true, "transfer": true},
+      {"from": "validate_coverage", "to": "coverage_failure", "when": "coverage_route == 'invalid'", "schedule": true, "transfer": true},
+      {"from": "coverage_failure", "to": "finish_invalid_batch", "schedule": true, "transfer": true},
+      {"from": "begin_execution", "to": "end", "schedule": true, "transfer": true},
+      {"from": "finish_invalid_batch", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "plan_batch", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "finish_invalid_batch", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

@@ -1,10 +1,9 @@
 import {defineNode} from "@vibeflow/plugin";
 export const Step0=defineNode({
   "id": "era.migration.compaction.rewrite.workflow.prepare",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "准备本段工作并判断是否需要调用",
   "description": "本步骤用于“生成缩短方案并取得公式改写结果”：按依赖与作用范围寻找可安全缩短的连续指令，只在候选需要公式计算时提出请求；不能证明安全的内容保留原文。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -70,10 +69,9 @@ export const Step0=defineNode({
 });
 export const Step1=defineNode({
   "id": "era.migration.compaction.rewrite.workflow.skip_call",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "无需跨流程调用，直接保留本段结果",
   "description": "本步骤用于“生成缩短方案并取得公式改写结果”：普通赋值、无候选或已发现输入问题时不调用目标，按原语义继续处理或返回诊断。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -131,10 +129,9 @@ export const Step1=defineNode({
 });
 export const Step2=defineNode({
   "id": "era.migration.compaction.rewrite.workflow.finish",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "交出本段最终业务结果",
   "description": "本步骤用于“生成缩短方案并取得公式改写结果”：读取本地完成进度，按原合同形成变量、诊断、函数候选或压缩结果；提交、保存和是否采用仍由原调用方决定。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -192,10 +189,9 @@ export const Step2=defineNode({
 });
 export const Step3=defineNode({
   "id": "era.migration.compaction.rewrite.workflow.prepare_request",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "整理当前这一项纯数据请求",
   "description": "本步骤用于“完成一次原生同步调用并继续业务计算”：按依赖与作用范围寻找可安全缩短的连续指令，只在候选需要公式计算时提出请求；不能证明安全的内容保留原文。 仅输出目标入口需要的纯数据字段，不传完整控制状态。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -261,10 +257,9 @@ export const Step3=defineNode({
 });
 export const Step4=defineNode({
   "id": "era.migration.compaction.rewrite.workflow.accept_response",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "接回结果并寻找下一次调用",
   "description": "本步骤用于“完成一次原生同步调用并继续业务计算”：把目标结果放回原计算位置，保留诊断、随机进度和原顺序；推进纯计算直到下一次需要调用，或标记整段完成。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {

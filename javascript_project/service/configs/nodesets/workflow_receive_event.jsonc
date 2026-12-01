@@ -81,30 +81,15 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare_pull","schedule":true},
-      [
-        "receive",
-        "decode"
-      ],
-      [
-        "decode",
-        "end"
-      ],
-      [
-        "prepare_pull",
-        "encode_pull"
-      ],
-      [
-        "encode_pull",
-        "send_pull"
-      ],
-      [
-        "send_pull",
-        "receive"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare_pull","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"decode","schedule":false}
+      {"from": "start", "to": "prepare_pull", "schedule": true, "transfer": true},
+      {"from": "receive", "to": "decode", "schedule": true, "transfer": true},
+      {"from": "decode", "to": "end", "schedule": true, "transfer": true},
+      {"from": "prepare_pull", "to": "encode_pull", "schedule": true, "transfer": true},
+      {"from": "encode_pull", "to": "send_pull", "schedule": true, "transfer": true},
+      {"from": "send_pull", "to": "receive", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_pull", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "decode", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

@@ -98,59 +98,17 @@
       }
     ],
     "edges": [
-      [
-        "protocol_start",
-        "decode_request"
-      ],
-      [
-        "decode_request",
-        "compact_layer"
-      ],
-      [
-        "encode_response",
-        "protocol_end"
-      ],
-      [
-        "start",
-        "prepare_direct_request"
-      ],
-      [
-        "prepare_direct_request",
-        "compact_layer"
-      ],
-      {
-        "from": "compact_layer",
-        "to": "select_entry_return",
-        "schedule": true,
-        "transfer": false
-      },
-      {
-        "from": "decode_request",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "prepare_direct_request",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "end",
-        "when": "return_route == 'direct'",
-        "transfer": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "encode_response",
-        "when": "return_route == 'protocol'",
-        "transfer": false
-      },
-      {
-        "from": "compact_layer",
-        "to": "encode_response",
-        "schedule": false
-      }
+      {"from": "protocol_start", "to": "decode_request", "schedule": true, "transfer": true},
+      {"from": "decode_request", "to": "compact_layer", "schedule": true, "transfer": true},
+      {"from": "encode_response", "to": "protocol_end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "prepare_direct_request", "schedule": true, "transfer": true},
+      {"from": "prepare_direct_request", "to": "compact_layer", "schedule": true, "transfer": true},
+      {"from": "compact_layer", "to": "select_entry_return", "schedule": true, "transfer": false},
+      {"from": "decode_request", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "prepare_direct_request", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "select_entry_return", "to": "end", "when": "return_route == 'direct'", "schedule": true, "transfer": false},
+      {"from": "select_entry_return", "to": "encode_response", "when": "return_route == 'protocol'", "schedule": true, "transfer": false},
+      {"from": "compact_layer", "to": "encode_response", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

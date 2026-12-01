@@ -59,42 +59,11 @@
         "id": "wait_request_loop",
         "display_name": "等待作者提交下一操作或真正结束",
         "description": "每轮检查本次作者调用，有请求就取出，函数结束且无待确认操作时交出结束；仍在运行时等待唤醒再检查。取得一份结果后结束本次等待，供消息流程继续处理。",
-        "loop": {
-          "body": "era.tavern.flow.functions_next_wait_request_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.call.frame.next_state",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "functions_next_wait_request_loop_frame"
-            }
-          ]
-        },
-        "requires": [
-          {
-            "type": "era.tavern.call.frame.next_state",
-            "cardinality": "exactly_one",
-            "display_name": "等到作者提出操作或真正结束的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "functions_next_wait_request_loop_frame",
-            "type": "era.tavern.frame.functions_next.check_active",
-            "display_name": "等到作者提出操作或真正结束的处理进度及结果"
-          }
-        ],
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.functions_next_finish.wait_request_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.functions_next_wait_request_item"
+        }
       },
       {
         "id": "join_ready",
@@ -116,36 +85,13 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose_ready",
-        "to": "ready",
-        "when": "era_tavern_functions_next_finish_choose_ready_route == 'ready'"
-      },
-      {
-        "from": "choose_ready",
-        "to": "wait_request_loop",
-        "when": "era_tavern_functions_next_finish_choose_ready_route == 'pending'"
-      },
-      [
-        "ready",
-        "join_ready"
-      ],
-      [
-        "wait_request_loop",
-        "join_ready"
-      ],
-      [
-        "join_ready",
-        "return_request"
-      ],
-      [
-        "start",
-        "choose_ready"
-      ],
-      [
-        "return_request",
-        "end"
-      ]
+      {"from": "choose_ready", "to": "ready", "when": "era_tavern_functions_next_finish_choose_ready_route == 'ready'", "schedule": true, "transfer": true},
+      {"from": "choose_ready", "to": "wait_request_loop", "when": "era_tavern_functions_next_finish_choose_ready_route == 'pending'", "schedule": true, "transfer": true},
+      {"from": "ready", "to": "join_ready", "schedule": true, "transfer": true},
+      {"from": "wait_request_loop", "to": "join_ready", "schedule": true, "transfer": true},
+      {"from": "join_ready", "to": "return_request", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose_ready", "schedule": true, "transfer": true},
+      {"from": "return_request", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

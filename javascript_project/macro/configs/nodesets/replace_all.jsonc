@@ -75,26 +75,11 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "scan_occurrences"
-      ],
-      [
-        "scan_occurrences",
-        "resolve_occurrences"
-      ],
-      [
-        "resolve_occurrences",
-        "format_values"
-      ],
-      [
-        "format_values",
-        "adapt_output"
-      ],
-      [
-        "adapt_output",
-        "end"
-      ]
+      {"from": "start", "to": "scan_occurrences", "schedule": true, "transfer": true},
+      {"from": "scan_occurrences", "to": "resolve_occurrences", "schedule": true, "transfer": true},
+      {"from": "resolve_occurrences", "to": "format_values", "schedule": true, "transfer": true},
+      {"from": "format_values", "to": "adapt_output", "schedule": true, "transfer": true},
+      {"from": "adapt_output", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -104,58 +104,21 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"read_baseline","schedule":true},
-      [
-        "read_baseline",
-        "validate_draft_basis"
-      ],
-      {
-        "from": "validate_draft_basis",
-        "to": "plan_variables",
-        "when": "draft_kind == 'variable'"
-      },
-      {
-        "from": "validate_draft_basis",
-        "to": "plan_functions",
-        "when": "draft_kind == 'function'"
-      },
-      {
-        "from": "validate_draft_basis",
-        "to": "normalize_ordered",
-        "when": "draft_kind == 'ordered'"
-      },
-      {
-        "from": "validate_draft_basis",
-        "to": "reject_draft",
-        "when": "draft_kind == 'failed'"
-      },
-      [
-        "plan_variables",
-        "apply_protection_choice"
-      ],
-      [
-        "plan_functions",
-        "apply_protection_choice"
-      ],
-      [
-        "normalize_ordered",
-        "apply_protection_choice"
-      ],
-      [
-        "apply_protection_choice",
-        "publish_preparation"
-      ],
-      [
-        "reject_draft",
-        "publish_preparation"
-      ],
-      [
-        "publish_preparation",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"read_baseline","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"plan_variables","schedule":false}
+      {"from": "start", "to": "read_baseline", "schedule": true, "transfer": true},
+      {"from": "read_baseline", "to": "validate_draft_basis", "schedule": true, "transfer": true},
+      {"from": "validate_draft_basis", "to": "plan_variables", "when": "draft_kind == 'variable'", "schedule": true, "transfer": true},
+      {"from": "validate_draft_basis", "to": "plan_functions", "when": "draft_kind == 'function'", "schedule": true, "transfer": true},
+      {"from": "validate_draft_basis", "to": "normalize_ordered", "when": "draft_kind == 'ordered'", "schedule": true, "transfer": true},
+      {"from": "validate_draft_basis", "to": "reject_draft", "when": "draft_kind == 'failed'", "schedule": true, "transfer": true},
+      {"from": "plan_variables", "to": "apply_protection_choice", "schedule": true, "transfer": true},
+      {"from": "plan_functions", "to": "apply_protection_choice", "schedule": true, "transfer": true},
+      {"from": "normalize_ordered", "to": "apply_protection_choice", "schedule": true, "transfer": true},
+      {"from": "apply_protection_choice", "to": "publish_preparation", "schedule": true, "transfer": true},
+      {"from": "reject_draft", "to": "publish_preparation", "schedule": true, "transfer": true},
+      {"from": "publish_preparation", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "read_baseline", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "plan_variables", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

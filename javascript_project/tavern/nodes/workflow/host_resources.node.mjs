@@ -2,10 +2,9 @@ import {defineNode} from "@vibeflow/plugin";
 
 export const retainHostResources = defineNode({
   id: "era.tavern.retain_host_resources",
-  node_type: "vibeflow.node",
+  node_type: "vibeflow.type.process",
   display_name: "保留本流程所属实例的本地资源",
   description: "将宿主传入的同一资源对象传给本图的通信步骤和子流程。循环继续沿用该对象，跨工作流消息不会携带它。",
-  flow_kind: "process",
   rulesets: ["vibeflow.process"],
   contract: {
     requires: [{type:"era.workflow.host_resources",cardinality:"exactly_one",display_name:"当前实例的本地资源"}],

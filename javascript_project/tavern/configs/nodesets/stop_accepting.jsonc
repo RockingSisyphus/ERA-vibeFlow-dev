@@ -61,22 +61,10 @@
       }
     ],
     "edges": [
-      [
-        "close_ingress",
-        "cancel_generations"
-      ],
-      [
-        "cancel_generations",
-        "return_closed"
-      ],
-      [
-        "start",
-        "close_ingress"
-      ],
-      [
-        "return_closed",
-        "end"
-      ]
+      {"from": "close_ingress", "to": "cancel_generations", "schedule": true, "transfer": true},
+      {"from": "cancel_generations", "to": "return_closed", "schedule": true, "transfer": true},
+      {"from": "start", "to": "close_ingress", "schedule": true, "transfer": true},
+      {"from": "return_closed", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

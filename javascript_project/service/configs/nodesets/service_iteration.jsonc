@@ -1,5 +1,6 @@
 {
   "type_key": "era.service.iteration",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "完成一轮事件收集或任务执行",
   "description": "服务处于收集阶段时，等待并整理事件；处于执行阶段时，准备并执行当前任务，按需完成生成后续处理。结果合入批次后继续下一项，批次结束则回到事件收集。",
   "requires": [
@@ -77,44 +78,11 @@
         "id": "candidate_loop",
         "display_name": "生成并检查，允许时恢复起点重试",
         "description": "对当前生成阶段请求文字并应用其中指令，再检查整体结论。可重试错误先恢复本次起点再尝试，较早阶段成果保留；成功、取消或无法再重试时结束，交给阶段交接。",
-        "requires": [
-          {
-            "type": "era.agent.candidate.state.selected",
-            "cardinality": "exactly_one",
-            "display_name": "本次选中的模型请求和恢复起点"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "candidate_outcome",
-            "type": "era.agent.candidate.outcome",
-            "display_name": "生成尝试结束后的完整结果"
-          }
-        ],
-        "loop": {
-          "body": "era.agent.candidate_attempt",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "candidate_done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.agent.candidate.state.selected",
-              "as": "candidate_state",
-              "update": "candidate_state_after"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "candidate_outcome",
-              "as": "candidate_outcome"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.service.loop.service_iteration.candidate_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.agent.candidate_attempt"
+        }
       },
       {
         "id": "finish_agent_phase",
@@ -167,137 +135,42 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"route_phase","schedule":true},
-      {
-        "from": "route_phase",
-        "to": "collect_cycle_phase",
-        "when": "cycle_route == 'collect'"
-      },
-      {
-        "from": "route_phase",
-        "to": "unpack_execution",
-        "when": "cycle_route == 'execute'"
-      },
-      [
-        "collect_cycle_phase",
-        "end"
-      ],
-      [
-        "unpack_execution",
-        "prepare_task"
-      ],
-      [
-        "prepare_task",
-        "choose_action"
-      ],
-      {
-        "from": "choose_action",
-        "to": "execute_commit",
-        "when": "action_route == 'commit'"
-      },
-      {
-        "from": "choose_action",
-        "to": "candidate_loop",
-        "when": "action_route == 'candidate'"
-      },
-      {
-        "from": "choose_action",
-        "to": "execute_sync",
-        "when": "action_route == 'sync'"
-      },
-      {
-        "from": "choose_action",
-        "to": "execute_simple_task",
-        "when": "action_route == 'simple'"
-      },
-      {
-        "from": "choose_action",
-        "to": "complete_task",
-        "when": "action_route != 'candidate'",
-        "schedule": false
-      },
-      [
-        "candidate_loop",
-        "finish_agent_phase"
-      ],
-      {
-        "from": "choose_action",
-        "to": "finish_agent_phase",
-        "when": "action_route == 'candidate'",
-        "schedule": false
-      },
-      [
-        "finish_agent_phase",
-        "choose_followup"
-      ],
-      {
-        "from": "choose_followup",
-        "to": "execute_sync",
-        "when": "followup_route == 'sync'"
-      },
-      {
-        "from": "choose_followup",
-        "to": "execute_agent_mk",
-        "when": "followup_route == 'update-mk'"
-      },
-      {
-        "from": "choose_followup",
-        "to": "complete_task",
-        "when": "followup_route != ''",
-        "schedule": false
-      },
-      [
-        "execute_commit",
-        "complete_task"
-      ],
-      [
-        "execute_sync",
-        "complete_task"
-      ],
-      [
-        "execute_agent_mk",
-        "complete_task"
-      ],
-      [
-        "execute_simple_task",
-        "complete_task"
-      ],
-      {
-        "from": "choose_action",
-        "to": "settle_step",
-        "when": "action_route != ''",
-        "schedule": false
-      },
-      [
-        "complete_task",
-        "settle_step"
-      ],
-      [
-        "settle_step",
-        "end"
-      ],
-      {
-        "from": "choose_action",
-        "to": "complete_task",
-        "when": "action_route == 'direct'",
-        "transfer": false
-      },
-      {
-        "from": "choose_followup",
-        "to": "complete_task",
-        "when": "followup_route == 'direct'",
-        "transfer": false
-      },
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"route_phase","schedule":true},
-      {"from":"retain_host_resources","to":"collect_cycle_phase","schedule":false},
-      {"from":"retain_host_resources","to":"prepare_task","schedule":false},
-      {"from":"retain_host_resources","to":"execute_commit","schedule":false},
-      {"from":"retain_host_resources","to":"candidate_loop","schedule":false},
-      {"from":"retain_host_resources","to":"execute_sync","schedule":false},
-      {"from":"retain_host_resources","to":"execute_simple_task","schedule":false},
-      {"from":"retain_host_resources","to":"settle_step","schedule":false},
-      {"from":"retain_host_resources","to":"execute_agent_mk","schedule":false}
+      {"from": "start", "to": "route_phase", "schedule": true, "transfer": true},
+      {"from": "route_phase", "to": "collect_cycle_phase", "when": "cycle_route == 'collect'", "schedule": true, "transfer": true},
+      {"from": "route_phase", "to": "unpack_execution", "when": "cycle_route == 'execute'", "schedule": true, "transfer": true},
+      {"from": "collect_cycle_phase", "to": "end", "schedule": true, "transfer": true},
+      {"from": "unpack_execution", "to": "prepare_task", "schedule": true, "transfer": true},
+      {"from": "prepare_task", "to": "choose_action", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "execute_commit", "when": "action_route == 'commit'", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "candidate_loop", "when": "action_route == 'candidate'", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "execute_sync", "when": "action_route == 'sync'", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "execute_simple_task", "when": "action_route == 'simple'", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "complete_task", "when": "action_route != 'candidate'", "schedule": false, "transfer": true},
+      {"from": "candidate_loop", "to": "finish_agent_phase", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "finish_agent_phase", "when": "action_route == 'candidate'", "schedule": false, "transfer": true},
+      {"from": "finish_agent_phase", "to": "choose_followup", "schedule": true, "transfer": true},
+      {"from": "choose_followup", "to": "execute_sync", "when": "followup_route == 'sync'", "schedule": true, "transfer": true},
+      {"from": "choose_followup", "to": "execute_agent_mk", "when": "followup_route == 'update-mk'", "schedule": true, "transfer": true},
+      {"from": "choose_followup", "to": "complete_task", "when": "followup_route != ''", "schedule": false, "transfer": true},
+      {"from": "execute_commit", "to": "complete_task", "schedule": true, "transfer": true},
+      {"from": "execute_sync", "to": "complete_task", "schedule": true, "transfer": true},
+      {"from": "execute_agent_mk", "to": "complete_task", "schedule": true, "transfer": true},
+      {"from": "execute_simple_task", "to": "complete_task", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "settle_step", "when": "action_route != ''", "schedule": false, "transfer": true},
+      {"from": "complete_task", "to": "settle_step", "schedule": true, "transfer": true},
+      {"from": "settle_step", "to": "end", "schedule": true, "transfer": true},
+      {"from": "choose_action", "to": "complete_task", "when": "action_route == 'direct'", "schedule": true, "transfer": false},
+      {"from": "choose_followup", "to": "complete_task", "when": "followup_route == 'direct'", "schedule": true, "transfer": false},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "route_phase", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "collect_cycle_phase", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_task", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "execute_commit", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "candidate_loop", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "execute_sync", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "execute_simple_task", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "settle_step", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "execute_agent_mk", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

@@ -1,5 +1,6 @@
 {
   "type_key": "era.sync.preview_step",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "只读重算历史中的一个正文位置",
   "description": "按现有消息历史与正文顺序选择当前内容，变量和函数指令使用正式操作流程计算，其他内容仅推进位置。结束或失败时交出明确状态，不调用作者函数、不改写聊天，用于准备生成阶段起点。",
   "requires": [
@@ -81,42 +82,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"select_position","schedule":true},
-      {
-        "from": "select_position",
-        "to": "prepare_operations",
-        "when": "route == 'command'"
-      },
-      [
-        "prepare_operations",
-        "apply_operations"
-      ],
-      [
-        "apply_operations",
-        "accept_operations"
-      ],
-      {
-        "from": "select_position",
-        "to": "accept_operations",
-        "schedule": false,
-        "when": "route == 'command'"
-      },
-      {
-        "from": "select_position",
-        "to": "advance_position",
-        "when": "route == 'advance'"
-      },
-      [
-        "accept_operations",
-        "end"
-      ],
-      [
-        "advance_position",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"select_position","schedule":true},
-      {"from":"retain_host_resources","to":"apply_operations","schedule":false}
+      {"from": "start", "to": "select_position", "schedule": true, "transfer": true},
+      {"from": "select_position", "to": "prepare_operations", "when": "route == 'command'", "schedule": true, "transfer": true},
+      {"from": "prepare_operations", "to": "apply_operations", "schedule": true, "transfer": true},
+      {"from": "apply_operations", "to": "accept_operations", "schedule": true, "transfer": true},
+      {"from": "select_position", "to": "accept_operations", "when": "route == 'command'", "schedule": false, "transfer": true},
+      {"from": "select_position", "to": "advance_position", "when": "route == 'advance'", "schedule": true, "transfer": true},
+      {"from": "accept_operations", "to": "end", "schedule": true, "transfer": true},
+      {"from": "advance_position", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "select_position", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "apply_operations", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

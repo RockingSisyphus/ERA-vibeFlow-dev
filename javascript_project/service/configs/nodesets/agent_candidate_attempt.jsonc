@@ -1,5 +1,6 @@
 {
   "type_key": "era.agent.candidate_attempt",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "完成一次模型生成与指令检查",
   "description": "接收本次生成要求及恢复起点，请求模型文字，再由统一消息流程处理其中的变量、函数和作者调用。可重试失败先恢复本次起点，成功或重试结束时交出最终结果，较早阶段成果继续保留。",
   "requires": [
@@ -70,44 +71,11 @@
         "id": "apply_stage_blocks",
         "display_name": "按正文顺序处理本次生成中的指令",
         "description": "接收模型本次返回的文字，从本次尝试起点按顺序处理变量指令、函数和作者调用，逐段累计变量、正文和历史。处理范围结束或失败时交回生成检查，供判断成功、恢复重试或结束。",
-        "requires": [
-          {
-            "type": "era.sync.block.step.state",
-            "cardinality": "exactly_one",
-            "display_name": "当前消息位置及待处理变量指令"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "block_step_state_after",
-            "type": "era.sync.block.step.state.next",
-            "display_name": "本段正文处理后的变量和消息进度"
-          }
-        ],
-        "loop": {
-          "body": "era.sync.block_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "block_step_done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.sync.block.step.state",
-              "as": "block_step_state",
-              "update": "block_step_state_after"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "block_step_state_after",
-              "as": "block_step_state_after"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.service.loop.agent_candidate_attempt.apply_stage_blocks",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.sync.block_step"
+        }
       },
       {
         "id": "finish_stage_blocks",
@@ -130,43 +98,20 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"unpack_candidate","schedule":true},
-      [
-        "unpack_candidate",
-        "execute_agent_phase_v2"
-      ],
-      [
-        "execute_agent_phase_v2",
-        "prepare_stage_blocks"
-      ],
-      [
-        "prepare_stage_blocks",
-        "apply_stage_blocks"
-      ],
-      [
-        "apply_stage_blocks",
-        "finish_stage_blocks"
-      ],
-      [
-        "finish_stage_blocks",
-        "finish_candidate"
-      ],
-      {
-        "from": "start",
-        "to": "finish_candidate",
-        "transfer": false,
-        "schedule": true
-      },
-      [
-        "finish_candidate",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"unpack_candidate","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"execute_agent_phase_v2","schedule":false},
-      {"from":"retain_host_resources","to":"prepare_stage_blocks","schedule":false},
-      {"from":"retain_host_resources","to":"apply_stage_blocks","schedule":false},
-      {"from":"retain_host_resources","to":"finish_stage_blocks","schedule":false}
+      {"from": "start", "to": "unpack_candidate", "schedule": true, "transfer": true},
+      {"from": "unpack_candidate", "to": "execute_agent_phase_v2", "schedule": true, "transfer": true},
+      {"from": "execute_agent_phase_v2", "to": "prepare_stage_blocks", "schedule": true, "transfer": true},
+      {"from": "prepare_stage_blocks", "to": "apply_stage_blocks", "schedule": true, "transfer": true},
+      {"from": "apply_stage_blocks", "to": "finish_stage_blocks", "schedule": true, "transfer": true},
+      {"from": "finish_stage_blocks", "to": "finish_candidate", "schedule": true, "transfer": true},
+      {"from": "start", "to": "finish_candidate", "schedule": true, "transfer": false},
+      {"from": "finish_candidate", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "unpack_candidate", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "execute_agent_phase_v2", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_stage_blocks", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "apply_stage_blocks", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "finish_stage_blocks", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

@@ -2,10 +2,9 @@ import {defineNode} from "@vibeflow/plugin";
 
 export const era_tavern_runtime_advance = defineNode({
   "id": "era.tavern.runtime.advance",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.data_store",
   "display_name": "本轮处理完成后继续等待下一项",
   "description": "接收当前职责一次实际处理结束的结果，将同一实例交回外层循环并标记继续。下一轮再读取该职责队列，保持任务顺序及实例归属。",
-  "flow_kind": "data_store",
   "rulesets": [
     "vibeflow.data_store"
   ],
@@ -85,10 +84,9 @@ export const era_tavern_runtime_advance = defineNode({
 
 export const era_tavern_runtime_end_loop = defineNode({
   "id": "era.tavern.runtime.end_loop",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.data_store",
   "display_name": "结束当前长期职责分支",
   "description": "实例停止后，将当前作者、通知或计时循环标为结束，并交出该分支已退出的确认。最终汇合据此等待所有职责真正结束。",
-  "flow_kind": "data_store",
   "rulesets": [
     "vibeflow.data_store"
   ],
@@ -160,10 +158,9 @@ export const era_tavern_runtime_end_loop = defineNode({
 
 export const era_tavern_runtime_collect = defineNode({
   "id": "era.tavern.runtime.collect",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.data_store",
   "display_name": "确认五条职责分支都已实际退出",
   "description": "收集资源管理、主服务、作者调用、通知和计时五条分支的退出确认。五条齐全才返回实例停止结果，使取消请求与实际退出明确区分。",
-  "flow_kind": "data_store",
   "rulesets": [
     "vibeflow.data_store"
   ],
@@ -226,10 +223,9 @@ export const era_tavern_runtime_collect = defineNode({
 
 export const era_tavern_runtime_dispatch = defineNode({
   "id": "era.tavern.runtime.dispatch",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.data_store",
   "display_name": "让五条职责分支使用同一实例",
   "description": "把本次实例资料同时交给资源、主服务、作者、通知和计时分支。各分支处理各自职责，最后统一等待全部退出。",
-  "flow_kind": "data_store",
   "rulesets": [
     "vibeflow.data_store"
   ],

@@ -40,44 +40,11 @@
         "id": "operation_loop",
         "display_name": "按原顺序执行本范围的所有操作",
         "description": "反复取出下一项变量、函数或阶段调用，嵌套字段按原有顺序处理，每项使用前项已更新的结果。范围结束后交出完整变量、函数、历史、问题及随机使用进度，供当前消息、预演或压缩比较使用。",
-        "requires": [
-          {
-            "type": "era.command.operation.state",
-            "cardinality": "exactly_one",
-            "display_name": "有序操作、当前变量和函数及随机进度"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "operation_result",
-            "type": "era.command.operation.result",
-            "display_name": "指定范围所有操作算出的完整状态"
-          }
-        ],
-        "loop": {
-          "body": "era.command.operation_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "operation_done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.command.operation.state",
-              "as": "operation_state",
-              "update": "operation_state_after"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "operation_state_after",
-              "as": "operation_result"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.service.loop.command_operations.operation_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.command.operation_step"
+        }
       },
       {
         "id": "end",
@@ -87,14 +54,8 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "operation_loop"
-      ],
-      [
-        "operation_loop",
-        "end"
-      ]
+      {"from": "start", "to": "operation_loop", "schedule": true, "transfer": true},
+      {"from": "operation_loop", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

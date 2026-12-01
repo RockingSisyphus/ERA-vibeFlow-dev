@@ -209,74 +209,20 @@
       }
     ],
     "edges": [
-      {
-        "from": "protocol_runtime_start",
-        "to": "protocol_runtime_decode",
-        "schedule": true
-      },
-      [
-        "protocol_runtime_decode",
-        "runtime_body"
-      ],
-      [
-        "protocol_runtime_encode",
-        "protocol_runtime_end"
-      ],
-      [
-        "protocol_runtime_start",
-        "protocol_runtime_start_retain_host_resources"
-      ],
-      {
-        "from": "protocol_runtime_start_retain_host_resources",
-        "to": "protocol_runtime_decode",
-        "transfer": false,
-        "schedule": true
-      },
-      {
-        "from": "protocol_runtime_start_retain_host_resources",
-        "to": "runtime_body",
-        "schedule": false
-      },
-      [
-        "runtime_start",
-        "prepare_direct_request"
-      ],
-      [
-        "prepare_direct_request",
-        "runtime_body"
-      ],
-      {
-        "from": "runtime_body",
-        "to": "select_entry_return",
-        "schedule": true,
-        "transfer": false
-      },
-      {
-        "from": "protocol_runtime_decode",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "prepare_direct_request",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "runtime_end",
-        "when": "return_route == 'direct'",
-        "transfer": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "protocol_runtime_encode",
-        "when": "return_route == 'protocol'"
-      },
-      {
-        "from": "runtime_body",
-        "to": "protocol_runtime_encode",
-        "schedule": false
-      }
+      {"from": "protocol_runtime_start", "to": "protocol_runtime_decode", "schedule": true, "transfer": true},
+      {"from": "protocol_runtime_decode", "to": "runtime_body", "schedule": true, "transfer": true},
+      {"from": "protocol_runtime_encode", "to": "protocol_runtime_end", "schedule": true, "transfer": true},
+      {"from": "protocol_runtime_start", "to": "protocol_runtime_start_retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "protocol_runtime_start_retain_host_resources", "to": "protocol_runtime_decode", "schedule": true, "transfer": false},
+      {"from": "protocol_runtime_start_retain_host_resources", "to": "runtime_body", "schedule": false, "transfer": true},
+      {"from": "runtime_start", "to": "prepare_direct_request", "schedule": true, "transfer": true},
+      {"from": "prepare_direct_request", "to": "runtime_body", "schedule": true, "transfer": true},
+      {"from": "runtime_body", "to": "select_entry_return", "schedule": true, "transfer": false},
+      {"from": "protocol_runtime_decode", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "prepare_direct_request", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "select_entry_return", "to": "runtime_end", "when": "return_route == 'direct'", "schedule": true, "transfer": false},
+      {"from": "select_entry_return", "to": "protocol_runtime_encode", "when": "return_route == 'protocol'", "schedule": true, "transfer": true},
+      {"from": "runtime_body", "to": "protocol_runtime_encode", "schedule": false, "transfer": true}
     ]
   },
   "base_lib": {

@@ -122,60 +122,22 @@
       {"id":"retain_host_resources","definition_id":"era.tavern.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"retain_owner","schedule":true},
-      [
-        "receive",
-        "result_prepare"
-      ],
-      {
-        "from": "retain_owner",
-        "to": "result_prepare",
-        "schedule": false
-      },
-      [
-        "retain_owner",
-        "receive"
-      ],
-      {
-        "from": "result_prepare",
-        "to": "result_encode",
-        "when": "result_route == 'process'"
-      },
-      [
-        "result_encode",
-        "result_invoke"
-      ],
-      [
-        "result_invoke",
-        "result_decode"
-      ],
-      [
-        "result_decode",
-        "result_complete"
-      ],
-      {
-        "from": "result_prepare",
-        "to": "result_complete",
-        "schedule": false,
-        "when": "result_route == 'process'"
-      },
-      {
-        "from": "result_prepare",
-        "to": "result_closed",
-        "when": "result_route == 'end'"
-      },
-      [
-        "result_closed",
-        "end"
-      ],
-      [
-        "result_complete",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"retain_owner","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"result_prepare","schedule":false},
-      {"from":"retain_host_resources","to":"result_complete","schedule":false}
+      {"from": "start", "to": "retain_owner", "schedule": true, "transfer": true},
+      {"from": "receive", "to": "result_prepare", "schedule": true, "transfer": true},
+      {"from": "retain_owner", "to": "result_prepare", "schedule": false, "transfer": true},
+      {"from": "retain_owner", "to": "receive", "schedule": true, "transfer": true},
+      {"from": "result_prepare", "to": "result_encode", "when": "result_route == 'process'", "schedule": true, "transfer": true},
+      {"from": "result_encode", "to": "result_invoke", "schedule": true, "transfer": true},
+      {"from": "result_invoke", "to": "result_decode", "schedule": true, "transfer": true},
+      {"from": "result_decode", "to": "result_complete", "schedule": true, "transfer": true},
+      {"from": "result_prepare", "to": "result_complete", "when": "result_route == 'process'", "schedule": false, "transfer": true},
+      {"from": "result_prepare", "to": "result_closed", "when": "result_route == 'end'", "schedule": true, "transfer": true},
+      {"from": "result_closed", "to": "end", "schedule": true, "transfer": true},
+      {"from": "result_complete", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "retain_owner", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "result_prepare", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "result_complete", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

@@ -71,36 +71,13 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "quick_check"
-      ],
-      {
-        "from": "quick_check",
-        "to": "identity",
-        "when": "macro.contains == false"
-      },
-      {
-        "from": "quick_check",
-        "to": "build_snapshot",
-        "when": "macro.contains == true"
-      },
-      [
-        "build_snapshot",
-        "replace_all"
-      ],
-      [
-        "identity",
-        "output_join"
-      ],
-      [
-        "replace_all",
-        "output_join"
-      ],
-      [
-        "output_join",
-        "end"
-      ]
+      {"from": "start", "to": "quick_check", "schedule": true, "transfer": true},
+      {"from": "quick_check", "to": "identity", "when": "macro.contains == false", "schedule": true, "transfer": true},
+      {"from": "quick_check", "to": "build_snapshot", "when": "macro.contains == true", "schedule": true, "transfer": true},
+      {"from": "build_snapshot", "to": "replace_all", "schedule": true, "transfer": true},
+      {"from": "identity", "to": "output_join", "schedule": true, "transfer": true},
+      {"from": "replace_all", "to": "output_join", "schedule": true, "transfer": true},
+      {"from": "output_join", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

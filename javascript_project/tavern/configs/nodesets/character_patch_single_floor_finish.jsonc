@@ -75,26 +75,11 @@
       }
     ],
     "edges": [
-      [
-        "publish_mirror",
-        "return_result"
-      ],
-      [
-        "execute",
-        "check_response"
-      ],
-      [
-        "check_response",
-        "publish_mirror"
-      ],
-      [
-        "start",
-        "execute"
-      ],
-      [
-        "return_result",
-        "end"
-      ]
+      {"from": "publish_mirror", "to": "return_result", "schedule": true, "transfer": true},
+      {"from": "execute", "to": "check_response", "schedule": true, "transfer": true},
+      {"from": "check_response", "to": "publish_mirror", "schedule": true, "transfer": true},
+      {"from": "start", "to": "execute", "schedule": true, "transfer": true},
+      {"from": "return_result", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

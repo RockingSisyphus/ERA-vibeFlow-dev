@@ -45,42 +45,11 @@
         "id": "settle_receipts_loop",
         "display_name": "按序向每个原事件回告结果",
         "description": "对本批原事件清单逐项返回真实处理结果并释放其页面引用，全部结束后再处理诊断及通知。若有严重停止原因，回告前已标记不可继续接收，避免回调中重新进入正常服务。",
-        "requires": [
-          {
-            "type": "era.tavern.frame.settlement.mark_fatal_transition",
-            "cardinality": "exactly_one",
-            "display_name": "逐项回告批次事件并整理后续通知的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "era_tavern_flow_settlement_settle_receipts_loop_frame",
-            "type": "era.tavern.frame.settlement.mark_fatal_transition",
-            "display_name": "逐项回告批次事件并整理后续通知的处理进度及结果"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.settlement_settle_receipts_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.settlement.mark_fatal_transition",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "era_tavern_flow_settlement_settle_receipts_loop_frame"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.settlement.settle_receipts_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.settlement_settle_receipts_item"
+        }
       },
       {
         "id": "settle_receipts",
@@ -114,34 +83,13 @@
       }
     ],
     "edges": [
-      [
-        "mark_fatal_transition",
-        "settle_receipts_loop"
-      ],
-      [
-        "settle_receipts",
-        "latch_fatal"
-      ],
-      [
-        "latch_fatal",
-        "publish_diagnostics"
-      ],
-      [
-        "publish_diagnostics",
-        "enqueue_notifications"
-      ],
-      [
-        "settle_receipts_loop",
-        "settle_receipts"
-      ],
-      [
-        "start",
-        "mark_fatal_transition"
-      ],
-      [
-        "enqueue_notifications",
-        "end"
-      ]
+      {"from": "mark_fatal_transition", "to": "settle_receipts_loop", "schedule": true, "transfer": true},
+      {"from": "settle_receipts", "to": "latch_fatal", "schedule": true, "transfer": true},
+      {"from": "latch_fatal", "to": "publish_diagnostics", "schedule": true, "transfer": true},
+      {"from": "publish_diagnostics", "to": "enqueue_notifications", "schedule": true, "transfer": true},
+      {"from": "settle_receipts_loop", "to": "settle_receipts", "schedule": true, "transfer": true},
+      {"from": "start", "to": "mark_fatal_transition", "schedule": true, "transfer": true},
+      {"from": "enqueue_notifications", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -162,38 +162,13 @@
       }
     ],
     "edges": [
-      {
-        "from": "protocol_parallel_reads_start",
-        "to": "protocol_parallel_reads_decode",
-        "schedule": true
-      },
-      [
-        "protocol_parallel_reads_decode",
-        "protocol_parallel_reads_body"
-      ],
-      [
-        "protocol_parallel_reads_body",
-        "protocol_parallel_reads_encode"
-      ],
-      [
-        "protocol_parallel_reads_encode",
-        "protocol_parallel_reads_end"
-      ],
-      [
-        "protocol_parallel_reads_start",
-        "protocol_parallel_reads_start_retain_host_resources"
-      ],
-      {
-        "from": "protocol_parallel_reads_start_retain_host_resources",
-        "to": "protocol_parallel_reads_decode",
-        "transfer": false,
-        "schedule": true
-      },
-      {
-        "from": "protocol_parallel_reads_start_retain_host_resources",
-        "to": "protocol_parallel_reads_encode",
-        "schedule": false
-      }
+      {"from": "protocol_parallel_reads_start", "to": "protocol_parallel_reads_decode", "schedule": true, "transfer": true},
+      {"from": "protocol_parallel_reads_decode", "to": "protocol_parallel_reads_body", "schedule": true, "transfer": true},
+      {"from": "protocol_parallel_reads_body", "to": "protocol_parallel_reads_encode", "schedule": true, "transfer": true},
+      {"from": "protocol_parallel_reads_encode", "to": "protocol_parallel_reads_end", "schedule": true, "transfer": true},
+      {"from": "protocol_parallel_reads_start", "to": "protocol_parallel_reads_start_retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "protocol_parallel_reads_start_retain_host_resources", "to": "protocol_parallel_reads_decode", "schedule": true, "transfer": false},
+      {"from": "protocol_parallel_reads_start_retain_host_resources", "to": "protocol_parallel_reads_encode", "schedule": false, "transfer": true}
     ]
   },
   "base_lib": {

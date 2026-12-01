@@ -88,62 +88,21 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"finalize_batch","schedule":true},
-      [
-        "finalize_batch",
-        "build_outbound"
-      ],
-      [
-        "build_outbound",
-        "send_batch_result"
-      ],
-      {
-        "from": "send_batch_result",
-        "to": "route_fatal",
-        "transfer": false
-      },
-      {
-        "from": "build_outbound",
-        "to": "route_fatal",
-        "schedule": false
-      },
-      {
-        "from": "route_fatal",
-        "to": "continue_state",
-        "when": "fatal_route == 'continue'",
-        "transfer": false
-      },
-      {
-        "from": "build_outbound",
-        "to": "continue_state",
-        "schedule": false
-      },
-      {
-        "from": "route_fatal",
-        "to": "raise_fatal",
-        "when": "fatal_route == 'fatal'",
-        "transfer": false
-      },
-      {
-        "from": "build_outbound",
-        "to": "raise_fatal",
-        "schedule": false
-      },
-      [
-        "continue_state",
-        "resume_collection"
-      ],
-      [
-        "resume_collection",
-        "end"
-      ],
-      [
-        "raise_fatal",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"finalize_batch","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"send_batch_result","schedule":false}
+      {"from": "start", "to": "finalize_batch", "schedule": true, "transfer": true},
+      {"from": "finalize_batch", "to": "build_outbound", "schedule": true, "transfer": true},
+      {"from": "build_outbound", "to": "send_batch_result", "schedule": true, "transfer": true},
+      {"from": "send_batch_result", "to": "route_fatal", "schedule": true, "transfer": false},
+      {"from": "build_outbound", "to": "route_fatal", "schedule": false, "transfer": true},
+      {"from": "route_fatal", "to": "continue_state", "when": "fatal_route == 'continue'", "schedule": true, "transfer": false},
+      {"from": "build_outbound", "to": "continue_state", "schedule": false, "transfer": true},
+      {"from": "route_fatal", "to": "raise_fatal", "when": "fatal_route == 'fatal'", "schedule": true, "transfer": false},
+      {"from": "build_outbound", "to": "raise_fatal", "schedule": false, "transfer": true},
+      {"from": "continue_state", "to": "resume_collection", "schedule": true, "transfer": true},
+      {"from": "resume_collection", "to": "end", "schedule": true, "transfer": true},
+      {"from": "raise_fatal", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "finalize_batch", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "send_batch_result", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

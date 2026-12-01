@@ -99,48 +99,16 @@
       }
     ],
     "edges": [
-      [
-        "check_scope",
-        "choose_write"
-      ],
-      [
-        "write",
-        "read_back"
-      ],
-      [
-        "read_back",
-        "publish_settings"
-      ],
-      {
-        "from": "choose_write",
-        "to": "select_replace",
-        "when": "era_tavern_variables_commit_choose_write_route == 'replace'"
-      },
-      [
-        "select_replace",
-        "join_write"
-      ],
-      {
-        "from": "choose_write",
-        "to": "select_patch",
-        "when": "era_tavern_variables_commit_choose_write_route == 'patch'"
-      },
-      [
-        "select_patch",
-        "join_write"
-      ],
-      [
-        "join_write",
-        "write"
-      ],
-      [
-        "start",
-        "check_scope"
-      ],
-      [
-        "publish_settings",
-        "end"
-      ]
+      {"from": "check_scope", "to": "choose_write", "schedule": true, "transfer": true},
+      {"from": "write", "to": "read_back", "schedule": true, "transfer": true},
+      {"from": "read_back", "to": "publish_settings", "schedule": true, "transfer": true},
+      {"from": "choose_write", "to": "select_replace", "when": "era_tavern_variables_commit_choose_write_route == 'replace'", "schedule": true, "transfer": true},
+      {"from": "select_replace", "to": "join_write", "schedule": true, "transfer": true},
+      {"from": "choose_write", "to": "select_patch", "when": "era_tavern_variables_commit_choose_write_route == 'patch'", "schedule": true, "transfer": true},
+      {"from": "select_patch", "to": "join_write", "schedule": true, "transfer": true},
+      {"from": "join_write", "to": "write", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_scope", "schedule": true, "transfer": true},
+      {"from": "publish_settings", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

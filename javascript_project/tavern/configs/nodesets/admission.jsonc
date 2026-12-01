@@ -91,48 +91,16 @@
       }
     ],
     "edges": [
-      [
-        "check_event",
-        "encode_event"
-      ],
-      [
-        "encode_event",
-        "check_capacity"
-      ],
-      [
-        "check_capacity",
-        "choose_admission"
-      ],
-      {
-        "from": "choose_admission",
-        "to": "branch_accepted",
-        "when": "era_tavern_admission_choose_admission_route == 'accepted'"
-      },
-      [
-        "branch_accepted",
-        "join_deliver_result"
-      ],
-      {
-        "from": "choose_admission",
-        "to": "branch_rejected",
-        "when": "era_tavern_admission_choose_admission_route == 'rejected'"
-      },
-      [
-        "branch_rejected",
-        "join_deliver_result"
-      ],
-      [
-        "join_deliver_result",
-        "deliver_result"
-      ],
-      [
-        "start",
-        "check_event"
-      ],
-      [
-        "deliver_result",
-        "end"
-      ]
+      {"from": "check_event", "to": "encode_event", "schedule": true, "transfer": true},
+      {"from": "encode_event", "to": "check_capacity", "schedule": true, "transfer": true},
+      {"from": "check_capacity", "to": "choose_admission", "schedule": true, "transfer": true},
+      {"from": "choose_admission", "to": "branch_accepted", "when": "era_tavern_admission_choose_admission_route == 'accepted'", "schedule": true, "transfer": true},
+      {"from": "branch_accepted", "to": "join_deliver_result", "schedule": true, "transfer": true},
+      {"from": "choose_admission", "to": "branch_rejected", "when": "era_tavern_admission_choose_admission_route == 'rejected'", "schedule": true, "transfer": true},
+      {"from": "branch_rejected", "to": "join_deliver_result", "schedule": true, "transfer": true},
+      {"from": "join_deliver_result", "to": "deliver_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_event", "schedule": true, "transfer": true},
+      {"from": "deliver_result", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

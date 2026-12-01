@@ -1,7 +1,6 @@
 {
   "type_key": "era.sidecar.store",
   "status": "implemented",
-  "flow_kind": "process",
   "display_name": "加载聊天状态或引导用户解决文件问题",
   "description": "检查当前聊天绑定的独立状态文件，其中保存变量、函数和历史；有效内存资料可直接沿用。新聊天按需建文件，旧资料按需迁移，归属冲突或损坏时请用户选择，执行方案后交出可用状态或等待、失败原因。",
   "requires": [
@@ -77,37 +76,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"inspect_current","schedule":true},
-      [
-        "inspect_current",
-        "resolve_choice"
-      ],
-      {
-        "from": "inspect_current",
-        "to": "apply_resolution",
-        "schedule": false
-      },
-      {
-        "from": "resolve_choice",
-        "to": "apply_resolution",
-        "schedule": false
-      },
-      [
-        "resolve_choice",
-        "publish_choice_prompt"
-      ],
-      [
-        "publish_choice_prompt",
-        "apply_resolution"
-      ],
-      [
-        "apply_resolution",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"inspect_current","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"publish_choice_prompt","schedule":false},
-      {"from":"retain_host_resources","to":"apply_resolution","schedule":false}
+      {"from": "start", "to": "inspect_current", "schedule": true, "transfer": true},
+      {"from": "inspect_current", "to": "resolve_choice", "schedule": true, "transfer": true},
+      {"from": "inspect_current", "to": "apply_resolution", "schedule": false, "transfer": true},
+      {"from": "resolve_choice", "to": "apply_resolution", "schedule": false, "transfer": true},
+      {"from": "resolve_choice", "to": "publish_choice_prompt", "schedule": true, "transfer": true},
+      {"from": "publish_choice_prompt", "to": "apply_resolution", "schedule": true, "transfer": true},
+      {"from": "apply_resolution", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "inspect_current", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "publish_choice_prompt", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "apply_resolution", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

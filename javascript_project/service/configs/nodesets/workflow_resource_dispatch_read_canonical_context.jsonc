@@ -115,55 +115,22 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare_group","schedule":true},
-      [
-        "prepare_group",
-        "encode_request"
-      ],
-      [
-        "encode_request",
-        "call_reads"
-      ],
-      [
-        "call_reads",
-        "wait_reads"
-      ],
-      [
-        "wait_reads",
-        "decode_reads"
-      ],
-      [
-        "decode_reads",
-        "inspect_group"
-      ],
-      {
-        "from": "prepare_group",
-        "to": "inspect_group",
-        "schedule": false
-      },
-      {
-        "from": "inspect_group",
-        "to": "read_record",
-        "when": "record_route == 'read'"
-      },
-      {
-        "from": "inspect_group",
-        "to": "finish_without_record",
-        "when": "record_route == 'finish'"
-      },
-      [
-        "read_record",
-        "end"
-      ],
-      [
-        "finish_without_record",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare_group","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"wait_reads","schedule":false},
-      {"from":"retain_host_resources","to":"inspect_group","schedule":false},
-      {"from":"retain_host_resources","to":"read_record","schedule":false}
+      {"from": "start", "to": "prepare_group", "schedule": true, "transfer": true},
+      {"from": "prepare_group", "to": "encode_request", "schedule": true, "transfer": true},
+      {"from": "encode_request", "to": "call_reads", "schedule": true, "transfer": true},
+      {"from": "call_reads", "to": "wait_reads", "schedule": true, "transfer": true},
+      {"from": "wait_reads", "to": "decode_reads", "schedule": true, "transfer": true},
+      {"from": "decode_reads", "to": "inspect_group", "schedule": true, "transfer": true},
+      {"from": "prepare_group", "to": "inspect_group", "schedule": false, "transfer": true},
+      {"from": "inspect_group", "to": "read_record", "when": "record_route == 'read'", "schedule": true, "transfer": true},
+      {"from": "inspect_group", "to": "finish_without_record", "when": "record_route == 'finish'", "schedule": true, "transfer": true},
+      {"from": "read_record", "to": "end", "schedule": true, "transfer": true},
+      {"from": "finish_without_record", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_group", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "wait_reads", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "inspect_group", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "read_record", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

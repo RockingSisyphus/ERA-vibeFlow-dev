@@ -103,61 +103,19 @@
       }
     ],
     "edges": [
-      [
-        "read_event_facts",
-        "choose_event"
-      ],
-      {
-        "from": "choose_event",
-        "to": "branch_ignore",
-        "when": "era_tavern_event_ingress_choose_event_route == 'ignore'"
-      },
-      [
-        "branch_ignore",
-        "join_return_event"
-      ],
-      {
-        "from": "choose_event",
-        "to": "branch_enqueue_prepare",
-        "when": "era_tavern_event_ingress_choose_event_route == 'enqueue'"
-      },
-      {
-        "from": "choose_event",
-        "to": "branch_barrier_prepare",
-        "when": "era_tavern_event_ingress_choose_event_route == 'barrier'"
-      },
-      [
-        "join_return_event",
-        "return_event"
-      ],
-      [
-        "branch_barrier_prepare",
-        "join_admission_input"
-      ],
-      [
-        "branch_enqueue_prepare",
-        "join_admission_input"
-      ],
-      [
-        "join_admission_input",
-        "admit_shared"
-      ],
-      [
-        "admit_shared",
-        "return_admission_branch"
-      ],
-      [
-        "return_admission_branch",
-        "join_return_event"
-      ],
-      [
-        "start",
-        "read_event_facts"
-      ],
-      [
-        "return_event",
-        "end"
-      ]
+      {"from": "read_event_facts", "to": "choose_event", "schedule": true, "transfer": true},
+      {"from": "choose_event", "to": "branch_ignore", "when": "era_tavern_event_ingress_choose_event_route == 'ignore'", "schedule": true, "transfer": true},
+      {"from": "branch_ignore", "to": "join_return_event", "schedule": true, "transfer": true},
+      {"from": "choose_event", "to": "branch_enqueue_prepare", "when": "era_tavern_event_ingress_choose_event_route == 'enqueue'", "schedule": true, "transfer": true},
+      {"from": "choose_event", "to": "branch_barrier_prepare", "when": "era_tavern_event_ingress_choose_event_route == 'barrier'", "schedule": true, "transfer": true},
+      {"from": "join_return_event", "to": "return_event", "schedule": true, "transfer": true},
+      {"from": "branch_barrier_prepare", "to": "join_admission_input", "schedule": true, "transfer": true},
+      {"from": "branch_enqueue_prepare", "to": "join_admission_input", "schedule": true, "transfer": true},
+      {"from": "join_admission_input", "to": "admit_shared", "schedule": true, "transfer": true},
+      {"from": "admit_shared", "to": "return_admission_branch", "schedule": true, "transfer": true},
+      {"from": "return_admission_branch", "to": "join_return_event", "schedule": true, "transfer": true},
+      {"from": "start", "to": "read_event_facts", "schedule": true, "transfer": true},
+      {"from": "return_event", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -66,32 +66,12 @@
       }
     ],
     "edges": [
-      {
-        "from": "check_call",
-        "to": "allocate_request",
-        "when": "era_tavern_function_submit_check_call_route == 'submit'"
-      },
-      [
-        "allocate_request",
-        "enqueue_request"
-      ],
-      [
-        "enqueue_request",
-        "return_request"
-      ],
-      [
-        "start",
-        "check_call"
-      ],
-      [
-        "return_request",
-        "end"
-      ],
-      {
-        "from": "check_call",
-        "to": "return_request",
-        "when": "era_tavern_function_submit_check_call_route == 'context'"
-      }
+      {"from": "check_call", "to": "allocate_request", "when": "era_tavern_function_submit_check_call_route == 'submit'", "schedule": true, "transfer": true},
+      {"from": "allocate_request", "to": "enqueue_request", "schedule": true, "transfer": true},
+      {"from": "enqueue_request", "to": "return_request", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_call", "schedule": true, "transfer": true},
+      {"from": "return_request", "to": "end", "schedule": true, "transfer": true},
+      {"from": "check_call", "to": "return_request", "when": "era_tavern_function_submit_check_call_route == 'context'", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

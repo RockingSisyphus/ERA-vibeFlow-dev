@@ -63,18 +63,9 @@
       }
     ],
     "edges": [
-      [
-        "snapshot_receipts",
-        "register_watchdog"
-      ],
-      [
-        "start",
-        "snapshot_receipts"
-      ],
-      [
-        "register_watchdog",
-        "end"
-      ]
+      {"from": "snapshot_receipts", "to": "register_watchdog", "schedule": true, "transfer": true},
+      {"from": "start", "to": "snapshot_receipts", "schedule": true, "transfer": true},
+      {"from": "register_watchdog", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

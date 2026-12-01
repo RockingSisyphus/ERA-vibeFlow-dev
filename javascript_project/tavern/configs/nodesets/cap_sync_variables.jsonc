@@ -87,40 +87,14 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose",
-        "to": "route_read__check_request",
-        "when": "era_tavern_cap_sync_variables_choose_route == 'read'"
-      },
-      [
-        "route_read__return_result",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_commit",
-        "when": "era_tavern_cap_sync_variables_choose_route == 'commit'"
-      },
-      [
-        "route_commit",
-        "join_return"
-      ],
-      [
-        "route_read__check_request",
-        "route_read__execute"
-      ],
-      [
-        "route_read__execute",
-        "route_read__return_result"
-      ],
-      [
-        "start",
-        "choose"
-      ],
-      [
-        "join_return",
-        "end"
-      ]
+      {"from": "choose", "to": "route_read__check_request", "when": "era_tavern_cap_sync_variables_choose_route == 'read'", "schedule": true, "transfer": true},
+      {"from": "route_read__return_result", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_commit", "when": "era_tavern_cap_sync_variables_choose_route == 'commit'", "schedule": true, "transfer": true},
+      {"from": "route_commit", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "route_read__check_request", "to": "route_read__execute", "schedule": true, "transfer": true},
+      {"from": "route_read__execute", "to": "route_read__return_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

@@ -103,44 +103,18 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"select_step","schedule":true},
-      [
-        "select_step",
-        "classify_context"
-      ],
-      {
-        "from": "classify_context",
-        "to": "build_no_host_context",
-        "when": "context_route == 'none'"
-      },
-      {
-        "from": "classify_context",
-        "to": "read_canonical_context",
-        "when": "context_route == 'read'"
-      },
-      [
-        "read_canonical_context",
-        "stage_message_preparation"
-      ],
-      [
-        "build_no_host_context",
-        "finalize_dispatch_context"
-      ],
-      [
-        "preserve_prepared_context",
-        "finalize_dispatch_context"
-      ],
-      [
-        "finalize_dispatch_context",
-        "end"
-      ],
-      [
-        "stage_message_preparation",
-        "preserve_prepared_context"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"select_step","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"read_canonical_context","schedule":false}
+      {"from": "start", "to": "select_step", "schedule": true, "transfer": true},
+      {"from": "select_step", "to": "classify_context", "schedule": true, "transfer": true},
+      {"from": "classify_context", "to": "build_no_host_context", "when": "context_route == 'none'", "schedule": true, "transfer": true},
+      {"from": "classify_context", "to": "read_canonical_context", "when": "context_route == 'read'", "schedule": true, "transfer": true},
+      {"from": "read_canonical_context", "to": "stage_message_preparation", "schedule": true, "transfer": true},
+      {"from": "build_no_host_context", "to": "finalize_dispatch_context", "schedule": true, "transfer": true},
+      {"from": "preserve_prepared_context", "to": "finalize_dispatch_context", "schedule": true, "transfer": true},
+      {"from": "finalize_dispatch_context", "to": "end", "schedule": true, "transfer": true},
+      {"from": "stage_message_preparation", "to": "preserve_prepared_context", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "select_step", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "read_canonical_context", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

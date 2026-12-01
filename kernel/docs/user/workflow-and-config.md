@@ -30,7 +30,10 @@ Config 描述工作流中的调用实例、公共输入输出、资源选择和�
         "description": "Ends after the response is available."
       }
     ],
-    "edges": [["start", "process"], ["process", "end"]],
+    "edges": [
+      {"from": "start", "to": "process", "schedule": true, "transfer": true},
+      {"from": "process", "to": "end", "schedule": true, "transfer": true}
+    ],
     "outputs": [
       {"type": "payload.response", "cardinality": "exactly_one", "display_name": "Public response"}
     ]
@@ -40,9 +43,15 @@ Config 描述工作流中的调用实例、公共输入输出、资源选择和�
 
 每个调用实例必须有非空 `display_name` 和 `description`。`id` 在当前作用域唯一，`definition_id` 指向 业务 Node 的 `id`、NodesetType 的 `type_key` 或系统类型。
 
-已实现普通 Node 和 Nodeset 调用不在 Config 重复写 `requires` / `provides`。planned Node、`vibeflow.loop.while` 以及 pipeline 公共输入输出继续显式声明其结构。
+已实现的 Node 和 Nodeset 从定义读取 `requires` / `provides`。planned Node 以及 pipeline 公共输入输出在 Config 中显式声明其结构。计划叶节点在调用配置中直接填写 `node_type` 和契约。直接 Nodeset 调用用 `definition_id` 指向 NodesetType。Loop 等复合调用用 `definition_id` 选择外层 Node，另用 `link` 绑定内部 Node 或 Nodeset。
 
 Python Runtime 与 JavaScript/TypeScript AOT 使用同一公共输入契约。每个 `pipeline.inputs` 项都必须显式写布尔值 `required`：`true` 要求调用时提供该 key，`false` 允许省略；两者都拒绝未声明的输入 key。省略 `inputs` 或声明空列表时，调用输入只能是 `{}`。`required` 不能省略或写成 `null`。
+
+## 调用参数
+
+调用的业务参数统一写在 `config`，例如 `"config": {"prefix": "Hello"}`。工作流或 NodesetType 的作用域值写在 `global_config.config`，具体内部调用的覆盖写在 `node_configs`。普通节点先取定义默认值，再应用调用 `config`、契约声明的作用域值和路径覆盖。必填参数、未知参数和最终值的类型由准备阶段按契约检查。带名字的源码入口只绑定从该入口可达的调用。完整审查和构建覆盖所有入口。
+
+`allow_config_override` 控制作用域覆盖提示。框架把调度额度 `max_concurrency` 单独交给调度器，并用保留参数 `_global` 为业务节点提供当前作用域。每次节点调用都收到一份独立的 `params`，包括其中的嵌套值和 `_global`。对这份参数的修改只在本次调用内生效。
 
 ## 执行模式
 
@@ -50,34 +59,31 @@ Python Runtime 与 JavaScript/TypeScript AOT 使用同一公共输入契约。�
 
 ## 控制与数据
 
-`pipeline.edges` 是控制流的唯一来源。数组 edge 同时调度目标并传递匹配的 envelope：
+`pipeline.edges` 声明节点之间的每条调度和数据连接。每条边必须填写 `from`、`to` 和两个布尔字段 `schedule`、`transfer`。下面三条边依次声明两种角色、仅传递和仅调度。
 
 ```jsonc
-["parse", "validate"]
+{"from": "parse", "to": "validate", "schedule": true, "transfer": true}
+{"from": "metadata", "to": "save", "schedule": false, "transfer": true}
+{"from": "trigger", "to": "save", "schedule": true, "transfer": false}
 ```
 
-需要拆开调度和传递时使用对象 edge：
+`schedule: true` 激活下游调用，`transfer: true` 把源节点的匹配类型数据投递给该目标。至少一个字段为 `true`。跨分支给下游送辅助数据时，使用 `schedule: false, transfer: true`。选中分支的调度边负责触发目标。
 
-```jsonc
-{"from": "metadata", "to": "save", "schedule": false}
-{"from": "trigger", "to": "save", "transfer": false}
-```
-
-`schedule: false` 只传数据，`transfer: false` 只调度；两者不能同时为 `false`。同步并行分支需要等待全部分支时，在汇合调用写 `join_policy: "all"`。互斥 decision 分支通常使用默认 safe-OR 合流。
+已触发的调用等必需数据到齐才执行。默认合流规则与 `join_policy: "any_active"` 相同，由任一已激活的入调度边触发。并行分支需要等全部调度前驱时，在汇合调用写 `join_policy: "all"`。工作流公共输入另由 `pipeline.inputs` 声明。
 
 分支并发额度与汇合方式见[普通图并发](graph-concurrency.md)。
 
-只有起点、终点、`when`、`schedule`、`transfer` 全部相同的重复声明会合并。未填写的角色设置与显式填写的设置保持为不同声明，不推断条件是否等价。同一对节点可以声明多条不同条件的路线，每条路线分别按自己的条件和角色生效；同一次输出不会因为多条路线匹配而重复执行目标或重复接收同一份 envelope。
+只有起点、终点、`when`、`schedule`、`transfer` 全部相同的重复声明会合并。同一对节点可以声明多条路线，每条路线分别按自己的条件和角色生效。同一次输出即使匹配多条路线，也只会向同一目标触发一次、投递同一份 envelope 一次。
 
-## Decision
+## 条件边
 
-Decision Node 使用 `flow_kind="decision"`，提供 route-like 输出，例如 `flow.route`。从 Decision 发出的分支 edge 写明 `when`：
+节点可以在任意出边上填写 `when`。条件读取源节点本次调用的输入或输出。条件命中后，边按声明执行调度、数据传递或两者。省略 `when` 时，该边在源节点完成后直接生效。
 
 ```jsonc
-{"from": "route", "to": "accept", "when": "flow.route == 'accept'"}
+{"from": "route", "to": "accept", "when": "flow.route == 'accept'", "schedule": true, "transfer": true}
 ```
 
-分支值由业务实现与项目测试负责；VibeFlow 检查条件语法、分支拓扑和可达性。
+`when` 使用一次 `==` 或 `!=` 比较，右侧为布尔值或引号包围的字符串。字符串内的比较符按原文匹配，例如 `status == 'pending != ready'`。分支值由业务实现与项目测试负责。VibeFlow 检查条件语法及调度路径的可达性。同一节点的多条调度边可以同时命中，按各条边的条件决定实际执行哪些分支。
 
 ## 可执行结构示例
 
@@ -95,7 +101,14 @@ Decision Node 使用 `flow_kind="decision"`，提供 route-like 输出，例如 
       {"id":"output","definition_id":"guide.output_value","display_name":"Output I/O","description":"Adapts the semantic result."},
       {"id":"end","definition_id":"guide.end","display_name":"End","description":"Ends after the response.","similar_to":{"node":"start","relationship":"copy","reason":"Both terminal calls intentionally use the same empty lifecycle implementation."}}
     ],
-    "edges":[["start","source"],["source","normalize"],["normalize","combine"],["source","combine"],["combine","output"],["output","end"]],
+    "edges": [
+      {"from": "start", "to": "source", "schedule": true, "transfer": true},
+      {"from": "source", "to": "normalize", "schedule": true, "transfer": true},
+      {"from": "normalize", "to": "combine", "schedule": true, "transfer": true},
+      {"from": "source", "to": "combine", "schedule": false, "transfer": true},
+      {"from": "combine", "to": "output", "schedule": true, "transfer": true},
+      {"from": "output", "to": "end", "schedule": true, "transfer": true}
+    ],
     "outputs":[{"type":"response.value","cardinality":"exactly_one","display_name":"Response"}]
   }
 }
@@ -115,7 +128,14 @@ Decision Node 使用 `flow_kind="decision"`，提供 route-like 输出，例如 
       {"id":"output","definition_id":"guide.output_merged","display_name":"Output I/O","description":"Adapts the merged value."},
       {"id":"end","definition_id":"guide.end","display_name":"End","description":"Ends after the response.","similar_to":{"node":"start","relationship":"copy","reason":"Both terminal calls intentionally use the same empty lifecycle implementation."}}
     ],
-    "edges":[["start","left"],["start","right"],["left","merge"],["right","merge"],["merge","output"],["output","end"]],
+    "edges": [
+      {"from": "start", "to": "left", "schedule": true, "transfer": true},
+      {"from": "start", "to": "right", "schedule": true, "transfer": true},
+      {"from": "left", "to": "merge", "schedule": true, "transfer": true},
+      {"from": "right", "to": "merge", "schedule": true, "transfer": true},
+      {"from": "merge", "to": "output", "schedule": true, "transfer": true},
+      {"from": "output", "to": "end", "schedule": true, "transfer": true}
+    ],
     "outputs":[{"type":"response.value","cardinality":"exactly_one","display_name":"Response"}]
   }
 }
@@ -135,7 +155,12 @@ Decision Node 使用 `flow_kind="decision"`，提供 route-like 输出，例如 
       {"id":"output","definition_id":"guide.output_number","display_name":"Output I/O","description":"Adapts the internal value."},
       {"id":"end","definition_id":"guide.end","display_name":"End","description":"Ends after the response.","similar_to":{"node":"start","relationship":"copy","reason":"Both terminal calls intentionally use the same empty lifecycle implementation."}}
     ],
-    "edges":[["start","input"],["input","semantic"],["semantic","output"],["output","end"]],
+    "edges": [
+      {"from": "start", "to": "input", "schedule": true, "transfer": true},
+      {"from": "input", "to": "semantic", "schedule": true, "transfer": true},
+      {"from": "semantic", "to": "output", "schedule": true, "transfer": true},
+      {"from": "output", "to": "end", "schedule": true, "transfer": true}
+    ],
     "outputs":[{"type":"response.number","cardinality":"exactly_one","display_name":"Response Number"}]
   }
 }

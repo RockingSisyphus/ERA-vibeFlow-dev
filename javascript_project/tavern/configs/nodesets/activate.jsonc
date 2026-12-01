@@ -79,40 +79,14 @@
       }
     ],
     "edges": [
-      [
-        "check_instance",
-        "choose_scope"
-      ],
-      {
-        "from": "choose_scope",
-        "to": "branch_allow",
-        "when": "era_tavern_activate_choose_scope_route == 'allow'"
-      },
-      [
-        "branch_allow",
-        "join_settle_startup"
-      ],
-      {
-        "from": "choose_scope",
-        "to": "branch_dormant",
-        "when": "era_tavern_activate_choose_scope_route == 'dormant'"
-      },
-      [
-        "branch_dormant",
-        "join_settle_startup"
-      ],
-      [
-        "join_settle_startup",
-        "settle_startup"
-      ],
-      [
-        "start",
-        "check_instance"
-      ],
-      [
-        "settle_startup",
-        "end"
-      ]
+      {"from": "check_instance", "to": "choose_scope", "schedule": true, "transfer": true},
+      {"from": "choose_scope", "to": "branch_allow", "when": "era_tavern_activate_choose_scope_route == 'allow'", "schedule": true, "transfer": true},
+      {"from": "branch_allow", "to": "join_settle_startup", "schedule": true, "transfer": true},
+      {"from": "choose_scope", "to": "branch_dormant", "when": "era_tavern_activate_choose_scope_route == 'dormant'", "schedule": true, "transfer": true},
+      {"from": "branch_dormant", "to": "join_settle_startup", "schedule": true, "transfer": true},
+      {"from": "join_settle_startup", "to": "settle_startup", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_instance", "schedule": true, "transfer": true},
+      {"from": "settle_startup", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

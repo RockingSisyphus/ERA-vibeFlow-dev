@@ -107,67 +107,20 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "carry_preparation_context"
-      ],
-      [
-        "start",
-        "unpack_finish_context"
-      ],
-      [
-        "unpack_finish_context",
-        "prepare_stage_handoff"
-      ],
-      [
-        "prepare_stage_handoff",
-        "form_session_transition"
-      ],
-      {
-        "from": "unpack_finish_context",
-        "to": "form_session_transition",
-        "schedule": false
-      },
-      [
-        "form_session_transition",
-        "route_agent_transition"
-      ],
-      {
-        "from": "route_agent_transition",
-        "to": "adapt_legacy_step",
-        "when": "agent_route == 'legacy'"
-      },
-      {
-        "from": "route_agent_transition",
-        "to": "build_direct_result",
-        "when": "agent_route == 'direct'"
-      },
-      [
-        "adapt_legacy_step",
-        "return_legacy_continuation"
-      ],
-      {
-        "from": "carry_preparation_context",
-        "to": "return_legacy_continuation",
-        "schedule": false
-      },
-      [
-        "build_direct_result",
-        "return_direct_continuation"
-      ],
-      {
-        "from": "carry_preparation_context",
-        "to": "return_direct_continuation",
-        "schedule": true
-      },
-      [
-        "return_legacy_continuation",
-        "end"
-      ],
-      [
-        "return_direct_continuation",
-        "end"
-      ]
+      {"from": "start", "to": "carry_preparation_context", "schedule": true, "transfer": true},
+      {"from": "start", "to": "unpack_finish_context", "schedule": true, "transfer": true},
+      {"from": "unpack_finish_context", "to": "prepare_stage_handoff", "schedule": true, "transfer": true},
+      {"from": "prepare_stage_handoff", "to": "form_session_transition", "schedule": true, "transfer": true},
+      {"from": "unpack_finish_context", "to": "form_session_transition", "schedule": false, "transfer": true},
+      {"from": "form_session_transition", "to": "route_agent_transition", "schedule": true, "transfer": true},
+      {"from": "route_agent_transition", "to": "adapt_legacy_step", "when": "agent_route == 'legacy'", "schedule": true, "transfer": true},
+      {"from": "route_agent_transition", "to": "build_direct_result", "when": "agent_route == 'direct'", "schedule": true, "transfer": true},
+      {"from": "adapt_legacy_step", "to": "return_legacy_continuation", "schedule": true, "transfer": true},
+      {"from": "carry_preparation_context", "to": "return_legacy_continuation", "schedule": false, "transfer": true},
+      {"from": "build_direct_result", "to": "return_direct_continuation", "schedule": true, "transfer": true},
+      {"from": "carry_preparation_context", "to": "return_direct_continuation", "schedule": true, "transfer": true},
+      {"from": "return_legacy_continuation", "to": "end", "schedule": true, "transfer": true},
+      {"from": "return_direct_continuation", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

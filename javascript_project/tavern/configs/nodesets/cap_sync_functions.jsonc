@@ -111,66 +111,20 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose",
-        "to": "route_begin",
-        "when": "era_tavern_cap_sync_functions_choose_route == 'begin'"
-      },
-      [
-        "route_begin",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_next__check_active",
-        "when": "era_tavern_cap_sync_functions_choose_route == 'next'"
-      },
-      [
-        "route_next__capture_next",
-        "route_next__start_wait"
-      ],
-      {
-        "from": "choose",
-        "to": "route_acknowledge__find_request",
-        "when": "era_tavern_cap_sync_functions_choose_route == 'acknowledge'"
-      },
-      [
-        "route_acknowledge__return_ack",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_release",
-        "when": "era_tavern_cap_sync_functions_choose_route == 'release'"
-      },
-      [
-        "route_release",
-        "join_return"
-      ],
-      [
-        "route_next__check_active",
-        "route_next__capture_next"
-      ],
-      [
-        "route_acknowledge__find_request",
-        "route_acknowledge__resolve_request"
-      ],
-      [
-        "route_acknowledge__resolve_request",
-        "route_acknowledge__return_ack"
-      ],
-      [
-        "start",
-        "choose"
-      ],
-      [
-        "join_return",
-        "end"
-      ],
-      [
-        "route_next__start_wait",
-        "join_return"
-      ]
+      {"from": "choose", "to": "route_begin", "when": "era_tavern_cap_sync_functions_choose_route == 'begin'", "schedule": true, "transfer": true},
+      {"from": "route_begin", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_next__check_active", "when": "era_tavern_cap_sync_functions_choose_route == 'next'", "schedule": true, "transfer": true},
+      {"from": "route_next__capture_next", "to": "route_next__start_wait", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_acknowledge__find_request", "when": "era_tavern_cap_sync_functions_choose_route == 'acknowledge'", "schedule": true, "transfer": true},
+      {"from": "route_acknowledge__return_ack", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_release", "when": "era_tavern_cap_sync_functions_choose_route == 'release'", "schedule": true, "transfer": true},
+      {"from": "route_release", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "route_next__check_active", "to": "route_next__capture_next", "schedule": true, "transfer": true},
+      {"from": "route_acknowledge__find_request", "to": "route_acknowledge__resolve_request", "schedule": true, "transfer": true},
+      {"from": "route_acknowledge__resolve_request", "to": "route_acknowledge__return_ack", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "end", "schedule": true, "transfer": true},
+      {"from": "route_next__start_wait", "to": "join_return", "schedule": true, "transfer": true}
     ]
   }
 }

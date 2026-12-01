@@ -66,22 +66,10 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "prepare"
-      ],
-      [
-        "prepare",
-        "encode_message"
-      ],
-      [
-        "send",
-        "end"
-      ],
-      [
-        "encode_message",
-        "send"
-      ]
+      {"from": "start", "to": "prepare", "schedule": true, "transfer": true},
+      {"from": "prepare", "to": "encode_message", "schedule": true, "transfer": true},
+      {"from": "send", "to": "end", "schedule": true, "transfer": true},
+      {"from": "encode_message", "to": "send", "schedule": true, "transfer": true}
     ],
     "outputs": []
   }

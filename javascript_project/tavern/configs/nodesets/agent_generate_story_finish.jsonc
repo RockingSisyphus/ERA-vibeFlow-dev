@@ -99,53 +99,17 @@
       }
     ],
     "edges": [
-      [
-        "request_model",
-        "leave_auxiliary"
-      ],
-      [
-        "leave_auxiliary",
-        "classify_result"
-      ],
-      {
-        "from": "classify_result",
-        "to": "select_text",
-        "when": "era_tavern_agent_generate_story_classify_result_route == 'text'"
-      },
-      [
-        "select_text",
-        "join_return_model"
-      ],
-      {
-        "from": "classify_result",
-        "to": "select_failed",
-        "when": "era_tavern_agent_generate_story_classify_result_route == 'failed'"
-      },
-      [
-        "select_failed",
-        "join_return_model"
-      ],
-      {
-        "from": "classify_result",
-        "to": "select_cancelled",
-        "when": "era_tavern_agent_generate_story_classify_result_route == 'cancelled'"
-      },
-      [
-        "select_cancelled",
-        "join_return_model"
-      ],
-      [
-        "join_return_model",
-        "return_model"
-      ],
-      [
-        "start",
-        "request_model"
-      ],
-      [
-        "return_model",
-        "end"
-      ]
+      {"from": "request_model", "to": "leave_auxiliary", "schedule": true, "transfer": true},
+      {"from": "leave_auxiliary", "to": "classify_result", "schedule": true, "transfer": true},
+      {"from": "classify_result", "to": "select_text", "when": "era_tavern_agent_generate_story_classify_result_route == 'text'", "schedule": true, "transfer": true},
+      {"from": "select_text", "to": "join_return_model", "schedule": true, "transfer": true},
+      {"from": "classify_result", "to": "select_failed", "when": "era_tavern_agent_generate_story_classify_result_route == 'failed'", "schedule": true, "transfer": true},
+      {"from": "select_failed", "to": "join_return_model", "schedule": true, "transfer": true},
+      {"from": "classify_result", "to": "select_cancelled", "when": "era_tavern_agent_generate_story_classify_result_route == 'cancelled'", "schedule": true, "transfer": true},
+      {"from": "select_cancelled", "to": "join_return_model", "schedule": true, "transfer": true},
+      {"from": "join_return_model", "to": "return_model", "schedule": true, "transfer": true},
+      {"from": "start", "to": "request_model", "schedule": true, "transfer": true},
+      {"from": "return_model", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

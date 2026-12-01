@@ -1,5 +1,6 @@
 {
   "type_key": "era.task.prepare",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "为当前任务选路并备齐执行资料",
   "description": "接收批次当前任务，读取必要聊天资料，再按种类准备初始化、脚本提交、生成、历史同步或简单任务。交出明确执行请求，并保留原事件和处理确认所需资料。",
   "requires": [
@@ -88,60 +89,22 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare_dispatch_context","schedule":true},
-      [
-        "prepare_dispatch_context",
-        "route_task_entry"
-      ],
-      {
-        "from": "route_task_entry",
-        "to": "task_initialize",
-        "when": "route_entry_entry_route == 'initialize'"
-      },
-      {
-        "from": "route_task_entry",
-        "to": "task_api",
-        "when": "route_entry_entry_route == 'api'"
-      },
-      {
-        "from": "route_task_entry",
-        "to": "task_agent_generation_session",
-        "when": "route_entry_entry_route == 'agent'"
-      },
-      {
-        "from": "route_task_entry",
-        "to": "prepare_plain_sync",
-        "when": "route_entry_entry_route == 'sync'"
-      },
-      {
-        "from": "route_task_entry",
-        "to": "prepare_simple_task",
-        "when": "route_entry_entry_route == 'simple'"
-      },
-      [
-        "task_initialize",
-        "end"
-      ],
-      [
-        "task_api",
-        "end"
-      ],
-      [
-        "task_agent_generation_session",
-        "end"
-      ],
-      [
-        "prepare_plain_sync",
-        "end"
-      ],
-      [
-        "prepare_simple_task",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare_dispatch_context","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"task_initialize","schedule":false},
-      {"from":"retain_host_resources","to":"task_agent_generation_session","schedule":false}
+      {"from": "start", "to": "prepare_dispatch_context", "schedule": true, "transfer": true},
+      {"from": "prepare_dispatch_context", "to": "route_task_entry", "schedule": true, "transfer": true},
+      {"from": "route_task_entry", "to": "task_initialize", "when": "route_entry_entry_route == 'initialize'", "schedule": true, "transfer": true},
+      {"from": "route_task_entry", "to": "task_api", "when": "route_entry_entry_route == 'api'", "schedule": true, "transfer": true},
+      {"from": "route_task_entry", "to": "task_agent_generation_session", "when": "route_entry_entry_route == 'agent'", "schedule": true, "transfer": true},
+      {"from": "route_task_entry", "to": "prepare_plain_sync", "when": "route_entry_entry_route == 'sync'", "schedule": true, "transfer": true},
+      {"from": "route_task_entry", "to": "prepare_simple_task", "when": "route_entry_entry_route == 'simple'", "schedule": true, "transfer": true},
+      {"from": "task_initialize", "to": "end", "schedule": true, "transfer": true},
+      {"from": "task_api", "to": "end", "schedule": true, "transfer": true},
+      {"from": "task_agent_generation_session", "to": "end", "schedule": true, "transfer": true},
+      {"from": "prepare_plain_sync", "to": "end", "schedule": true, "transfer": true},
+      {"from": "prepare_simple_task", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_dispatch_context", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "task_initialize", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "task_agent_generation_session", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

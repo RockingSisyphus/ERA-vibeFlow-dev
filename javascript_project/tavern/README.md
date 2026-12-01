@@ -1,6 +1,6 @@
 # ERA 原生酒馆辅助流程
 
-`era-tavern`负责宿主通信、事件准入、FIFO、回执、通知、生成屏障和实例资源生命周期。领域规划、变量与历史状态权威保留在Service。当前工具链为VibeFlow 1.5.6，Workflow ABI v12。
+`era-tavern`负责宿主通信、事件准入、FIFO、回执、通知、生成屏障和实例资源生命周期。领域规划、变量与历史状态权威保留在Service。当前工具链为VibeFlow 1.7.1，Workflow ABI v21。
 
 | Config与命名入口 | 职责 | Architecture |
 | --- | --- | --- |

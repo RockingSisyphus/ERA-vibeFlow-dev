@@ -87,40 +87,14 @@
       }
     ],
     "edges": [
-      [
-        "check_basis",
-        "choose_refresh"
-      ],
-      {
-        "from": "choose_refresh",
-        "to": "select_all",
-        "when": "era_tavern_messages_refresh_choose_refresh_route == 'all'"
-      },
-      [
-        "select_all",
-        "join_refresh"
-      ],
-      {
-        "from": "choose_refresh",
-        "to": "select_one",
-        "when": "era_tavern_messages_refresh_choose_refresh_route == 'one'"
-      },
-      [
-        "select_one",
-        "join_refresh"
-      ],
-      [
-        "join_refresh",
-        "start_operation"
-      ],
-      [
-        "start",
-        "check_basis"
-      ],
-      [
-        "start_operation",
-        "end"
-      ]
+      {"from": "check_basis", "to": "choose_refresh", "schedule": true, "transfer": true},
+      {"from": "choose_refresh", "to": "select_all", "when": "era_tavern_messages_refresh_choose_refresh_route == 'all'", "schedule": true, "transfer": true},
+      {"from": "select_all", "to": "join_refresh", "schedule": true, "transfer": true},
+      {"from": "choose_refresh", "to": "select_one", "when": "era_tavern_messages_refresh_choose_refresh_route == 'one'", "schedule": true, "transfer": true},
+      {"from": "select_one", "to": "join_refresh", "schedule": true, "transfer": true},
+      {"from": "join_refresh", "to": "start_operation", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_basis", "schedule": true, "transfer": true},
+      {"from": "start_operation", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

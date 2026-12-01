@@ -2,11 +2,10 @@ import {defineNode} from "@vibeflow/plugin";
 
 export const preparePreview = defineNode({
   "id": "era.prepare_generation_facts.prepare_preview",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "准备只读重算应保留的历史",
   "description": "把需要保留的消息正文、变量、函数和历史记录整理成只读重算任务。后续按原顺序计算这些内容，为下一生成阶段还原变量起点，期间不改写聊天。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -64,11 +63,10 @@ export const preparePreview = defineNode({
 
 export const finishPreview = defineNode({
   "id": "era.prepare_generation_facts.finish_preview",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "采用历史重算得到的生成起点",
   "description": "接收只读历史重算的结果，成功时用它更新下一生成阶段需要的变量、函数和保留正文。重算失败时返回原有原因，防止模型在未确认的历史状态上继续。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -134,11 +132,10 @@ export const finishPreview = defineNode({
 
 export const finishDirect = defineNode({
   "id": "era.prepare_generation_facts.finish_direct",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "沿用无需历史重算的生成资料",
   "description": "本次生成可以直接继续，或重试已经被判定过期时，原样交出已读取的生成资料与判断结果。让外层选择继续生成或返回原因，而不额外改动历史。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {

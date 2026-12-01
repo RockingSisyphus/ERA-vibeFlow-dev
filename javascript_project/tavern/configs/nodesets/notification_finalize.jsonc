@@ -45,42 +45,11 @@
         "id": "report_failures_loop",
         "display_name": "按原顺序查看整组通知结果",
         "description": "整组通知都结束后，按原发送顺序逐项读取结论，实际失败写出告警。全部报告完才释放通知组，已经完成的变量和事件结算结果继续保留。",
-        "requires": [
-          {
-            "type": "era.tavern.frame.notification_finalize.read",
-            "cardinality": "exactly_one",
-            "display_name": "按原顺序报告并释放已完成通知组的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "era_tavern_notification_finalize_report_failures_loop_frame",
-            "type": "era.tavern.frame.notification_finalize.read",
-            "display_name": "按原顺序报告并释放已完成通知组的处理进度及结果"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.notification_report_item",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.frame.notification_finalize.read",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "era_tavern_notification_finalize_report_failures_loop_frame"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.tavern.loop.notification_finalize.report_failures_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.notification_report_item"
+        }
       },
       {
         "id": "release_group",
@@ -96,22 +65,10 @@
       }
     ],
     "edges": [
-      [
-        "read_group",
-        "report_failures_loop"
-      ],
-      [
-        "report_failures_loop",
-        "release_group"
-      ],
-      [
-        "start",
-        "read_group"
-      ],
-      [
-        "release_group",
-        "end"
-      ]
+      {"from": "read_group", "to": "report_failures_loop", "schedule": true, "transfer": true},
+      {"from": "report_failures_loop", "to": "release_group", "schedule": true, "transfer": true},
+      {"from": "start", "to": "read_group", "schedule": true, "transfer": true},
+      {"from": "release_group", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

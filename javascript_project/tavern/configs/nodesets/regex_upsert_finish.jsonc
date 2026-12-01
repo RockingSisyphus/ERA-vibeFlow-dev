@@ -87,40 +87,14 @@
       }
     ],
     "edges": [
-      [
-        "reload_chat",
-        "return_result"
-      ],
-      [
-        "execute",
-        "choose_enabled"
-      ],
-      [
-        "enable_and_save",
-        "reload_chat"
-      ],
-      {
-        "from": "choose_enabled",
-        "to": "enable_and_save",
-        "when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enable'"
-      },
-      {
-        "from": "choose_enabled",
-        "to": "already_enabled",
-        "when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enabled'"
-      },
-      [
-        "already_enabled",
-        "reload_chat"
-      ],
-      [
-        "start",
-        "execute"
-      ],
-      [
-        "return_result",
-        "end"
-      ]
+      {"from": "reload_chat", "to": "return_result", "schedule": true, "transfer": true},
+      {"from": "execute", "to": "choose_enabled", "schedule": true, "transfer": true},
+      {"from": "enable_and_save", "to": "reload_chat", "schedule": true, "transfer": true},
+      {"from": "choose_enabled", "to": "enable_and_save", "when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enable'", "schedule": true, "transfer": true},
+      {"from": "choose_enabled", "to": "already_enabled", "when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enabled'", "schedule": true, "transfer": true},
+      {"from": "already_enabled", "to": "reload_chat", "schedule": true, "transfer": true},
+      {"from": "start", "to": "execute", "schedule": true, "transfer": true},
+      {"from": "return_result", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

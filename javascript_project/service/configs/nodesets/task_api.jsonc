@@ -82,28 +82,11 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "identify_request"
-      ],
-      {
-        "from": "identify_request",
-        "to": "prepare_commit_request",
-        "when": "facade_route == 'commit'"
-      },
-      {
-        "from": "identify_request",
-        "to": "prepare_history_sync",
-        "when": "facade_route == 'sync'"
-      },
-      [
-        "prepare_commit_request",
-        "end"
-      ],
-      [
-        "prepare_history_sync",
-        "end"
-      ]
+      {"from": "start", "to": "identify_request", "schedule": true, "transfer": true},
+      {"from": "identify_request", "to": "prepare_commit_request", "when": "facade_route == 'commit'", "schedule": true, "transfer": true},
+      {"from": "identify_request", "to": "prepare_history_sync", "when": "facade_route == 'sync'", "schedule": true, "transfer": true},
+      {"from": "prepare_commit_request", "to": "end", "schedule": true, "transfer": true},
+      {"from": "prepare_history_sync", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -1,7 +1,6 @@
 {
   "type_key": "era.command_compaction.compact_layer",
   "status": "implemented",
-  "flow_kind": "process",
   "display_name": "缩短整条消息的指令并确认效果",
   "description": "接收原消息及变量起点，找出可以分别处理的指令段，逐段尝试缩短并重算比较，最后核对整条消息。只有变量、函数和随机效果一致才采用，其他部分保留原文并说明原因。",
   "requires": [
@@ -52,42 +51,11 @@
         "id": "segment_loop",
         "display_name": "按原文顺序完成各段指令压缩",
         "description": "依序处理正文段和同范围指令组，每段都从前段实际结束状态开始，累计已确认缩短文字或原文。全部段完成后，仍需比较整条消息效果才返回可采用结果。",
-        "requires": [
-          {
-            "type": "era.command_compaction.segment.state",
-            "cardinality": "exactly_one",
-            "display_name": "分段压缩的进度、累计文字和状态"
-          }
-        ],
-        "provides": [
-          {
-            "key": "segment_state_final",
-            "type": "era.command_compaction.segment.state",
-            "display_name": "分段压缩的进度、累计文字和状态"
-          }
-        ],
-        "loop": {
-          "body": "era.command_compaction.segment_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "segmentDone",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.command_compaction.segment.state",
-              "as": "segment_state",
-              "update": "segmentStateNext"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "segmentStateNext",
-              "as": "segment_state_final"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.compaction.loop.compact_layer.segment_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.command_compaction.segment_step"
+        }
       },
       {
         "id": "verify_layer",
@@ -109,30 +77,12 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "parse"
-      ],
-      [
-        "parse",
-        "initialize_segments"
-      ],
-      [
-        "initialize_segments",
-        "segment_loop"
-      ],
-      [
-        "segment_loop",
-        "verify_layer"
-      ],
-      [
-        "verify_layer",
-        "render"
-      ],
-      [
-        "render",
-        "end"
-      ]
+      {"from": "start", "to": "parse", "schedule": true, "transfer": true},
+      {"from": "parse", "to": "initialize_segments", "schedule": true, "transfer": true},
+      {"from": "initialize_segments", "to": "segment_loop", "schedule": true, "transfer": true},
+      {"from": "segment_loop", "to": "verify_layer", "schedule": true, "transfer": true},
+      {"from": "verify_layer", "to": "render", "schedule": true, "transfer": true},
+      {"from": "render", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

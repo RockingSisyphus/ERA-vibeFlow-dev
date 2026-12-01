@@ -14,7 +14,7 @@ Tavern 边界：Service 通过原生工作流调用和邮箱接收纯数据，�
 目标；辅助workflow负责FIFO、receipt、生命周期与原生工作流执行。不要通过辅助流程特例、定时猜测或
 宏侧补偿规避领域建模。
 
-改动 workflow、Config、edge、Node 或 Nodeset 时遵循根目录协同协议：维护变更清单、生成 review，
-获得明确批准后实现；随后更新 Architecture，并运行适用的 validate、quality、build 与执行探针。
+改动 workflow、Config、edge、Node 或 Nodeset 时遵循根目录协议，维护变更清单并生成 review。
+执行者自行审核通过后实施，随后更新 Architecture 并运行适用的 validate、quality、build 与执行探针。
 
 节点、Nodeset、调用与数据流的中文说明遵循根 AGENTS 和[文档维护指南](../../docs/developer/文档维护指南.md#节点与数据流说明规范)。真实业务复测与失败处理遵循[回归测试与问题处理](../../docs/developer/回归测试与问题处理.md)，不以定向通过代替最终全量。

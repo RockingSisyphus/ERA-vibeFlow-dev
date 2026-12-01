@@ -1,5 +1,6 @@
 {
   "type_key": "era.agent.generation_session",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "选择生成阶段并准备可靠起点",
   "description": "读取当前生成配置、聊天和会话进度，区分规划、正文与结算。重试或替换阶段时先按保留历史恢复变量起点，再整理模型请求；输出可执行生成或明确的过期、取消、失败结论。",
   "requires": [
@@ -105,42 +106,19 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"carry_candidate_inputs","schedule":true},
-      {"from":"start","to":"prepare_auxiliary_execution_request","schedule":true},
-      [
-        "prepare_auxiliary_execution_request",
-        "classify_generation_event"
-      ],
-      [
-        "classify_generation_event",
-        "prepare_generation_phase"
-      ],
-      [
-        "prepare_generation_phase",
-        "seed_candidate"
-      ],
-      [
-        "seed_candidate",
-        "prepare_candidate_continuation"
-      ],
-      [
-        "prepare_candidate_continuation",
-        "end"
-      ],
-      {
-        "from": "carry_candidate_inputs",
-        "to": "seed_candidate",
-        "schedule": false
-      },
-      {
-        "from": "carry_candidate_inputs",
-        "to": "prepare_candidate_continuation",
-        "schedule": true
-      },
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"carry_candidate_inputs","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"prepare_auxiliary_execution_request","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"seed_candidate","schedule":false}
+      {"from": "start", "to": "carry_candidate_inputs", "schedule": true, "transfer": true},
+      {"from": "start", "to": "prepare_auxiliary_execution_request", "schedule": true, "transfer": true},
+      {"from": "prepare_auxiliary_execution_request", "to": "classify_generation_event", "schedule": true, "transfer": true},
+      {"from": "classify_generation_event", "to": "prepare_generation_phase", "schedule": true, "transfer": true},
+      {"from": "prepare_generation_phase", "to": "seed_candidate", "schedule": true, "transfer": true},
+      {"from": "seed_candidate", "to": "prepare_candidate_continuation", "schedule": true, "transfer": true},
+      {"from": "prepare_candidate_continuation", "to": "end", "schedule": true, "transfer": true},
+      {"from": "carry_candidate_inputs", "to": "seed_candidate", "schedule": false, "transfer": true},
+      {"from": "carry_candidate_inputs", "to": "prepare_candidate_continuation", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "carry_candidate_inputs", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "prepare_auxiliary_execution_request", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "seed_candidate", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

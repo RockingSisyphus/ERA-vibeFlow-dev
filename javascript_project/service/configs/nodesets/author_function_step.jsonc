@@ -87,74 +87,27 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"route_author_lifecycle","schedule":true},
-      {
-        "from": "route_author_lifecycle",
-        "to": "finish_call",
-        "when": "route_author_lifecycle_author_lifecycle_route == 'terminal'"
-      },
-      {
-        "from": "route_author_lifecycle",
-        "to": "begin_call",
-        "when": "route_author_lifecycle_author_lifecycle_route == 'start'"
-      },
-      {
-        "from": "route_author_lifecycle",
-        "to": "receive_event",
-        "when": "route_author_lifecycle_author_lifecycle_route == 'wait'"
-      },
-      [
-        "begin_call",
-        "complete_author_step"
-      ],
-      {
-        "from": "receive_event",
-        "to": "prepare_commit",
-        "when": "author_event == 'commit'"
-      },
-      {
-        "from": "receive_event",
-        "to": "answer_sync",
-        "when": "author_event == 'unsupported'"
-      },
-      {
-        "from": "receive_event",
-        "to": "finish_call",
-        "when": "author_event == 'done'"
-      },
-      {
-        "from": "receive_event",
-        "to": "finish_call",
-        "when": "author_event == 'failed'"
-      },
-      {
-        "from": "receive_event",
-        "to": "complete_author_step",
-        "when": "author_event == 'complete'"
-      },
-      [
-        "prepare_commit",
-        "complete_author_step"
-      ],
-      [
-        "answer_sync",
-        "complete_author_step"
-      ],
-      [
-        "finish_call",
-        "complete_author_step"
-      ],
-      [
-        "complete_author_step",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"route_author_lifecycle","schedule":true},
-      {"from":"retain_host_resources","to":"finish_call","schedule":false},
-      {"from":"retain_host_resources","to":"begin_call","schedule":false},
-      {"from":"retain_host_resources","to":"receive_event","schedule":false},
-      {"from":"retain_host_resources","to":"prepare_commit","schedule":false},
-      {"from":"retain_host_resources","to":"answer_sync","schedule":false}
+      {"from": "start", "to": "route_author_lifecycle", "schedule": true, "transfer": true},
+      {"from": "route_author_lifecycle", "to": "finish_call", "when": "route_author_lifecycle_author_lifecycle_route == 'terminal'", "schedule": true, "transfer": true},
+      {"from": "route_author_lifecycle", "to": "begin_call", "when": "route_author_lifecycle_author_lifecycle_route == 'start'", "schedule": true, "transfer": true},
+      {"from": "route_author_lifecycle", "to": "receive_event", "when": "route_author_lifecycle_author_lifecycle_route == 'wait'", "schedule": true, "transfer": true},
+      {"from": "begin_call", "to": "complete_author_step", "schedule": true, "transfer": true},
+      {"from": "receive_event", "to": "prepare_commit", "when": "author_event == 'commit'", "schedule": true, "transfer": true},
+      {"from": "receive_event", "to": "answer_sync", "when": "author_event == 'unsupported'", "schedule": true, "transfer": true},
+      {"from": "receive_event", "to": "finish_call", "when": "author_event == 'done'", "schedule": true, "transfer": true},
+      {"from": "receive_event", "to": "finish_call", "when": "author_event == 'failed'", "schedule": true, "transfer": true},
+      {"from": "receive_event", "to": "complete_author_step", "when": "author_event == 'complete'", "schedule": true, "transfer": true},
+      {"from": "prepare_commit", "to": "complete_author_step", "schedule": true, "transfer": true},
+      {"from": "answer_sync", "to": "complete_author_step", "schedule": true, "transfer": true},
+      {"from": "finish_call", "to": "complete_author_step", "schedule": true, "transfer": true},
+      {"from": "complete_author_step", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "route_author_lifecycle", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "finish_call", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "begin_call", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "receive_event", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_commit", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "answer_sync", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

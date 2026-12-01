@@ -2,11 +2,10 @@ import {defineNode} from "@vibeflow/plugin";
 
 export const selectPosition = defineNode({
   "id": "era.readonly_preview_step.select_position",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "选择只读历史重算的下一段内容",
   "description": "根据历史和消息位置判断当前是否有变量指令可计算，还是应略过普通内容、结束或报告失败。供只读预演按真实消息顺序推进，生成下一阶段需要的变量起点。",
-  "flow_kind": "decision",
   "contract": {
     "requires": [
       {
@@ -67,11 +66,10 @@ export const selectPosition = defineNode({
 
 export const prepareOperations = defineNode({
   "id": "era.readonly_preview_step.prepare_operations",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "准备只读重算当前位置的指令",
   "description": "从历史预演当前的变量、函数、历史记录和随机位置出发，整理本段变量及函数指令。交给与正式消息相同的操作流程，结果只用于还原起点。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -124,11 +122,10 @@ export const prepareOperations = defineNode({
 
 export const acceptOperations = defineNode({
   "id": "era.readonly_preview_step.accept_operations",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "采用只读指令结果并推进正文",
   "description": "接收只读重算得到的变量、函数、历史、问题和随机进度，合入预演状态并移到下一正文位置。遇到失败明确结束，供下一生成阶段得到可信的起点或原因。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -197,11 +194,10 @@ export const acceptOperations = defineNode({
 
 export const advancePosition = defineNode({
   "id": "era.readonly_preview_step.advance_position",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "略过无需计算的正文或结束预演",
   "description": "按历史规则推进当前没有变量指令的内容，并在到达结尾或失败时交出终态。只读预演不执行作者函数，让生成起点重建保持为可控的历史计算。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {

@@ -97,57 +97,18 @@
       }
     ],
     "edges": [
-      [
-        "check_timer",
-        "choose_timer_kind"
-      ],
-      {
-        "from": "choose_timer_kind",
-        "to": "prepare_event",
-        "when": "era_tavern_timer_fired_choose_timer_kind_route == 'admit'"
-      },
-      {
-        "from": "choose_timer_kind",
-        "to": "warn_watchdog",
-        "when": "era_tavern_timer_fired_choose_timer_kind_route == 'watchdog'"
-      },
-      {
-        "from": "choose_timer_kind",
-        "to": "ignore_stale",
-        "when": "era_tavern_timer_fired_choose_timer_kind_route == 'stale'"
-      },
-      [
-        "prepare_event",
-        "return_event_prepare"
-      ],
-      [
-        "return_event_prepare",
-        "return_event_shared"
-      ],
-      [
-        "return_event_shared",
-        "return_event"
-      ],
-      [
-        "return_event",
-        "join_result"
-      ],
-      [
-        "warn_watchdog",
-        "join_result"
-      ],
-      [
-        "ignore_stale",
-        "join_result"
-      ],
-      [
-        "start",
-        "check_timer"
-      ],
-      [
-        "join_result",
-        "end"
-      ]
+      {"from": "check_timer", "to": "choose_timer_kind", "schedule": true, "transfer": true},
+      {"from": "choose_timer_kind", "to": "prepare_event", "when": "era_tavern_timer_fired_choose_timer_kind_route == 'admit'", "schedule": true, "transfer": true},
+      {"from": "choose_timer_kind", "to": "warn_watchdog", "when": "era_tavern_timer_fired_choose_timer_kind_route == 'watchdog'", "schedule": true, "transfer": true},
+      {"from": "choose_timer_kind", "to": "ignore_stale", "when": "era_tavern_timer_fired_choose_timer_kind_route == 'stale'", "schedule": true, "transfer": true},
+      {"from": "prepare_event", "to": "return_event_prepare", "schedule": true, "transfer": true},
+      {"from": "return_event_prepare", "to": "return_event_shared", "schedule": true, "transfer": true},
+      {"from": "return_event_shared", "to": "return_event", "schedule": true, "transfer": true},
+      {"from": "return_event", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "warn_watchdog", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "ignore_stale", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_timer", "schedule": true, "transfer": true},
+      {"from": "join_result", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

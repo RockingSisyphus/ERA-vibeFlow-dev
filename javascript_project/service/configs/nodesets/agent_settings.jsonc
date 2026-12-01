@@ -64,28 +64,14 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare_settings_request","schedule":true},
-      [
-        "prepare_settings_request",
-        "execute_settings_command"
-      ],
-      [
-        "execute_settings_command",
-        "build_settings_result"
-      ],
-      {
-        "from": "start",
-        "to": "build_settings_result",
-        "transfer": false,
-        "schedule": true
-      },
-      [
-        "build_settings_result",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare_settings_request","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"execute_settings_command","schedule":false}
+      {"from": "start", "to": "prepare_settings_request", "schedule": true, "transfer": true},
+      {"from": "prepare_settings_request", "to": "execute_settings_command", "schedule": true, "transfer": true},
+      {"from": "execute_settings_command", "to": "build_settings_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "build_settings_result", "schedule": true, "transfer": false},
+      {"from": "build_settings_result", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_settings_request", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "execute_settings_command", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

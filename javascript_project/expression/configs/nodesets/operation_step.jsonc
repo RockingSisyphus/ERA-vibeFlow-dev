@@ -1,6 +1,5 @@
 {
   "type_key": "era.expression.operation_step",
-  "flow_kind": "process",
   "display_name": "计算一项公式并更新本轮变量",
   "description": "从当前有序计算进度取出下一项公式，逐步求值，检查结果后写入本轮内存变量，并推进操作位置。计算失败时保留原因，完成全部操作时交出结果及随机进度。",
   "requires": [
@@ -77,31 +76,12 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "select_next_operation"
-      ],
-      [
-        "select_next_operation",
-        "initialize_ast_frames"
-      ],
-      [
-        "initialize_ast_frames",
-        "evaluate_ast"
-      ],
-      {
-        "from": "select_next_operation",
-        "to": "commit_operation_result",
-        "schedule": false
-      },
-      [
-        "evaluate_ast",
-        "commit_operation_result"
-      ],
-      [
-        "commit_operation_result",
-        "end"
-      ]
+      {"from": "start", "to": "select_next_operation", "schedule": true, "transfer": true},
+      {"from": "select_next_operation", "to": "initialize_ast_frames", "schedule": true, "transfer": true},
+      {"from": "initialize_ast_frames", "to": "evaluate_ast", "schedule": true, "transfer": true},
+      {"from": "select_next_operation", "to": "commit_operation_result", "schedule": false, "transfer": true},
+      {"from": "evaluate_ast", "to": "commit_operation_result", "schedule": true, "transfer": true},
+      {"from": "commit_operation_result", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -2,11 +2,10 @@ import {defineNode} from "@vibeflow/plugin";
 
 export const selectCandidate = defineNode({
   "id": "era.command_compaction_replay_step.select_candidate",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "取出下一份需要验证的历史压缩方案",
   "description": "从已完成历史的缩短建议中，跳过无实际变化或已有问题的项目，选出下一份可验证方案。为它准备原消息的变量、函数及随机起点；没有剩余项目时结束遍历。",
-  "flow_kind": "decision",
   "contract": {
     "requires": [
       {
@@ -67,11 +66,10 @@ export const selectCandidate = defineNode({
 
 export const prepareOperations = defineNode({
   "id": "era.command_compaction_replay_step.prepare_operations",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "准备从原起点执行缩短后的指令",
   "description": "接收当前历史压缩方案，用该消息原有的变量、函数、历史和随机来源整理缩短正文中的操作。交给与正式消息相同的指令流程计算，供比较效果。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -124,11 +122,10 @@ export const prepareOperations = defineNode({
 
 export const compareCandidate = defineNode({
   "id": "era.command_compaction_replay_step.compare_candidate",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "确认压缩方案与原消息效果相同",
   "description": "比较缩短指令的重算结果与原历史结果。变量、函数和随机使用次数一致且没有问题时接受，否则保留原文；记下结论后移到下一份方案。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {
@@ -197,11 +194,10 @@ export const compareCandidate = defineNode({
 
 export const finishCandidates = defineNode({
   "id": "era.command_compaction_replay_step.finish_candidates",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "version": "1.0.0",
   "display_name": "交出各份历史压缩方案的验证结论",
   "description": "所有待验证方案处理完后，返回逐份接受或拒绝的记录。外层据此只采用已通过实际计算比较的缩短正文。",
-  "flow_kind": "process",
   "contract": {
     "requires": [
       {

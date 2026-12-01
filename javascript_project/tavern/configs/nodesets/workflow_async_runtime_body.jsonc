@@ -65,22 +65,13 @@
       {"id":"retain_host_resources","definition_id":"era.tavern.retain_host_resources","display_name":"转交本实例的资源","description":"将本地资源单独交给后续运行分支。请求资料仍由绑定会话的步骤交付。"}
     ],
     "edges": [
-      {"from":"runtime_begin","to":"runtime_initialize_script","schedule":true},
-      [
-        "runtime_initialize_script",
-        "runtime_bind_script_session"
-      ],
-      [
-        "runtime_bind_script_session",
-        "runtime_runtime_scope"
-      ],
-      [
-        "runtime_runtime_scope",
-        "runtime_finish"
-      ],
-      {"from":"retain_host_resources","to":"runtime_runtime_scope","schedule":false},
-      {"from":"runtime_begin","to":"retain_host_resources","schedule":true},
-      {"from":"retain_host_resources","to":"runtime_initialize_script","schedule":true,"transfer":false}
+      {"from": "runtime_begin", "to": "runtime_initialize_script", "schedule": true, "transfer": true},
+      {"from": "runtime_initialize_script", "to": "runtime_bind_script_session", "schedule": true, "transfer": true},
+      {"from": "runtime_bind_script_session", "to": "runtime_runtime_scope", "schedule": true, "transfer": true},
+      {"from": "runtime_runtime_scope", "to": "runtime_finish", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "runtime_runtime_scope", "schedule": false, "transfer": true},
+      {"from": "runtime_begin", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "runtime_initialize_script", "schedule": true, "transfer": false}
     ],
     "outputs": [
       {

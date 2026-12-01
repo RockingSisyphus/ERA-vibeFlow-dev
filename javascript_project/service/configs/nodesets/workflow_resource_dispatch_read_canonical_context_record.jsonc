@@ -154,81 +154,29 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare_record","schedule":true},
-      [
-        "prepare_record",
-        "encode_request"
-      ],
-      [
-        "encode_request",
-        "start_record_host_turn"
-      ],
-      [
-        "start_record",
-        "decode_start"
-      ],
-      [
-        "decode_start",
-        "choose_wait"
-      ],
-      {
-        "from": "prepare_record",
-        "to": "choose_wait",
-        "schedule": false
-      },
-      {
-        "from": "choose_wait",
-        "to": "prepare_wait",
-        "when": "wait_route == 'wait'"
-      },
-      {
-        "from": "choose_wait",
-        "to": "merge_immediate",
-        "when": "wait_route == 'immediate'"
-      },
-      [
-        "prepare_wait",
-        "encode_wait"
-      ],
-      [
-        "encode_wait",
-        "call_wait"
-      ],
-      [
-        "call_wait",
-        "wait_record"
-      ],
-      [
-        "wait_record",
-        "decode_record"
-      ],
-      [
-        "decode_record",
-        "merge_async"
-      ],
-      {
-        "from": "choose_wait",
-        "to": "merge_async",
-        "schedule": false
-      },
-      [
-        "merge_async",
-        "end"
-      ],
-      [
-        "merge_immediate",
-        "end"
-      ],
-      [
-        "start_record_host_turn",
-        "start_record"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare_record","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"start_record_host_turn","schedule":false},
-      {"from":"retain_host_resources","to":"prepare_wait","schedule":false},
-      {"from":"retain_host_resources","to":"wait_record","schedule":false},
-      {"from":"retain_host_resources","to":"merge_async","schedule":false}
+      {"from": "start", "to": "prepare_record", "schedule": true, "transfer": true},
+      {"from": "prepare_record", "to": "encode_request", "schedule": true, "transfer": true},
+      {"from": "encode_request", "to": "start_record_host_turn", "schedule": true, "transfer": true},
+      {"from": "start_record", "to": "decode_start", "schedule": true, "transfer": true},
+      {"from": "decode_start", "to": "choose_wait", "schedule": true, "transfer": true},
+      {"from": "prepare_record", "to": "choose_wait", "schedule": false, "transfer": true},
+      {"from": "choose_wait", "to": "prepare_wait", "when": "wait_route == 'wait'", "schedule": true, "transfer": true},
+      {"from": "choose_wait", "to": "merge_immediate", "when": "wait_route == 'immediate'", "schedule": true, "transfer": true},
+      {"from": "prepare_wait", "to": "encode_wait", "schedule": true, "transfer": true},
+      {"from": "encode_wait", "to": "call_wait", "schedule": true, "transfer": true},
+      {"from": "call_wait", "to": "wait_record", "schedule": true, "transfer": true},
+      {"from": "wait_record", "to": "decode_record", "schedule": true, "transfer": true},
+      {"from": "decode_record", "to": "merge_async", "schedule": true, "transfer": true},
+      {"from": "choose_wait", "to": "merge_async", "schedule": false, "transfer": true},
+      {"from": "merge_async", "to": "end", "schedule": true, "transfer": true},
+      {"from": "merge_immediate", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start_record_host_turn", "to": "start_record", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_record", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "start_record_host_turn", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_wait", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "wait_record", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "merge_async", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

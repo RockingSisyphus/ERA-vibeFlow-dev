@@ -69,28 +69,11 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose",
-        "to": "route_schedule",
-        "when": "era_tavern_cap_sync_admission_choose_route == 'schedule'"
-      },
-      [
-        "route_schedule",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_schedule",
-        "when": "era_tavern_cap_sync_admission_choose_route == 'cancel'"
-      },
-      [
-        "start",
-        "choose"
-      ],
-      [
-        "join_return",
-        "end"
-      ]
+      {"from": "choose", "to": "route_schedule", "when": "era_tavern_cap_sync_admission_choose_route == 'schedule'", "schedule": true, "transfer": true},
+      {"from": "route_schedule", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_schedule", "when": "era_tavern_cap_sync_admission_choose_route == 'cancel'", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
     ]
   }
 }

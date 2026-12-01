@@ -133,126 +133,33 @@
       }
     ],
     "edges": [
-      [
-        "begin",
-        "choose"
-      ],
-      {
-        "from": "choose",
-        "to": "route_wait_through",
-        "when": "era_tavern_async_entry_choose_route == 'wait_through'"
-      },
-      [
-        "route_wait_through",
-        "join_return"
-      ],
-      [
-        "return",
-        "finish"
-      ],
-      [
-        "join_return",
-        "return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_cap_agent",
-        "when": "era_tavern_async_entry_choose_route == 'cap_agent'"
-      },
-      [
-        "route_cap_agent",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_cap_character",
-        "when": "era_tavern_async_entry_choose_route == 'cap_character'"
-      },
-      [
-        "route_cap_character",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_cap_functions",
-        "when": "era_tavern_async_entry_choose_route == 'cap_functions'"
-      },
-      [
-        "route_cap_functions",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_cap_messages",
-        "when": "era_tavern_async_entry_choose_route == 'cap_messages'"
-      },
-      [
-        "route_cap_messages",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_cap_regex",
-        "when": "era_tavern_async_entry_choose_route == 'cap_regex'"
-      },
-      [
-        "route_cap_regex",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_cap_sidecar",
-        "when": "era_tavern_async_entry_choose_route == 'cap_sidecar'"
-      },
-      [
-        "route_cap_sidecar",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_cap_worldbook",
-        "when": "era_tavern_async_entry_choose_route == 'cap_worldbook'"
-      },
-      [
-        "route_cap_worldbook",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_subscription_publish",
-        "when": "era_tavern_async_entry_choose_route == 'subscription_publish'"
-      },
-      [
-        "route_subscription_publish",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_generation_receipt",
-        "when": "era_tavern_async_entry_choose_route == 'generation_receipt'"
-      },
-      [
-        "route_generation_receipt",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_generation_handoff",
-        "when": "era_tavern_async_entry_choose_route == 'generation_handoff'"
-      },
-      [
-        "route_generation_handoff",
-        "join_return"
-      ],
-      {
-        "from": "choose",
-        "to": "route_wait_startup",
-        "when": "era_tavern_async_entry_choose_route == 'wait_startup'"
-      },
-      [
-        "route_wait_startup",
-        "join_return"
-      ]
+      {"from": "begin", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_wait_through", "when": "era_tavern_async_entry_choose_route == 'wait_through'", "schedule": true, "transfer": true},
+      {"from": "route_wait_through", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "return", "to": "finish", "schedule": true, "transfer": true},
+      {"from": "join_return", "to": "return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_cap_agent", "when": "era_tavern_async_entry_choose_route == 'cap_agent'", "schedule": true, "transfer": true},
+      {"from": "route_cap_agent", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_cap_character", "when": "era_tavern_async_entry_choose_route == 'cap_character'", "schedule": true, "transfer": true},
+      {"from": "route_cap_character", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_cap_functions", "when": "era_tavern_async_entry_choose_route == 'cap_functions'", "schedule": true, "transfer": true},
+      {"from": "route_cap_functions", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_cap_messages", "when": "era_tavern_async_entry_choose_route == 'cap_messages'", "schedule": true, "transfer": true},
+      {"from": "route_cap_messages", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_cap_regex", "when": "era_tavern_async_entry_choose_route == 'cap_regex'", "schedule": true, "transfer": true},
+      {"from": "route_cap_regex", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_cap_sidecar", "when": "era_tavern_async_entry_choose_route == 'cap_sidecar'", "schedule": true, "transfer": true},
+      {"from": "route_cap_sidecar", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_cap_worldbook", "when": "era_tavern_async_entry_choose_route == 'cap_worldbook'", "schedule": true, "transfer": true},
+      {"from": "route_cap_worldbook", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_subscription_publish", "when": "era_tavern_async_entry_choose_route == 'subscription_publish'", "schedule": true, "transfer": true},
+      {"from": "route_subscription_publish", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_generation_receipt", "when": "era_tavern_async_entry_choose_route == 'generation_receipt'", "schedule": true, "transfer": true},
+      {"from": "route_generation_receipt", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_generation_handoff", "when": "era_tavern_async_entry_choose_route == 'generation_handoff'", "schedule": true, "transfer": true},
+      {"from": "route_generation_handoff", "to": "join_return", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "route_wait_startup", "when": "era_tavern_async_entry_choose_route == 'wait_startup'", "schedule": true, "transfer": true},
+      {"from": "route_wait_startup", "to": "join_return", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

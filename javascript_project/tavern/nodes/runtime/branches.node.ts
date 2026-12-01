@@ -2,10 +2,9 @@ import {defineNode} from "@vibeflow/plugin";
 
 export const era_tavern_runtime_take_authors = defineNode({
   "id": "era.tavern.runtime.take_authors",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "等待并取出下一项作者函数调用",
   "description": "等待本实例作者队列出现任务，取出最早安排的调用交给作者执行流程。实例停止时改走结束分支；每次作者调用完成后才继续取下一项。",
-  "flow_kind": "decision",
   "rulesets": [
     "vibeflow.data_store"
   ],
@@ -77,10 +76,9 @@ export const era_tavern_runtime_take_authors = defineNode({
 
 export const era_tavern_runtime_take_notifications = defineNode({
   "id": "era.tavern.runtime.take_notifications",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "等待下一条通知完成或收尾记录",
   "description": "等待本实例通知完成队列，区分单条通知结果与整组收尾任务，再交给对应处理。实例停止时结束本职责分支，通知未完成的顺序不会妨碍已经完成项进入队列。",
-  "flow_kind": "decision",
   "rulesets": [
     "vibeflow.data_store"
   ],
@@ -152,10 +150,9 @@ export const era_tavern_runtime_take_notifications = defineNode({
 
 export const era_tavern_runtime_take_timers = defineNode({
   "id": "era.tavern.runtime.take_timers",
-  "node_type": "vibeflow.node",
+  "node_type": "vibeflow.type.process",
   "display_name": "选出最近需要处理的有效期限",
   "description": "清除已经取消的计时安排，从剩余项选出最早期限。将期限和当前安排版本交给等待步骤；实例停止时结束，安排改变时会重新选择。",
-  "flow_kind": "decision",
   "rulesets": [
     "vibeflow.data_store"
   ],

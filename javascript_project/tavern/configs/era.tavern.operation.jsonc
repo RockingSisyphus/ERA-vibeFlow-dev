@@ -240,69 +240,19 @@
       }
     ],
     "edges": [
-      {
-        "from": "protocol_operation_start",
-        "to": "protocol_operation_decode",
-        "schedule": true
-      },
-      [
-        "protocol_operation_decode",
-        "operation_body"
-      ],
-      [
-        "protocol_operation_encode",
-        "protocol_operation_end"
-      ],
-      [
-        "protocol_operation_start",
-        "protocol_operation_start_retain_host_resources"
-      ],
-      {
-        "from": "protocol_operation_start_retain_host_resources",
-        "to": "protocol_operation_decode",
-        "transfer": false,
-        "schedule": true
-      },
-      [
-        "operation_start",
-        "prepare_direct_request"
-      ],
-      [
-        "prepare_direct_request",
-        "operation_body"
-      ],
-      {
-        "from": "operation_body",
-        "to": "select_entry_return",
-        "schedule": true,
-        "transfer": false
-      },
-      {
-        "from": "protocol_operation_decode",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "prepare_direct_request",
-        "to": "select_entry_return",
-        "schedule": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "operation_end",
-        "when": "return_route == 'direct'",
-        "transfer": false
-      },
-      {
-        "from": "select_entry_return",
-        "to": "protocol_operation_encode",
-        "when": "return_route == 'protocol'"
-      },
-      {
-        "from": "operation_body",
-        "to": "protocol_operation_encode",
-        "schedule": false
-      }
+      {"from": "protocol_operation_start", "to": "protocol_operation_decode", "schedule": true, "transfer": true},
+      {"from": "protocol_operation_decode", "to": "operation_body", "schedule": true, "transfer": true},
+      {"from": "protocol_operation_encode", "to": "protocol_operation_end", "schedule": true, "transfer": true},
+      {"from": "protocol_operation_start", "to": "protocol_operation_start_retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "protocol_operation_start_retain_host_resources", "to": "protocol_operation_decode", "schedule": true, "transfer": false},
+      {"from": "operation_start", "to": "prepare_direct_request", "schedule": true, "transfer": true},
+      {"from": "prepare_direct_request", "to": "operation_body", "schedule": true, "transfer": true},
+      {"from": "operation_body", "to": "select_entry_return", "schedule": true, "transfer": false},
+      {"from": "protocol_operation_decode", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "prepare_direct_request", "to": "select_entry_return", "schedule": false, "transfer": true},
+      {"from": "select_entry_return", "to": "operation_end", "when": "return_route == 'direct'", "schedule": true, "transfer": false},
+      {"from": "select_entry_return", "to": "protocol_operation_encode", "when": "return_route == 'protocol'", "schedule": true, "transfer": true},
+      {"from": "operation_body", "to": "protocol_operation_encode", "schedule": false, "transfer": true}
     ]
   },
   "base_lib": {

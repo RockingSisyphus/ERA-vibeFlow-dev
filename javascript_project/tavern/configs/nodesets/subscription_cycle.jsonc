@@ -95,59 +95,18 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "choose"
-      ],
-      {
-        "from": "choose",
-        "to": "skip",
-        "when": "subscription_cycle_choose_route == 'skip'"
-      },
-      {
-        "from": "choose",
-        "to": "empty",
-        "when": "subscription_cycle_choose_route == 'done'"
-      },
-      {
-        "from": "choose",
-        "to": "invoke",
-        "when": "subscription_cycle_choose_route == 'invoke'"
-      },
-      [
-        "invoke",
-        "classify"
-      ],
-      {
-        "from": "classify",
-        "to": "report_error",
-        "when": "subscription_cycle_classify_route == 'error'"
-      },
-      [
-        "advance",
-        "join_result"
-      ],
-      [
-        "skip",
-        "join_result"
-      ],
-      [
-        "empty",
-        "join_result"
-      ],
-      [
-        "join_result",
-        "end"
-      ],
-      {
-        "from": "classify",
-        "to": "advance",
-        "when": "subscription_cycle_classify_route == 'quiet'"
-      },
-      [
-        "report_error",
-        "advance"
-      ]
+      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "skip", "when": "subscription_cycle_choose_route == 'skip'", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "empty", "when": "subscription_cycle_choose_route == 'done'", "schedule": true, "transfer": true},
+      {"from": "choose", "to": "invoke", "when": "subscription_cycle_choose_route == 'invoke'", "schedule": true, "transfer": true},
+      {"from": "invoke", "to": "classify", "schedule": true, "transfer": true},
+      {"from": "classify", "to": "report_error", "when": "subscription_cycle_classify_route == 'error'", "schedule": true, "transfer": true},
+      {"from": "advance", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "skip", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "empty", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "join_result", "to": "end", "schedule": true, "transfer": true},
+      {"from": "classify", "to": "advance", "when": "subscription_cycle_classify_route == 'quiet'", "schedule": true, "transfer": true},
+      {"from": "report_error", "to": "advance", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

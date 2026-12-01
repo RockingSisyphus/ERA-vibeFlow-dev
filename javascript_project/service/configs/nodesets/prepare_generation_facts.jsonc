@@ -1,5 +1,6 @@
 {
   "type_key": "era.agent.prepare_generation_facts",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "准备生成资料并按需还原变量起点",
   "description": "读取当前正文、配置和生成进度，判断重试仍否有效，以及哪些较早阶段应保留。需要重建时按只读历史流程重算变量，成功后交出下一阶段起点，失败时保留原因。",
   "requires": [
@@ -50,45 +51,12 @@
       },
       {
         "id": "preview_history",
-        "definition_id": "vibeflow.loop.while",
+        "definition_id": "era.service.loop.prepare_generation_facts.preview_history",
         "display_name": "只读还原下一生成阶段的变量起点",
         "description": "逐消息、逐段计算需要保留的历史指令，使用与正式执行相同的操作规则。结束后交出重建变量和问题；不执行作者函数或保存聊天，供下一生成阶段使用可靠起点。",
-        "requires": [
-          {
-            "type": "era.sync.preview.state",
-            "cardinality": "exactly_one",
-            "display_name": "只读历史重算的当前位置和变量"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "preview_result",
-            "type": "era.sync.preview.state.next",
-            "display_name": "只读重算后的下一位置或结束结果"
-          }
-        ],
-        "loop": {
-          "body": "era.sync.preview_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "iteration_done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.sync.preview.state",
-              "as": "preview_state",
-              "update": "state_next"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "state_next",
-              "as": "preview_result"
-            }
-          ]
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.sync.preview_step"
         }
       },
       {
@@ -112,42 +80,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}, {"id":"retain_host_resources_signal","definition_id":"era.service.forward_resource_signal","display_name":"转交本段的资源就绪确认","description":"把资源已转交的确认交给下一步。下一步继续使用入口收到的同一资源，不重复接收资源句柄。"}
     ],
     "edges": [
-      {"from":"start","to":"read_facts","schedule":true},
-      {
-        "from": "read_facts",
-        "to": "prepare_preview",
-        "when": "route == 'preview'"
-      },
-      [
-        "prepare_preview",
-        "preview_history"
-      ],
-      [
-        "preview_history",
-        "finish_preview"
-      ],
-      {
-        "from": "read_facts",
-        "to": "finish_preview",
-        "schedule": false,
-        "when": "route == 'preview'"
-      },
-      {
-        "from": "read_facts",
-        "to": "finish_direct",
-        "when": "route == 'direct'"
-      },
-      [
-        "finish_preview",
-        "end"
-      ],
-      [
-        "finish_direct",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources_signal","to":"read_facts","schedule":true},
-      {"from":"retain_host_resources","to":"preview_history","schedule":false}, {"from":"retain_host_resources","to":"retain_host_resources_signal","schedule":true}
+      {"from": "start", "to": "read_facts", "schedule": true, "transfer": true},
+      {"from": "read_facts", "to": "prepare_preview", "when": "route == 'preview'", "schedule": true, "transfer": true},
+      {"from": "prepare_preview", "to": "preview_history", "schedule": true, "transfer": true},
+      {"from": "preview_history", "to": "finish_preview", "schedule": true, "transfer": true},
+      {"from": "read_facts", "to": "finish_preview", "when": "route == 'preview'", "schedule": false, "transfer": true},
+      {"from": "read_facts", "to": "finish_direct", "when": "route == 'direct'", "schedule": true, "transfer": true},
+      {"from": "finish_preview", "to": "end", "schedule": true, "transfer": true},
+      {"from": "finish_direct", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources_signal", "to": "read_facts", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "preview_history", "schedule": false, "transfer": true}, {"from": "retain_host_resources", "to": "retain_host_resources_signal", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

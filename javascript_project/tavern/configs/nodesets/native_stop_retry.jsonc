@@ -67,32 +67,12 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "choose_active"
-      ],
-      {
-        "from": "choose_active",
-        "to": "attempt_once",
-        "when": "owned_choose_native_retry_route == 'active'"
-      },
-      {
-        "from": "choose_active",
-        "to": "ignore_stale",
-        "when": "owned_choose_native_retry_route == 'stale'"
-      },
-      [
-        "attempt_once",
-        "return_retry"
-      ],
-      [
-        "ignore_stale",
-        "return_retry"
-      ],
-      [
-        "return_retry",
-        "end"
-      ]
+      {"from": "start", "to": "choose_active", "schedule": true, "transfer": true},
+      {"from": "choose_active", "to": "attempt_once", "when": "owned_choose_native_retry_route == 'active'", "schedule": true, "transfer": true},
+      {"from": "choose_active", "to": "ignore_stale", "when": "owned_choose_native_retry_route == 'stale'", "schedule": true, "transfer": true},
+      {"from": "attempt_once", "to": "return_retry", "schedule": true, "transfer": true},
+      {"from": "ignore_stale", "to": "return_retry", "schedule": true, "transfer": true},
+      {"from": "return_retry", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

@@ -72,32 +72,12 @@
       }
     ],
     "edges": [
-      {
-        "from": "choose_item",
-        "to": "report_one",
-        "when": "era_tavern_notification_report_item_choose_item_route == 'item'"
-      },
-      {
-        "from": "choose_item",
-        "to": "empty",
-        "when": "era_tavern_notification_report_item_choose_item_route == 'done'"
-      },
-      [
-        "report_one",
-        "join_result"
-      ],
-      [
-        "empty",
-        "join_result"
-      ],
-      [
-        "start",
-        "choose_item"
-      ],
-      [
-        "join_result",
-        "end"
-      ]
+      {"from": "choose_item", "to": "report_one", "when": "era_tavern_notification_report_item_choose_item_route == 'item'", "schedule": true, "transfer": true},
+      {"from": "choose_item", "to": "empty", "when": "era_tavern_notification_report_item_choose_item_route == 'done'", "schedule": true, "transfer": true},
+      {"from": "report_one", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "empty", "to": "join_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "choose_item", "schedule": true, "transfer": true},
+      {"from": "join_result", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

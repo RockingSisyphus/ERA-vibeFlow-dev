@@ -62,123 +62,30 @@
         "id": "authors",
         "display_name": "持续按顺序执行作者函数",
         "description": "从当前实例作者队列取出一个函数，等待它真正执行结束再取下一项。函数等待变量提交确认时，由同时运行的主服务在对应消息位置处理；实例停止后结束本分支。",
-        "definition_id": "vibeflow.loop.while",
-        "requires": [
-          {
-            "type": "era.tavern.call.frame",
-            "cardinality": "exactly_one",
-            "display_name": "协同运行五条职责并统一等待退出的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "authors_result",
-            "type": "era.tavern.task.finished",
-            "display_name": "当前职责已真实完成或退出的确认"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.authors_iteration",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.call.frame",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "authors_result"
-            }
-          ]
+        "definition_id": "era.tavern.loop.ordinary_runtime.authors",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.authors_iteration"
         }
       },
       {
         "id": "notifications",
         "display_name": "持续收集通知完成并统一收尾",
         "description": "从当前实例队列接收已发起通知的完成事实，登记各项结果；整组齐全后按原顺序报告并释放。一个未完成通知不会阻止后到的完成项入队，实例停止时进入统一收尾。",
-        "definition_id": "vibeflow.loop.while",
-        "requires": [
-          {
-            "type": "era.tavern.call.frame",
-            "cardinality": "exactly_one",
-            "display_name": "协同运行五条职责并统一等待退出的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "notifications_result",
-            "type": "era.tavern.task.finished",
-            "display_name": "当前职责已真实完成或退出的确认"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.notifications_iteration",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.call.frame",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "notifications_result"
-            }
-          ]
+        "definition_id": "era.tavern.loop.ordinary_runtime.notifications",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.notifications_iteration"
         }
       },
       {
         "id": "timers",
         "display_name": "持续等待最近期限并处理安排变化",
         "description": "每轮选择最近有效计时，等待到期或安排改变；新增、替换和取消会使等待重新选择。有效到期交给对应事件或告警流程，实例停止后结束并释放实际计时。",
-        "definition_id": "vibeflow.loop.while",
-        "requires": [
-          {
-            "type": "era.tavern.call.frame",
-            "cardinality": "exactly_one",
-            "display_name": "协同运行五条职责并统一等待退出的请求和已有进度"
-          }
-        ],
-        "provides": [
-          {
-            "key": "timers_result",
-            "type": "era.tavern.task.finished",
-            "display_name": "当前职责已真实完成或退出的确认"
-          }
-        ],
-        "loop": {
-          "body": "era.tavern.flow.timers_iteration",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.tavern.call.frame",
-              "as": "frame",
-              "update": "frame"
-            }
-          ],
-          "outputs": [
-            {
-              "from": "frame",
-              "as": "timers_result"
-            }
-          ]
+        "definition_id": "era.tavern.loop.ordinary_runtime.timers",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.tavern.flow.timers_iteration"
         }
       },
       {
@@ -197,55 +104,22 @@
       {"id":"retain_host_resources","definition_id":"era.tavern.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"dispatch","schedule":true},
-      [
-        "dispatch",
-        "resources"
-      ],
-      [
-        "dispatch",
-        "service"
-      ],
-      [
-        "dispatch",
-        "authors"
-      ],
-      [
-        "dispatch",
-        "notifications"
-      ],
-      [
-        "dispatch",
-        "timers"
-      ],
-      [
-        "resources",
-        "collect"
-      ],
-      [
-        "service",
-        "collect"
-      ],
-      [
-        "authors",
-        "collect"
-      ],
-      [
-        "notifications",
-        "collect"
-      ],
-      [
-        "timers",
-        "collect"
-      ],
-      [
-        "collect",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"dispatch","schedule":true},
-      {"from":"retain_host_resources","to":"resources","schedule":false},
-      {"from":"retain_host_resources","to":"service","schedule":false}
+      {"from": "start", "to": "dispatch", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "resources", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "service", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "authors", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "notifications", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "timers", "schedule": true, "transfer": true},
+      {"from": "resources", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "service", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "authors", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "notifications", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "timers", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "collect", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "dispatch", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "resources", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "service", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

@@ -96,39 +96,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"prepare_request","schedule":true},
-      [
-        "prepare_request",
-        "encode_request"
-      ],
-      [
-        "decode_outputs",
-        "accept_response"
-      ],
-      [
-        "accept_response",
-        "end"
-      ],
-      {
-        "from": "prepare_request",
-        "to": "accept_response",
-        "schedule": false
-      },
-      [
-        "encode_request",
-        "invoke_sync_host_turn"
-      ],
-      [
-        "invoke_sync",
-        "decode_outputs"
-      ],
-      [
-        "invoke_sync_host_turn",
-        "invoke_sync"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"prepare_request","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"invoke_sync_host_turn","schedule":false}
+      {"from": "start", "to": "prepare_request", "schedule": true, "transfer": true},
+      {"from": "prepare_request", "to": "encode_request", "schedule": true, "transfer": true},
+      {"from": "decode_outputs", "to": "accept_response", "schedule": true, "transfer": true},
+      {"from": "accept_response", "to": "end", "schedule": true, "transfer": true},
+      {"from": "prepare_request", "to": "accept_response", "schedule": false, "transfer": true},
+      {"from": "encode_request", "to": "invoke_sync_host_turn", "schedule": true, "transfer": true},
+      {"from": "invoke_sync", "to": "decode_outputs", "schedule": true, "transfer": true},
+      {"from": "invoke_sync_host_turn", "to": "invoke_sync", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_request", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "invoke_sync_host_turn", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

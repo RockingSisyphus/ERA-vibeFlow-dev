@@ -55,18 +55,9 @@
       }
     ],
     "edges": [
-      [
-        "read_resources",
-        "return_diagnostics"
-      ],
-      [
-        "start",
-        "read_resources"
-      ],
-      [
-        "return_diagnostics",
-        "end"
-      ]
+      {"from": "read_resources", "to": "return_diagnostics", "schedule": true, "transfer": true},
+      {"from": "start", "to": "read_resources", "schedule": true, "transfer": true},
+      {"from": "return_diagnostics", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

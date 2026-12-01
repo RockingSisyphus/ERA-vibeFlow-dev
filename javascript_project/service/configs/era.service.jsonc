@@ -303,28 +303,11 @@
         "id": "service_loop",
         "display_name": "持续接收事件并逐项处理任务",
         "description": "持续运行 ERA 主服务：等待聊天变化和脚本请求，收齐相关事件后规划一批任务，再逐项执行并回告结果。每批结束回到事件收集，页面离开或实例停止时结束，变量变化因此由同一服务按顺序处理。",
-        "requires": [
-          {
-            "type": "era.service.cycle.state",
-            "cardinality": "exactly_one",
-            "display_name": "服务当前处于收集还是执行及相应进度"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "loop": {
-          "body": "era.service.iteration",
-          "max_iterations": null,
-          "carry": [
-            {
-              "from": "era.service.cycle.state",
-              "as": "cycle_state",
-              "update": "cycleStateNext"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ]
-        },
-        "provides": [],
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.service.loop.service.service_loop",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.service.iteration"
+        }
       },
       {
         "id": "end",
@@ -335,42 +318,19 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"inspect_current_script_scope","schedule":true},
-      [
-        "inspect_current_script_scope",
-        "choose_startup"
-      ],
-      {
-        "from": "choose_startup",
-        "to": "activate_tavern_ingress",
-        "when": "installation_scope_route == 'allow'"
-      },
-      {
-        "from": "choose_startup",
-        "to": "publish_dormant_startup",
-        "when": "installation_scope_route == 'dormant'"
-      },
-      [
-        "activate_tavern_ingress",
-        "begin_service"
-      ],
-      [
-        "begin_service",
-        "service_loop"
-      ],
-      [
-        "service_loop",
-        "end"
-      ],
-      [
-        "publish_dormant_startup",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"inspect_current_script_scope","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"activate_tavern_ingress","schedule":false},
-      {"from":"retain_host_resources","to":"publish_dormant_startup","schedule":false},
-      {"from":"retain_host_resources","to":"service_loop","schedule":false}
+      {"from": "start", "to": "inspect_current_script_scope", "schedule": true, "transfer": true},
+      {"from": "inspect_current_script_scope", "to": "choose_startup", "schedule": true, "transfer": true},
+      {"from": "choose_startup", "to": "activate_tavern_ingress", "when": "installation_scope_route == 'allow'", "schedule": true, "transfer": true},
+      {"from": "choose_startup", "to": "publish_dormant_startup", "when": "installation_scope_route == 'dormant'", "schedule": true, "transfer": true},
+      {"from": "activate_tavern_ingress", "to": "begin_service", "schedule": true, "transfer": true},
+      {"from": "begin_service", "to": "service_loop", "schedule": true, "transfer": true},
+      {"from": "service_loop", "to": "end", "schedule": true, "transfer": true},
+      {"from": "publish_dormant_startup", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "inspect_current_script_scope", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "activate_tavern_ingress", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "publish_dormant_startup", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "service_loop", "schedule": false, "transfer": true}
     ],
     "outputs": []
   },

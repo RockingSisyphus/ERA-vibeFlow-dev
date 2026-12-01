@@ -115,70 +115,21 @@
       }
     ],
     "edges": [
-      [
-        "read_notification",
-        "choose_notification"
-      ],
-      [
-        "emit_notification",
-        "record_result"
-      ],
-      {
-        "from": "choose_notification",
-        "to": "select_event",
-        "when": "era_tavern_notification_choose_notification_route == 'event'"
-      },
-      [
-        "select_event",
-        "join_emit_notification"
-      ],
-      {
-        "from": "choose_notification",
-        "to": "select_handoff_prepare",
-        "when": "era_tavern_notification_choose_notification_route == 'handoff'"
-      },
-      [
-        "select_handoff",
-        "join_emit_notification"
-      ],
-      [
-        "join_emit_notification",
-        "emit_notification"
-      ],
-      [
-        "record_result",
-        "choose_batch_complete"
-      ],
-      {
-        "from": "choose_batch_complete",
-        "to": "keep_group",
-        "when": "era_tavern_notification_choose_batch_complete_route == 'pending'"
-      },
-      {
-        "from": "choose_batch_complete",
-        "to": "schedule_group_finish",
-        "when": "era_tavern_notification_choose_batch_complete_route == 'complete'"
-      },
-      [
-        "keep_group",
-        "join_batch_result"
-      ],
-      [
-        "schedule_group_finish",
-        "join_batch_result"
-      ],
-      [
-        "start",
-        "read_notification"
-      ],
-      [
-        "join_batch_result",
-        "end"
-      ],
-      [
-        "select_handoff_prepare",
-        "select_handoff"
-      ]
+      {"from": "read_notification", "to": "choose_notification", "schedule": true, "transfer": true},
+      {"from": "emit_notification", "to": "record_result", "schedule": true, "transfer": true},
+      {"from": "choose_notification", "to": "select_event", "when": "era_tavern_notification_choose_notification_route == 'event'", "schedule": true, "transfer": true},
+      {"from": "select_event", "to": "join_emit_notification", "schedule": true, "transfer": true},
+      {"from": "choose_notification", "to": "select_handoff_prepare", "when": "era_tavern_notification_choose_notification_route == 'handoff'", "schedule": true, "transfer": true},
+      {"from": "select_handoff", "to": "join_emit_notification", "schedule": true, "transfer": true},
+      {"from": "join_emit_notification", "to": "emit_notification", "schedule": true, "transfer": true},
+      {"from": "record_result", "to": "choose_batch_complete", "schedule": true, "transfer": true},
+      {"from": "choose_batch_complete", "to": "keep_group", "when": "era_tavern_notification_choose_batch_complete_route == 'pending'", "schedule": true, "transfer": true},
+      {"from": "choose_batch_complete", "to": "schedule_group_finish", "when": "era_tavern_notification_choose_batch_complete_route == 'complete'", "schedule": true, "transfer": true},
+      {"from": "keep_group", "to": "join_batch_result", "schedule": true, "transfer": true},
+      {"from": "schedule_group_finish", "to": "join_batch_result", "schedule": true, "transfer": true},
+      {"from": "start", "to": "read_notification", "schedule": true, "transfer": true},
+      {"from": "join_batch_result", "to": "end", "schedule": true, "transfer": true},
+      {"from": "select_handoff_prepare", "to": "select_handoff", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

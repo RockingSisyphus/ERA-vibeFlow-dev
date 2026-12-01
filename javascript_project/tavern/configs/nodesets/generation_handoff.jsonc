@@ -181,136 +181,36 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "handoff_check_pending"
-      ],
-      [
-        "handoff_publish_completion",
-        "handoff_check_cancel"
-      ],
-      [
-        "handoff_await_continue",
-        "handoff_choose_followup"
-      ],
-      {
-        "from": "handoff_choose_followup",
-        "to": "handoff_select_cancel",
-        "when": "era_tavern_generation_handoff_choose_followup_route == 'cancel'"
-      },
-      [
-        "handoff_select_cancel",
-        "handoff_join_await_followup"
-      ],
-      {
-        "from": "handoff_choose_followup",
-        "to": "handoff_select_next",
-        "when": "era_tavern_generation_handoff_choose_followup_route == 'next'"
-      },
-      [
-        "handoff_select_next",
-        "handoff_join_await_followup"
-      ],
-      {
-        "from": "handoff_choose_followup",
-        "to": "handoff_select_current",
-        "when": "era_tavern_generation_handoff_choose_followup_route == 'current'"
-      },
-      [
-        "handoff_select_current",
-        "handoff_join_await_followup"
-      ],
-      [
-        "handoff_admit_continue_prepare",
-        "handoff_admit_continue_shared"
-      ],
-      [
-        "handoff_admit_continue_shared",
-        "handoff_admit_continue"
-      ],
-      [
-        "handoff_join_await_followup",
-        "handoff_await_followup"
-      ],
-      [
-        "handoff_check_pending",
-        "handoff_choose_pending"
-      ],
-      {
-        "from": "handoff_choose_pending",
-        "to": "handoff_publish_completion",
-        "when": "era_tavern_generation_handoff_choose_pending_route == 'pending'"
-      },
-      {
-        "from": "handoff_choose_pending",
-        "to": "handoff_finish_missing",
-        "when": "era_tavern_generation_handoff_choose_pending_route == 'missing'"
-      },
-      [
-        "handoff_check_cancel",
-        "handoff_choose_continue"
-      ],
-      {
-        "from": "handoff_choose_continue",
-        "to": "handoff_admit_continue_prepare",
-        "when": "era_tavern_generation_handoff_choose_continue_route == 'admit'"
-      },
-      {
-        "from": "handoff_choose_continue",
-        "to": "handoff_finish_cancelled",
-        "when": "era_tavern_generation_handoff_choose_continue_route == 'cancelled'"
-      },
-      [
-        "handoff_finish_missing",
-        "handoff_join_finish"
-      ],
-      [
-        "handoff_finish_cancelled",
-        "handoff_join_finish"
-      ],
-      [
-        "handoff_await_followup",
-        "handoff_join_finish"
-      ],
-      [
-        "handoff_join_finish",
-        "handoff_finish_handoff"
-      ],
-      [
-        "handoff_admit_continue",
-        "handoff_choose_admission"
-      ],
-      {
-        "from": "handoff_choose_admission",
-        "to": "handoff_await_continue",
-        "when": "era_tavern_generation_handoff_choose_admission_route == 'accepted'"
-      },
-      {
-        "from": "handoff_choose_admission",
-        "to": "handoff_finish_rejected",
-        "when": "era_tavern_generation_handoff_choose_admission_route == 'rejected'"
-      },
-      [
-        "handoff_finish_rejected",
-        "handoff_join_finish"
-      ],
-      {
-        "from": "handoff_choose_continue",
-        "to": "handoff_finish_failed",
-        "when": "era_tavern_generation_handoff_choose_continue_route == 'failed'"
-      },
-      [
-        "handoff_finish_failed",
-        "handoff_join_finish"
-      ],
-      [
-        "handoff_finish_handoff",
-        "select_handoff"
-      ],
-      [
-        "select_handoff",
-        "end"
-      ]
+      {"from": "start", "to": "handoff_check_pending", "schedule": true, "transfer": true},
+      {"from": "handoff_publish_completion", "to": "handoff_check_cancel", "schedule": true, "transfer": true},
+      {"from": "handoff_await_continue", "to": "handoff_choose_followup", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_followup", "to": "handoff_select_cancel", "when": "era_tavern_generation_handoff_choose_followup_route == 'cancel'", "schedule": true, "transfer": true},
+      {"from": "handoff_select_cancel", "to": "handoff_join_await_followup", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_followup", "to": "handoff_select_next", "when": "era_tavern_generation_handoff_choose_followup_route == 'next'", "schedule": true, "transfer": true},
+      {"from": "handoff_select_next", "to": "handoff_join_await_followup", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_followup", "to": "handoff_select_current", "when": "era_tavern_generation_handoff_choose_followup_route == 'current'", "schedule": true, "transfer": true},
+      {"from": "handoff_select_current", "to": "handoff_join_await_followup", "schedule": true, "transfer": true},
+      {"from": "handoff_admit_continue_prepare", "to": "handoff_admit_continue_shared", "schedule": true, "transfer": true},
+      {"from": "handoff_admit_continue_shared", "to": "handoff_admit_continue", "schedule": true, "transfer": true},
+      {"from": "handoff_join_await_followup", "to": "handoff_await_followup", "schedule": true, "transfer": true},
+      {"from": "handoff_check_pending", "to": "handoff_choose_pending", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_pending", "to": "handoff_publish_completion", "when": "era_tavern_generation_handoff_choose_pending_route == 'pending'", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_pending", "to": "handoff_finish_missing", "when": "era_tavern_generation_handoff_choose_pending_route == 'missing'", "schedule": true, "transfer": true},
+      {"from": "handoff_check_cancel", "to": "handoff_choose_continue", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_continue", "to": "handoff_admit_continue_prepare", "when": "era_tavern_generation_handoff_choose_continue_route == 'admit'", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_continue", "to": "handoff_finish_cancelled", "when": "era_tavern_generation_handoff_choose_continue_route == 'cancelled'", "schedule": true, "transfer": true},
+      {"from": "handoff_finish_missing", "to": "handoff_join_finish", "schedule": true, "transfer": true},
+      {"from": "handoff_finish_cancelled", "to": "handoff_join_finish", "schedule": true, "transfer": true},
+      {"from": "handoff_await_followup", "to": "handoff_join_finish", "schedule": true, "transfer": true},
+      {"from": "handoff_join_finish", "to": "handoff_finish_handoff", "schedule": true, "transfer": true},
+      {"from": "handoff_admit_continue", "to": "handoff_choose_admission", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_admission", "to": "handoff_await_continue", "when": "era_tavern_generation_handoff_choose_admission_route == 'accepted'", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_admission", "to": "handoff_finish_rejected", "when": "era_tavern_generation_handoff_choose_admission_route == 'rejected'", "schedule": true, "transfer": true},
+      {"from": "handoff_finish_rejected", "to": "handoff_join_finish", "schedule": true, "transfer": true},
+      {"from": "handoff_choose_continue", "to": "handoff_finish_failed", "when": "era_tavern_generation_handoff_choose_continue_route == 'failed'", "schedule": true, "transfer": true},
+      {"from": "handoff_finish_failed", "to": "handoff_join_finish", "schedule": true, "transfer": true},
+      {"from": "handoff_finish_handoff", "to": "select_handoff", "schedule": true, "transfer": true},
+      {"from": "select_handoff", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

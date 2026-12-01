@@ -87,52 +87,16 @@
       }
     ],
     "edges": [
-      [
-        "update_messages",
-        "await_persistence"
-      ],
-      [
-        "check_saved_messages",
-        "project_display"
-      ],
-      [
-        "start",
-        "update_messages"
-      ],
-      [
-        "project_display",
-        "end"
-      ],
-      {
-        "from": "await_persistence",
-        "to": "read_saved_chat",
-        "when": "era_tavern_messages_update_content_await_persistence_route == 'continue'"
-      },
-      {
-        "from": "await_persistence",
-        "to": "project_display",
-        "when": "era_tavern_messages_update_content_await_persistence_route != 'continue'"
-      },
-      {
-        "from": "read_saved_chat",
-        "to": "read_saved_json",
-        "when": "era_tavern_messages_update_content_finish_read_saved_chat_route == 'continue'"
-      },
-      {
-        "from": "read_saved_chat",
-        "to": "project_display",
-        "when": "era_tavern_messages_update_content_finish_read_saved_chat_route != 'continue'"
-      },
-      {
-        "from": "read_saved_json",
-        "to": "check_saved_messages",
-        "when": "era_tavern_messages_update_content_finish_read_saved_json_route == 'continue'"
-      },
-      {
-        "from": "read_saved_json",
-        "to": "project_display",
-        "when": "era_tavern_messages_update_content_finish_read_saved_json_route != 'continue'"
-      }
+      {"from": "update_messages", "to": "await_persistence", "schedule": true, "transfer": true},
+      {"from": "check_saved_messages", "to": "project_display", "schedule": true, "transfer": true},
+      {"from": "start", "to": "update_messages", "schedule": true, "transfer": true},
+      {"from": "project_display", "to": "end", "schedule": true, "transfer": true},
+      {"from": "await_persistence", "to": "read_saved_chat", "when": "era_tavern_messages_update_content_await_persistence_route == 'continue'", "schedule": true, "transfer": true},
+      {"from": "await_persistence", "to": "project_display", "when": "era_tavern_messages_update_content_await_persistence_route != 'continue'", "schedule": true, "transfer": true},
+      {"from": "read_saved_chat", "to": "read_saved_json", "when": "era_tavern_messages_update_content_finish_read_saved_chat_route == 'continue'", "schedule": true, "transfer": true},
+      {"from": "read_saved_chat", "to": "project_display", "when": "era_tavern_messages_update_content_finish_read_saved_chat_route != 'continue'", "schedule": true, "transfer": true},
+      {"from": "read_saved_json", "to": "check_saved_messages", "when": "era_tavern_messages_update_content_finish_read_saved_json_route == 'continue'", "schedule": true, "transfer": true},
+      {"from": "read_saved_json", "to": "project_display", "when": "era_tavern_messages_update_content_finish_read_saved_json_route != 'continue'", "schedule": true, "transfer": true}
     ]
   }
 }

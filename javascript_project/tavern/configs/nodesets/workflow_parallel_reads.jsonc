@@ -227,201 +227,51 @@
       }
     ],
     "edges": [
-      [
-        "start",
-        "dispatch"
-      ],
-      [
-        "dispatch",
-        "prepare_identity"
-      ],
-      {
-        "from": "prepare_identity",
-        "to": "read_identity",
-        "when": "route_identity == 'read'"
-      },
-      {
-        "from": "prepare_identity",
-        "to": "skip_identity",
-        "when": "route_identity == 'skip'"
-      },
-      [
-        "read_identity",
-        "join_identity"
-      ],
-      [
-        "skip_identity",
-        "join_identity"
-      ],
-      [
-        "join_identity",
-        "collect"
-      ],
-      [
-        "dispatch",
-        "prepare_variables"
-      ],
-      {
-        "from": "prepare_variables",
-        "to": "read_variables",
-        "when": "route_variables == 'read'"
-      },
-      {
-        "from": "prepare_variables",
-        "to": "skip_variables",
-        "when": "route_variables == 'skip'"
-      },
-      [
-        "read_variables",
-        "join_variables"
-      ],
-      [
-        "skip_variables",
-        "join_variables"
-      ],
-      [
-        "join_variables",
-        "collect"
-      ],
-      [
-        "dispatch",
-        "prepare_worldbook"
-      ],
-      {
-        "from": "prepare_worldbook",
-        "to": "read_worldbook",
-        "when": "route_worldbook == 'read'"
-      },
-      {
-        "from": "prepare_worldbook",
-        "to": "skip_worldbook",
-        "when": "route_worldbook == 'skip'"
-      },
-      [
-        "read_worldbook",
-        "join_worldbook"
-      ],
-      [
-        "skip_worldbook",
-        "join_worldbook"
-      ],
-      [
-        "join_worldbook",
-        "collect"
-      ],
-      [
-        "dispatch",
-        "prepare_regex"
-      ],
-      {
-        "from": "prepare_regex",
-        "to": "read_regex",
-        "when": "route_regex == 'read'"
-      },
-      {
-        "from": "prepare_regex",
-        "to": "skip_regex",
-        "when": "route_regex == 'skip'"
-      },
-      [
-        "read_regex",
-        "join_regex"
-      ],
-      [
-        "skip_regex",
-        "join_regex"
-      ],
-      [
-        "join_regex",
-        "collect"
-      ],
-      [
-        "dispatch",
-        "prepare_character"
-      ],
-      {
-        "from": "prepare_character",
-        "to": "read_character",
-        "when": "route_character == 'read'"
-      },
-      {
-        "from": "prepare_character",
-        "to": "skip_character",
-        "when": "route_character == 'skip'"
-      },
-      [
-        "read_character",
-        "join_character"
-      ],
-      [
-        "skip_character",
-        "join_character"
-      ],
-      [
-        "join_character",
-        "collect"
-      ],
-      [
-        "dispatch",
-        "prepare_messages"
-      ],
-      {
-        "from": "prepare_messages",
-        "to": "read_messages",
-        "when": "route_messages == 'read'"
-      },
-      {
-        "from": "prepare_messages",
-        "to": "skip_messages",
-        "when": "route_messages == 'skip'"
-      },
-      [
-        "read_messages",
-        "join_messages"
-      ],
-      [
-        "skip_messages",
-        "join_messages"
-      ],
-      [
-        "join_messages",
-        "collect"
-      ],
-      [
-        "dispatch",
-        "prepare_current"
-      ],
-      {
-        "from": "prepare_current",
-        "to": "read_current",
-        "when": "route_current == 'read'"
-      },
-      {
-        "from": "prepare_current",
-        "to": "skip_current",
-        "when": "route_current == 'skip'"
-      },
-      [
-        "read_current",
-        "join_current"
-      ],
-      [
-        "skip_current",
-        "join_current"
-      ],
-      [
-        "join_current",
-        "collect"
-      ],
-      {
-        "from": "dispatch",
-        "to": "collect",
-        "schedule": false
-      },
-      [
-        "collect",
-        "end"
-      ]
+      {"from": "start", "to": "dispatch", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "prepare_identity", "schedule": true, "transfer": true},
+      {"from": "prepare_identity", "to": "read_identity", "when": "route_identity == 'read'", "schedule": true, "transfer": true},
+      {"from": "prepare_identity", "to": "skip_identity", "when": "route_identity == 'skip'", "schedule": true, "transfer": true},
+      {"from": "read_identity", "to": "join_identity", "schedule": true, "transfer": true},
+      {"from": "skip_identity", "to": "join_identity", "schedule": true, "transfer": true},
+      {"from": "join_identity", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "prepare_variables", "schedule": true, "transfer": true},
+      {"from": "prepare_variables", "to": "read_variables", "when": "route_variables == 'read'", "schedule": true, "transfer": true},
+      {"from": "prepare_variables", "to": "skip_variables", "when": "route_variables == 'skip'", "schedule": true, "transfer": true},
+      {"from": "read_variables", "to": "join_variables", "schedule": true, "transfer": true},
+      {"from": "skip_variables", "to": "join_variables", "schedule": true, "transfer": true},
+      {"from": "join_variables", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "prepare_worldbook", "schedule": true, "transfer": true},
+      {"from": "prepare_worldbook", "to": "read_worldbook", "when": "route_worldbook == 'read'", "schedule": true, "transfer": true},
+      {"from": "prepare_worldbook", "to": "skip_worldbook", "when": "route_worldbook == 'skip'", "schedule": true, "transfer": true},
+      {"from": "read_worldbook", "to": "join_worldbook", "schedule": true, "transfer": true},
+      {"from": "skip_worldbook", "to": "join_worldbook", "schedule": true, "transfer": true},
+      {"from": "join_worldbook", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "prepare_regex", "schedule": true, "transfer": true},
+      {"from": "prepare_regex", "to": "read_regex", "when": "route_regex == 'read'", "schedule": true, "transfer": true},
+      {"from": "prepare_regex", "to": "skip_regex", "when": "route_regex == 'skip'", "schedule": true, "transfer": true},
+      {"from": "read_regex", "to": "join_regex", "schedule": true, "transfer": true},
+      {"from": "skip_regex", "to": "join_regex", "schedule": true, "transfer": true},
+      {"from": "join_regex", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "prepare_character", "schedule": true, "transfer": true},
+      {"from": "prepare_character", "to": "read_character", "when": "route_character == 'read'", "schedule": true, "transfer": true},
+      {"from": "prepare_character", "to": "skip_character", "when": "route_character == 'skip'", "schedule": true, "transfer": true},
+      {"from": "read_character", "to": "join_character", "schedule": true, "transfer": true},
+      {"from": "skip_character", "to": "join_character", "schedule": true, "transfer": true},
+      {"from": "join_character", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "prepare_messages", "schedule": true, "transfer": true},
+      {"from": "prepare_messages", "to": "read_messages", "when": "route_messages == 'read'", "schedule": true, "transfer": true},
+      {"from": "prepare_messages", "to": "skip_messages", "when": "route_messages == 'skip'", "schedule": true, "transfer": true},
+      {"from": "read_messages", "to": "join_messages", "schedule": true, "transfer": true},
+      {"from": "skip_messages", "to": "join_messages", "schedule": true, "transfer": true},
+      {"from": "join_messages", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "prepare_current", "schedule": true, "transfer": true},
+      {"from": "prepare_current", "to": "read_current", "when": "route_current == 'read'", "schedule": true, "transfer": true},
+      {"from": "prepare_current", "to": "skip_current", "when": "route_current == 'skip'", "schedule": true, "transfer": true},
+      {"from": "read_current", "to": "join_current", "schedule": true, "transfer": true},
+      {"from": "skip_current", "to": "join_current", "schedule": true, "transfer": true},
+      {"from": "join_current", "to": "collect", "schedule": true, "transfer": true},
+      {"from": "dispatch", "to": "collect", "schedule": false, "transfer": true},
+      {"from": "collect", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

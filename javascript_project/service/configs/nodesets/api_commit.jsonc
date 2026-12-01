@@ -1,5 +1,6 @@
 {
   "type_key": "era.api.commit",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "应用脚本或界面提交的变量操作",
   "description": "接收变量或函数提交，检查目标聊天和允许范围，工作台草稿先比较成有序操作。有效请求在统一消息流程中按序计算；重复范围按规则跳过，无效内容返回原因，之后由任务流程安排保存。",
   "requires": [
@@ -75,44 +76,11 @@
         "id": "apply_api_blocks",
         "display_name": "按消息位置应用本次接口提交",
         "description": "接收已通过检查的脚本或界面提交，在目标消息位置逐段执行变量和函数操作，整理内存状态及历史。结束后返回实际应用结论，作者提交随所属批次保存，外部提交按现有合并时机安排写入。",
-        "requires": [
-          {
-            "type": "era.sync.block.step.state",
-            "cardinality": "exactly_one",
-            "display_name": "当前消息位置及待处理变量指令"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "block_step_state_after",
-            "type": "era.sync.block.step.state.next",
-            "display_name": "本段正文处理后的变量和消息进度"
-          }
-        ],
-        "loop": {
-          "body": "era.sync.block_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "block_step_done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.sync.block.step.state",
-              "as": "block_step_state",
-              "update": "block_step_state_after"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "block_step_state_after",
-              "as": "block_step_state_after"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.service.loop.agent_candidate_attempt.apply_stage_blocks",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.sync.block_step"
+        }
       },
       {
         "id": "return_immediate_result",
@@ -135,59 +103,23 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}, {"id":"retain_host_resources_signal","definition_id":"era.service.forward_resource_signal","display_name":"转交本段的资源就绪确认","description":"把资源已转交的确认交给下一步。下一步继续使用入口收到的同一资源，不重复接收资源句柄。"}
     ],
     "edges": [
-      {"from":"start","to":"inspect_submission","schedule":true},
-      {
-        "from": "inspect_submission",
-        "to": "validate_scope_and_operations",
-        "when": "workbench_request_kind == 'operations'"
-      },
-      {
-        "from": "inspect_submission",
-        "to": "prepare_workbench_commit",
-        "when": "workbench_request_kind == 'draft'"
-      },
-      {
-        "from": "prepare_workbench_commit",
-        "to": "validate_scope_and_operations",
-        "when": "preparation_route == 'ready'"
-      },
-      {
-        "from": "prepare_workbench_commit",
-        "to": "return_immediate_result",
-        "when": "preparation_route == 'failed'"
-      },
-      {
-        "from": "validate_scope_and_operations",
-        "to": "prepare_application",
-        "when": "commit_admission_route == 'commit'"
-      },
-      {
-        "from": "validate_scope_and_operations",
-        "to": "return_immediate_result",
-        "when": "commit_admission_route != 'commit'"
-      },
-      [
-        "prepare_application",
-        "apply_api_blocks"
-      ],
-      [
-        "apply_api_blocks",
-        "return_applied_result"
-      ],
-      [
-        "return_applied_result",
-        "end"
-      ],
-      [
-        "return_immediate_result",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources_signal","to":"inspect_submission","schedule":true},
-      {"from":"retain_host_resources","to":"prepare_workbench_commit","schedule":false},
-      {"from":"retain_host_resources","to":"prepare_application","schedule":false},
-      {"from":"retain_host_resources","to":"apply_api_blocks","schedule":false},
-      {"from":"retain_host_resources","to":"return_applied_result","schedule":false}, {"from":"retain_host_resources","to":"retain_host_resources_signal","schedule":true}
+      {"from": "start", "to": "inspect_submission", "schedule": true, "transfer": true},
+      {"from": "inspect_submission", "to": "validate_scope_and_operations", "when": "workbench_request_kind == 'operations'", "schedule": true, "transfer": true},
+      {"from": "inspect_submission", "to": "prepare_workbench_commit", "when": "workbench_request_kind == 'draft'", "schedule": true, "transfer": true},
+      {"from": "prepare_workbench_commit", "to": "validate_scope_and_operations", "when": "preparation_route == 'ready'", "schedule": true, "transfer": true},
+      {"from": "prepare_workbench_commit", "to": "return_immediate_result", "when": "preparation_route == 'failed'", "schedule": true, "transfer": true},
+      {"from": "validate_scope_and_operations", "to": "prepare_application", "when": "commit_admission_route == 'commit'", "schedule": true, "transfer": true},
+      {"from": "validate_scope_and_operations", "to": "return_immediate_result", "when": "commit_admission_route != 'commit'", "schedule": true, "transfer": true},
+      {"from": "prepare_application", "to": "apply_api_blocks", "schedule": true, "transfer": true},
+      {"from": "apply_api_blocks", "to": "return_applied_result", "schedule": true, "transfer": true},
+      {"from": "return_applied_result", "to": "end", "schedule": true, "transfer": true},
+      {"from": "return_immediate_result", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources_signal", "to": "inspect_submission", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_workbench_commit", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "prepare_application", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "apply_api_blocks", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "return_applied_result", "schedule": false, "transfer": true}, {"from": "retain_host_resources", "to": "retain_host_resources_signal", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

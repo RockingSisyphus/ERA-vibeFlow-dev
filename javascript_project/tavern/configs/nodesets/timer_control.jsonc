@@ -85,49 +85,16 @@
       }
     ],
     "edges": [
-      [
-        "read_timer",
-        "choose_timer"
-      ],
-      {
-        "from": "choose_timer",
-        "to": "branch_keep",
-        "when": "era_tavern_timer_control_choose_timer_route == 'keep'"
-      },
-      [
-        "branch_keep",
-        "join_return_timer"
-      ],
-      {
-        "from": "choose_timer",
-        "to": "branch_cancel",
-        "when": "era_tavern_timer_control_choose_timer_route == 'cancel'"
-      },
-      [
-        "branch_cancel",
-        "join_return_timer"
-      ],
-      {
-        "from": "choose_timer",
-        "to": "branch_schedule",
-        "when": "era_tavern_timer_control_choose_timer_route == 'schedule'"
-      },
-      [
-        "branch_schedule",
-        "join_return_timer"
-      ],
-      [
-        "join_return_timer",
-        "return_timer"
-      ],
-      [
-        "start",
-        "read_timer"
-      ],
-      [
-        "return_timer",
-        "end"
-      ]
+      {"from": "read_timer", "to": "choose_timer", "schedule": true, "transfer": true},
+      {"from": "choose_timer", "to": "branch_keep", "when": "era_tavern_timer_control_choose_timer_route == 'keep'", "schedule": true, "transfer": true},
+      {"from": "branch_keep", "to": "join_return_timer", "schedule": true, "transfer": true},
+      {"from": "choose_timer", "to": "branch_cancel", "when": "era_tavern_timer_control_choose_timer_route == 'cancel'", "schedule": true, "transfer": true},
+      {"from": "branch_cancel", "to": "join_return_timer", "schedule": true, "transfer": true},
+      {"from": "choose_timer", "to": "branch_schedule", "when": "era_tavern_timer_control_choose_timer_route == 'schedule'", "schedule": true, "transfer": true},
+      {"from": "branch_schedule", "to": "join_return_timer", "schedule": true, "transfer": true},
+      {"from": "join_return_timer", "to": "return_timer", "schedule": true, "transfer": true},
+      {"from": "start", "to": "read_timer", "schedule": true, "transfer": true},
+      {"from": "return_timer", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

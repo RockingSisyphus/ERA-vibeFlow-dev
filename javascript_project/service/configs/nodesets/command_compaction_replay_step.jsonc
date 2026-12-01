@@ -1,5 +1,6 @@
 {
   "type_key": "era.command_compaction.replay_step",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "逐份比较历史指令压缩方案",
   "description": "依序取出已完成历史的有效缩短方案，从原消息相同的变量、函数和随机起点，使用正式指令流程重算。与原结果一致才记为可采用，最后返回各份接受或拒绝结论。",
   "requires": [
@@ -81,42 +82,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"select_candidate","schedule":true},
-      {
-        "from": "select_candidate",
-        "to": "prepare_operations",
-        "when": "route == 'replay'"
-      },
-      [
-        "prepare_operations",
-        "apply_operations"
-      ],
-      [
-        "apply_operations",
-        "compare_candidate"
-      ],
-      {
-        "from": "select_candidate",
-        "to": "compare_candidate",
-        "schedule": false,
-        "when": "route == 'replay'"
-      },
-      {
-        "from": "select_candidate",
-        "to": "finish_candidates",
-        "when": "route == 'done'"
-      },
-      [
-        "compare_candidate",
-        "end"
-      ],
-      [
-        "finish_candidates",
-        "end"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"select_candidate","schedule":true},
-      {"from":"retain_host_resources","to":"apply_operations","schedule":false}
+      {"from": "start", "to": "select_candidate", "schedule": true, "transfer": true},
+      {"from": "select_candidate", "to": "prepare_operations", "when": "route == 'replay'", "schedule": true, "transfer": true},
+      {"from": "prepare_operations", "to": "apply_operations", "schedule": true, "transfer": true},
+      {"from": "apply_operations", "to": "compare_candidate", "schedule": true, "transfer": true},
+      {"from": "select_candidate", "to": "compare_candidate", "when": "route == 'replay'", "schedule": false, "transfer": true},
+      {"from": "select_candidate", "to": "finish_candidates", "when": "route == 'done'", "schedule": true, "transfer": true},
+      {"from": "compare_candidate", "to": "end", "schedule": true, "transfer": true},
+      {"from": "finish_candidates", "to": "end", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "select_candidate", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "apply_operations", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {

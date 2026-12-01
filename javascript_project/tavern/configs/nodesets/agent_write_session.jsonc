@@ -91,48 +91,16 @@
       }
     ],
     "edges": [
-      [
-        "check_chat",
-        "choose_observation"
-      ],
-      [
-        "begin_observation",
-        "store_session"
-      ],
-      [
-        "store_session",
-        "publish_session"
-      ],
-      {
-        "from": "choose_observation",
-        "to": "select_start",
-        "when": "era_tavern_agent_write_session_choose_observation_route == 'start'"
-      },
-      [
-        "select_start",
-        "join_begin_observation"
-      ],
-      {
-        "from": "choose_observation",
-        "to": "select_keep",
-        "when": "era_tavern_agent_write_session_choose_observation_route == 'keep'"
-      },
-      [
-        "select_keep",
-        "join_begin_observation"
-      ],
-      [
-        "join_begin_observation",
-        "begin_observation"
-      ],
-      [
-        "start",
-        "check_chat"
-      ],
-      [
-        "publish_session",
-        "end"
-      ]
+      {"from": "check_chat", "to": "choose_observation", "schedule": true, "transfer": true},
+      {"from": "begin_observation", "to": "store_session", "schedule": true, "transfer": true},
+      {"from": "store_session", "to": "publish_session", "schedule": true, "transfer": true},
+      {"from": "choose_observation", "to": "select_start", "when": "era_tavern_agent_write_session_choose_observation_route == 'start'", "schedule": true, "transfer": true},
+      {"from": "select_start", "to": "join_begin_observation", "schedule": true, "transfer": true},
+      {"from": "choose_observation", "to": "select_keep", "when": "era_tavern_agent_write_session_choose_observation_route == 'keep'", "schedule": true, "transfer": true},
+      {"from": "select_keep", "to": "join_begin_observation", "schedule": true, "transfer": true},
+      {"from": "join_begin_observation", "to": "begin_observation", "schedule": true, "transfer": true},
+      {"from": "start", "to": "check_chat", "schedule": true, "transfer": true},
+      {"from": "publish_session", "to": "end", "schedule": true, "transfer": true}
     ],
     "outputs": [
       {

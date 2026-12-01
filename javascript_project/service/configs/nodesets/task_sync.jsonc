@@ -8,6 +8,7 @@
     }
   ],
   "type_key": "era.task.sync",
+  "rulesets": ["era.service.workflow_structure"],
   "display_name": "按当前聊天历史恢复变量并保存",
   "description": "读取聊天消息及独立状态文件，找出历史变化处，撤回旧效果后按正文顺序执行变量指令和作者函数。整理可压缩历史，保存消息及状态文件，确认后刷新显示并返回真实结果。",
   "requires": [
@@ -78,44 +79,11 @@
         "id": "process_message_blocks",
         "display_name": "按消息顺序恢复本范围变量和函数",
         "description": "按本次历史范围逐段处理消息指令及作者函数，后段使用前段更新的变量、函数和历史。范围结束或任务失败时返回，后续统一保存消息及独立状态文件。",
-        "requires": [
-          {
-            "type": "era.sync.block.step.state",
-            "cardinality": "exactly_one",
-            "display_name": "当前消息位置及待处理变量指令"
-          },
-          {"type":"era.workflow.host_resources","cardinality":"exactly_one","display_name":"所属 ERA 实例的本地资源"}
-        ],
-        "provides": [
-          {
-            "key": "block_step_state_after",
-            "type": "era.sync.block.step.state.next",
-            "display_name": "本段正文处理后的变量和消息进度"
-          }
-        ],
-        "loop": {
-          "body": "era.sync.block_step",
-          "max_iterations": null,
-          "stop_when": {
-            "from": "block_step_done",
-            "equals": true
-          },
-          "carry": [
-            {
-              "from": "era.sync.block.step.state",
-              "as": "block_step_state",
-              "update": "block_step_state_after"
-            },
-            {"from":"era.workflow.host_resources","as":"host_resources","update":"retained_host_resources"}
-          ],
-          "outputs": [
-            {
-              "from": "block_step_state_after",
-              "as": "block_step_state_after"
-            }
-          ]
-        },
-        "definition_id": "vibeflow.loop.while"
+        "definition_id": "era.service.loop.agent_candidate_attempt.apply_stage_blocks",
+        "link": {
+          "kind": "nodeset",
+          "ref": "era.sync.block_step"
+        }
       },
       {
         "id": "finalize_block_step",
@@ -168,69 +136,27 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from":"start","to":"read_sync_context","schedule":true},
-      [
-        "read_sync_context",
-        "sidecar_store_prepare"
-      ],
-      {
-        "from": "sidecar_store_prepare",
-        "to": "prepare_block_step",
-        "when": "sidecar_binding_route == 'continue'"
-      },
-      {
-        "from": "sidecar_store_prepare",
-        "to": "sidecar_binding_blocked_result",
-        "when": "sidecar_binding_route == 'blocked'"
-      },
-      {
-        "from": "sidecar_store_prepare",
-        "to": "sidecar_binding_applied_result",
-        "when": "sidecar_binding_route == 'applied'"
-      },
-      [
-        "prepare_block_step",
-        "process_message_blocks"
-      ],
-      [
-        "process_message_blocks",
-        "finalize_block_step"
-      ],
-      [
-        "present_finalized_floor",
-        "build_sync_notification"
-      ],
-      [
-        "build_sync_notification",
-        "end"
-      ],
-      [
-        "sidecar_binding_blocked_result",
-        "end"
-      ],
-      [
-        "sidecar_binding_applied_result",
-        "end"
-      ],
-      [
-        "finalize_block_step",
-        "persist_batch_state"
-      ],
-      [
-        "persist_batch_state",
-        "settle_saved_batch"
-      ],
-      [
-        "settle_saved_batch",
-        "present_finalized_floor"
-      ],
-      ["start","retain_host_resources"],
-      {"from":"retain_host_resources","to":"read_sync_context","transfer":false,"schedule":true},
-      {"from":"retain_host_resources","to":"sidecar_store_prepare","schedule":false},
-      {"from":"retain_host_resources","to":"process_message_blocks","schedule":false},
-      {"from":"retain_host_resources","to":"persist_batch_state","schedule":false},
-      {"from":"retain_host_resources","to":"settle_saved_batch","schedule":false},
-      {"from":"retain_host_resources","to":"present_finalized_floor","schedule":false}
+      {"from": "start", "to": "read_sync_context", "schedule": true, "transfer": true},
+      {"from": "read_sync_context", "to": "sidecar_store_prepare", "schedule": true, "transfer": true},
+      {"from": "sidecar_store_prepare", "to": "prepare_block_step", "when": "sidecar_binding_route == 'continue'", "schedule": true, "transfer": true},
+      {"from": "sidecar_store_prepare", "to": "sidecar_binding_blocked_result", "when": "sidecar_binding_route == 'blocked'", "schedule": true, "transfer": true},
+      {"from": "sidecar_store_prepare", "to": "sidecar_binding_applied_result", "when": "sidecar_binding_route == 'applied'", "schedule": true, "transfer": true},
+      {"from": "prepare_block_step", "to": "process_message_blocks", "schedule": true, "transfer": true},
+      {"from": "process_message_blocks", "to": "finalize_block_step", "schedule": true, "transfer": true},
+      {"from": "present_finalized_floor", "to": "build_sync_notification", "schedule": true, "transfer": true},
+      {"from": "build_sync_notification", "to": "end", "schedule": true, "transfer": true},
+      {"from": "sidecar_binding_blocked_result", "to": "end", "schedule": true, "transfer": true},
+      {"from": "sidecar_binding_applied_result", "to": "end", "schedule": true, "transfer": true},
+      {"from": "finalize_block_step", "to": "persist_batch_state", "schedule": true, "transfer": true},
+      {"from": "persist_batch_state", "to": "settle_saved_batch", "schedule": true, "transfer": true},
+      {"from": "settle_saved_batch", "to": "present_finalized_floor", "schedule": true, "transfer": true},
+      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
+      {"from": "retain_host_resources", "to": "read_sync_context", "schedule": true, "transfer": false},
+      {"from": "retain_host_resources", "to": "sidecar_store_prepare", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "process_message_blocks", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "persist_batch_state", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "settle_saved_batch", "schedule": false, "transfer": true},
+      {"from": "retain_host_resources", "to": "present_finalized_floor", "schedule": false, "transfer": true}
     ],
     "outputs": [
       {
