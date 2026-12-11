@@ -1,33 +1,13 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm, symlink } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { readFile } from "node:fs/promises";
+import { buildSandboxEntries } from "../build-sandbox-entries.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "../..");
-const expressionRoot = path.join(root, "javascript_project/expression");
 const caseFiles = ["valid.json", "random.json", "compaction.json", "invalid.json"];
-
-function command(file, args, options = {}) {
-  try {
-    execFileSync(file, args, {
-      cwd: root,
-      stdio: ["ignore", "ignore", "pipe"],
-      encoding: "utf8",
-      ...options
-    });
-  } catch (error) {
-    const detail = [error.stdout, error.stderr].filter(Boolean).join("\n");
-    throw new Error(`${file} ${args.join(" ")} failed.\n${detail}`);
-  }
-}
 
 async function loadCases() {
   const loaded = await Promise.all(
     caseFiles.map(async (name) => {
-      const text = await readFile(path.join(here, "cases", name), "utf8");
+      const text = await readFile(new URL(`cases/${name}`, import.meta.url), "utf8");
       return JSON.parse(text);
     })
   );
@@ -131,64 +111,17 @@ function assertExpected(testCase, result, engine) {
   }
 }
 
-function invokeWorkflow(workflow, request) {
-  try {
-    return { response: workflow.runWorkflow({ expression_request: request }).expressionResponse };
-  } catch (error) {
-    return { errorCode: error && typeof error === "object" ? error.code : undefined };
-  }
+const cases = await loadCases();
+const { engine, node: nodeWorkflow, browser: browserWorkflow } = await buildSandboxEntries(
+  new URL("../../javascript_project/expression/", import.meta.url),
+);
+for (const testCase of cases) {
+  const direct = engine.executeExpressionLayer(testCase.request);
+  const node = nodeWorkflow.runWorkflow({ expression_request: testCase.request }).expressionResponse;
+  const browser = browserWorkflow.runWorkflow({ expression_request: testCase.request }).expressionResponse;
+  assert.deepEqual(comparable(node), comparable(direct), `${testCase.id}: Node AOT parity`);
+  assert.deepEqual(comparable(browser), comparable(direct), `${testCase.id}: Browser AOT parity`);
+  assertExpected(testCase, direct, engine);
+  console.log(`PASS ${testCase.id}`);
 }
-
-async function buildEntrypoints(tempDirectory) {
-  await symlink(
-    path.join(expressionRoot, "node_modules"),
-    path.join(tempDirectory, "node_modules"),
-    "dir"
-  );
-  const esbuild = path.join(expressionRoot, "node_modules/.bin/esbuild");
-  command("pnpm", ["build"], { cwd: expressionRoot });
-  const directEngine = path.join(tempDirectory, "expression_engine.mjs");
-  command(esbuild, [
-    "api/engine.ts",
-    "--bundle",
-    "--platform=node",
-    "--format=esm",
-    `--outfile=${directEngine}`
-  ], { cwd: expressionRoot });
-  for (const target of ["node", "browser"]) {
-    command("python", [
-      "run.py",
-      "build",
-      "--config",
-      "javascript_project/expression/configs/era.expression.jsonc",
-      "--target",
-      target,
-      "--profile",
-      "esm-module",
-      "--out-dir",
-      path.join(tempDirectory, target)
-    ]);
-  }
-  const engine = await import(pathToFileURL(directEngine).href);
-  const nodeWorkflow = await import(pathToFileURL(path.join(tempDirectory, "node", "workflow.js")).href);
-  const browserWorkflow = await import(pathToFileURL(path.join(tempDirectory, "browser", "workflow.js")).href);
-  return { engine, nodeWorkflow, browserWorkflow };
-}
-
-const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), "era-expression-sandbox-"));
-try {
-  const cases = await loadCases();
-  const { engine, nodeWorkflow, browserWorkflow } = await buildEntrypoints(temporaryDirectory);
-  for (const testCase of cases) {
-    const direct = engine.executeExpressionLayer(testCase.request);
-    const node = invokeWorkflow(nodeWorkflow, testCase.request);
-    const browser = invokeWorkflow(browserWorkflow, testCase.request);
-    assert.deepEqual(comparable(node.response), comparable(direct), `${testCase.id}: Node AOT parity`);
-    assert.deepEqual(comparable(browser.response), comparable(direct), `${testCase.id}: Browser AOT parity`);
-    assertExpected(testCase, direct, engine);
-    console.log(`PASS ${testCase.id}`);
-  }
-  console.log(JSON.stringify({ status: "PASS", cases: cases.length }));
-} finally {
-  await rm(temporaryDirectory, { recursive: true, force: true });
-}
+console.log(JSON.stringify({ status: "PASS", cases: cases.length }));

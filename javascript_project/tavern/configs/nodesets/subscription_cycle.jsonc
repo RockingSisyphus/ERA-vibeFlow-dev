@@ -23,7 +23,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "frame",
@@ -95,18 +94,18 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "skip", "when": "subscription_cycle_choose_route == 'skip'", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "empty", "when": "subscription_cycle_choose_route == 'done'", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "invoke", "when": "subscription_cycle_choose_route == 'invoke'", "schedule": true, "transfer": true},
-      {"from": "invoke", "to": "classify", "schedule": true, "transfer": true},
-      {"from": "classify", "to": "report_error", "when": "subscription_cycle_classify_route == 'error'", "schedule": true, "transfer": true},
-      {"from": "advance", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "skip", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "empty", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "join_result", "to": "end", "schedule": true, "transfer": true},
-      {"from": "classify", "to": "advance", "when": "subscription_cycle_classify_route == 'quiet'", "schedule": true, "transfer": true},
-      {"from": "report_error", "to": "advance", "schedule": true, "transfer": true}
+      {"from": "start", "to": "choose", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose", "to": "skip", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "subscription_cycle_choose_route == 'skip'"}},
+      {"from": "choose", "to": "empty", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "subscription_cycle_choose_route == 'done'"}},
+      {"from": "choose", "to": "invoke", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "subscription_cycle_choose_route == 'invoke'"}},
+      {"from": "invoke", "to": "classify", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "classify", "to": "report_error", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "subscription_cycle_classify_route == 'error'"}},
+      {"from": "advance", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "skip", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "empty", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "classify", "to": "advance", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "subscription_cycle_classify_route == 'quiet'"}},
+      {"from": "report_error", "to": "advance", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

@@ -8,37 +8,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_await_native_completion__check_identity",
-          "route_await_native_completion__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_agent",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_await_native_completion__wait_terminal",
-          "route_await_native_completion__read_current",
-          "route_await_native_completion__return_native"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_await_native_completion__check_identity",
-        "route_await_native_completion__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -46,17 +18,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_sync_result",
-      "operation_path": [
-        "route_read_context__check_request",
-        "route_read_context__execute",
-        "route_read_context__return_result"
-      ]
+      "invocation": "promise_from_sync_result"
     },
     {
       "capability": "era.tavern.agent",
@@ -64,36 +28,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_write_configuration__check_request",
-          "route_write_configuration__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_agent",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_write_configuration__execute",
-          "route_write_configuration__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_write_configuration__check_request",
-        "route_write_configuration__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -101,16 +38,8 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "agent",
-      "operation_path": [
-        "route_capture_preset__check_request",
-        "route_capture_preset__execute",
-        "route_capture_preset__return_result"
-      ]
+      "family": "agent"
     },
     {
       "capability": "era.tavern.agent",
@@ -118,16 +47,8 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "agent",
-      "operation_path": [
-        "route_read_configuration_sources__check_request",
-        "route_read_configuration_sources__execute",
-        "route_read_configuration_sources__return_result"
-      ]
+      "family": "agent"
     },
     {
       "capability": "era.tavern.agent",
@@ -135,16 +56,8 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.connection.state",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "agent",
-      "operation_path": [
-        "route_read_connection_state__check_request",
-        "route_read_connection_state__execute",
-        "route_read_connection_state__return_result"
-      ]
+      "family": "agent"
     },
     {
       "capability": "era.tavern.agent",
@@ -152,36 +65,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_upsert_connection_profile__check_request",
-          "route_upsert_connection_profile__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_agent",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_upsert_connection_profile__execute",
-          "route_upsert_connection_profile__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_upsert_connection_profile__check_request",
-        "route_upsert_connection_profile__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -189,36 +75,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_delete_connection_profile__check_request",
-          "route_delete_connection_profile__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_agent",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_delete_connection_profile__execute",
-          "route_delete_connection_profile__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_delete_connection_profile__check_request",
-        "route_delete_connection_profile__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -226,36 +85,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_clear_connection_profile_key__check_request",
-          "route_clear_connection_profile_key__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_agent",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_clear_connection_profile_key__execute",
-          "route_clear_connection_profile_key__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_clear_connection_profile_key__check_request",
-        "route_clear_connection_profile_key__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -263,32 +95,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_list_connection_models__check_request",
-          "route_list_connection_models__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.agent_list_connection_models_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_list_connection_models__check_request",
-        "route_list_connection_models__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -296,32 +105,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_list_connection_models_draft__check_request",
-          "route_list_connection_models_draft__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.agent_list_connection_models_draft_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_list_connection_models_draft__check_request",
-        "route_list_connection_models_draft__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -329,23 +115,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.agent_generate",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.agent_generate"
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.agent_generate_finish",
-        "forward": "entire_prepared_frame"
-      }
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -353,23 +125,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.agent_generate_story",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.agent_generate_story"
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.agent_generate_story_finish",
-        "forward": "entire_prepared_frame"
-      }
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -377,16 +135,8 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "agent",
-      "operation_path": [
-        "route_inject_once__check_request",
-        "route_inject_once__execute",
-        "route_inject_once__return_result"
-      ]
+      "family": "agent"
     },
     {
       "capability": "era.tavern.agent",
@@ -394,9 +144,6 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.agent_write_session",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent"
     },
@@ -406,16 +153,8 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "agent",
-      "operation_path": [
-        "route_clear_session__check_request",
-        "route_clear_session__execute",
-        "route_clear_session__return_result"
-      ]
+      "family": "agent"
     },
     {
       "capability": "era.tavern.agent",
@@ -423,36 +162,9 @@
       "completion": "suspend",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "agent",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_agent",
-        "operation_path": [
-          "route_create_error_message__check_request",
-          "route_create_error_message__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_agent",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_create_error_message__execute",
-          "route_create_error_message__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_create_error_message__check_request",
-        "route_create_error_message__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.agent",
@@ -460,16 +172,8 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.host.result",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "agent",
-      "operation_path": [
-        "route_stop_native_generation__check_request",
-        "route_stop_native_generation__execute",
-        "route_stop_native_generation__return_result"
-      ]
+      "family": "agent"
     },
     {
       "capability": "era.tavern.agent",
@@ -477,16 +181,8 @@
       "completion": "immediate",
       "input_type": "era.agent.host.request",
       "output_type": "era.agent.session.binding.facts",
-      "nodeset": "era.tavern.flow.cap_sync_agent",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "agent",
-      "operation_path": [
-        "route_read_session_binding__check_request",
-        "route_read_session_binding__execute",
-        "route_read_session_binding__return_result"
-      ]
+      "family": "agent"
     },
     {
       "capability": "era.tavern.character",
@@ -494,32 +190,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.character.single_floor.request",
       "output_type": "era.tavern.character.single_floor.result",
-      "nodeset": "era.tavern.flow.cap_sync_character",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "character",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_character",
-        "operation_path": [
-          "route_patch_single_floor__check_request",
-          "route_patch_single_floor__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.character_patch_single_floor_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_patch_single_floor__check_request",
-        "route_patch_single_floor__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.character",
@@ -527,32 +200,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.character.external_statusbar.request",
       "output_type": "era.tavern.character.external_statusbar.result",
-      "nodeset": "era.tavern.flow.cap_sync_character",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "character",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_character",
-        "operation_path": [
-          "route_patch_external_statusbar__check_request",
-          "route_patch_external_statusbar__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.character_patch_external_statusbar_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_patch_external_statusbar__check_request",
-        "route_patch_external_statusbar__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.character",
@@ -560,36 +210,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.character.read_main_greeting.request",
       "output_type": "era.tavern.character.read_main_greeting.result",
-      "nodeset": "era.tavern.flow.cap_sync_character",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "character",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_character",
-        "operation_path": [
-          "route_read_main_greeting__check_request",
-          "route_read_main_greeting__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_character",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_read_main_greeting__execute",
-          "route_read_main_greeting__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_read_main_greeting__check_request",
-        "route_read_main_greeting__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.character",
@@ -597,32 +220,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.character.write_main_greeting.request",
       "output_type": "era.tavern.character.write_main_greeting.result",
-      "nodeset": "era.tavern.flow.cap_sync_character",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "character",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_character",
-        "operation_path": [
-          "route_write_main_greeting__check_request",
-          "route_write_main_greeting__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.character_write_main_greeting_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_write_main_greeting__check_request",
-        "route_write_main_greeting__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.character",
@@ -630,16 +230,8 @@
       "completion": "immediate",
       "input_type": "era.tavern.character.read_main_greeting.request",
       "output_type": "era.tavern.character.greeting_refresh.facts",
-      "nodeset": "era.tavern.flow.cap_sync_character",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "character",
-      "operation_path": [
-        "route_read_greeting_refresh_context__check_request",
-        "route_read_greeting_refresh_context__execute",
-        "route_read_greeting_refresh_context__return_result"
-      ]
+      "family": "character"
     },
     {
       "capability": "era.tavern.character",
@@ -647,32 +239,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.character.greeting_refresh.plan",
       "output_type": "era.tavern.character.greeting_refresh.result",
-      "nodeset": "era.tavern.flow.cap_sync_character",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "character",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_character",
-        "operation_path": [
-          "route_apply_greeting_refresh__check_request",
-          "route_apply_greeting_refresh__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.character_apply_greeting_refresh_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_apply_greeting_refresh__check_request",
-        "route_apply_greeting_refresh__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.functions",
@@ -680,9 +249,6 @@
       "completion": "immediate",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.functions_begin",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "functions"
     },
@@ -692,33 +258,9 @@
       "completion": "suspend",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.cap_sync_functions",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "functions",
-      "invocation": "promise_from_native_workflow_wait",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_functions",
-        "operation_path": [
-          "route_next__check_active",
-          "route_next__capture_next",
-          "route_next__start_wait"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.functions_next_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_next__check_active",
-        "route_next__capture_next"
-      ]
+      "invocation": "promise_from_native_workflow_wait"
     },
     {
       "capability": "era.tavern.functions",
@@ -726,16 +268,8 @@
       "completion": "immediate",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.cap_sync_functions",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "functions",
-      "operation_path": [
-        "route_acknowledge__find_request",
-        "route_acknowledge__resolve_request",
-        "route_acknowledge__return_ack"
-      ]
+      "family": "functions"
     },
     {
       "capability": "era.tavern.functions",
@@ -743,9 +277,6 @@
       "completion": "immediate",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.functions_release",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "functions"
     },
@@ -755,16 +286,8 @@
       "completion": "immediate",
       "input_type": "era.tavern.identity.read.request",
       "output_type": "era.tavern.identity.read.result",
-      "nodeset": "era.tavern.flow.cap_sync_identity",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "identity",
-      "operation_path": [
-        "route_read__check_request",
-        "route_read__execute",
-        "route_read__return_result"
-      ]
+      "family": "identity"
     },
     {
       "capability": "era.tavern.installation_scope",
@@ -772,16 +295,8 @@
       "completion": "immediate",
       "input_type": "era.tavern.installation_scope.read.request",
       "output_type": "era.installation.scope.facts",
-      "nodeset": "era.tavern.flow.cap_sync_installation_scope",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "installation_scope",
-      "operation_path": [
-        "route_read__check_request",
-        "route_read__execute",
-        "route_read__return_result"
-      ]
+      "family": "installation_scope"
     },
     {
       "capability": "era.lifecycle.admission",
@@ -789,9 +304,6 @@
       "completion": "immediate",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.timer_control",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "admission"
     },
@@ -801,9 +313,6 @@
       "completion": "immediate",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.timer_control",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "admission"
     },
@@ -813,17 +322,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.messages.read_context.request",
       "output_type": "era.tavern.messages.read_context.result",
-      "nodeset": "era.tavern.flow.cap_sync_messages",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "messages",
-      "invocation": "promise_from_sync_result",
-      "operation_path": [
-        "route_read_context__check_request",
-        "route_read_context__execute",
-        "route_read_context__return_result"
-      ]
+      "invocation": "promise_from_sync_result"
     },
     {
       "capability": "era.tavern.messages",
@@ -831,24 +332,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.messages.update_content.request",
       "output_type": "era.tavern.messages.update_content.result",
-      "nodeset": "era.tavern.flow.messages_update_content",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "messages",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.messages_update_content"
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.messages_update_content_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      }
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.messages",
@@ -856,28 +342,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.messages.refresh.request",
       "output_type": "era.tavern.messages.refresh.result",
-      "nodeset": "era.tavern.flow.messages_refresh",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "messages",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.messages_refresh"
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_messages",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_refresh__refresh",
-          "route_refresh__return_refresh"
-        ],
-        "trigger": "raw_operation_terminal"
-      }
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.regex",
@@ -885,17 +352,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.regex.read.request",
       "output_type": "era.tavern.regex.read.result",
-      "nodeset": "era.tavern.flow.cap_sync_regex",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "regex",
-      "invocation": "promise_from_sync_result",
-      "operation_path": [
-        "route_read__check_request",
-        "route_read__execute",
-        "route_read__return_result"
-      ]
+      "invocation": "promise_from_sync_result"
     },
     {
       "capability": "era.tavern.regex",
@@ -903,32 +362,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.regex.upsert.request",
       "output_type": "era.tavern.regex.upsert.result",
-      "nodeset": "era.tavern.flow.cap_sync_regex",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "regex",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_regex",
-        "operation_path": [
-          "route_upsert__check_request",
-          "route_upsert__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.regex_upsert_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_upsert__check_request",
-        "route_upsert__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -936,17 +372,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.sidecar.read_current.request",
       "output_type": "era.tavern.sidecar.read_current.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "sidecar",
-      "invocation": "promise_from_sync_result",
-      "operation_path": [
-        "route_read_current__check_request",
-        "route_read_current__execute",
-        "route_read_current__return_result"
-      ]
+      "invocation": "promise_from_sync_result"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -954,32 +382,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.sidecar.read_record.request",
       "output_type": "era.tavern.sidecar.read_record.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "sidecar",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_sidecar",
-        "operation_path": [
-          "route_read_record__check_request",
-          "route_read_record__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.sidecar_read_record_finish",
-        "forward": "entire_prepared_frame",
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_read_record__check_request",
-        "route_read_record__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -987,28 +392,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.sidecar.write_record.request",
       "output_type": "era.tavern.sidecar.write_record.result",
-      "nodeset": "era.tavern.flow.sidecar_write_record",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "sidecar",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.sidecar_write_record"
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_sidecar",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_write_record__upload_file",
-          "route_write_record__return_file"
-        ],
-        "trigger": "raw_operation_terminal"
-      }
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -1016,9 +402,6 @@
       "completion": "suspend",
       "input_type": "era.tavern.sidecar.commit_metadata.request",
       "output_type": "era.tavern.sidecar.commit_metadata.result",
-      "nodeset": "era.tavern.flow.sidecar_commit_metadata",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "sidecar",
       "invocation": "promise_from_sync_result"
@@ -1029,16 +412,8 @@
       "completion": "immediate",
       "input_type": "era.tavern.sidecar.commit_metadata.request",
       "output_type": "era.tavern.sidecar.commit_metadata.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "sidecar",
-      "operation_path": [
-        "route_publish_snapshot__check_request",
-        "route_publish_snapshot__execute",
-        "route_publish_snapshot__return_result"
-      ]
+      "family": "sidecar"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -1046,16 +421,8 @@
       "completion": "immediate",
       "input_type": "era.tavern.sidecar.create_id.request",
       "output_type": "era.tavern.sidecar.create_id.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "sidecar",
-      "operation_path": [
-        "route_create_id__check_request",
-        "route_create_id__execute",
-        "route_create_id__return_result"
-      ]
+      "family": "sidecar"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -1063,16 +430,8 @@
       "completion": "immediate",
       "input_type": "era.tavern.sidecar.present_prompt.request",
       "output_type": "era.tavern.sidecar.present_prompt.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "sidecar",
-      "operation_path": [
-        "route_present_prompt__check_request",
-        "route_present_prompt__execute",
-        "route_present_prompt__return_result"
-      ]
+      "family": "sidecar"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -1080,16 +439,8 @@
       "completion": "immediate",
       "input_type": "era.tavern.sidecar.clear_prompt.request",
       "output_type": "era.tavern.sidecar.clear_prompt.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "sidecar",
-      "operation_path": [
-        "route_clear_prompt__check_request",
-        "route_clear_prompt__execute",
-        "route_clear_prompt__return_result"
-      ]
+      "family": "sidecar"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -1097,16 +448,8 @@
       "completion": "immediate",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "sidecar",
-      "operation_path": [
-        "route_read_working__check_request",
-        "route_read_working__execute",
-        "route_read_working__return_result"
-      ]
+      "family": "sidecar"
     },
     {
       "capability": "era.tavern.sidecar",
@@ -1114,16 +457,8 @@
       "completion": "immediate",
       "input_type": "era.working.request",
       "output_type": "era.working.result",
-      "nodeset": "era.tavern.flow.cap_sync_sidecar",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
-      "family": "sidecar",
-      "operation_path": [
-        "route_write_working__check_request",
-        "route_write_working__execute",
-        "route_write_working__return_result"
-      ]
+      "family": "sidecar"
     },
     {
       "capability": "era.tavern.startup_gate",
@@ -1131,9 +466,6 @@
       "completion": "immediate",
       "input_type": "era.installation.scope.decision",
       "output_type": "era.tavern.startup_gate.result",
-      "nodeset": "era.tavern.flow.activate",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "startup_gate"
     },
@@ -1143,9 +475,6 @@
       "completion": "immediate",
       "input_type": "era.installation.scope.decision",
       "output_type": "era.tavern.startup_gate.result",
-      "nodeset": "era.tavern.flow.activate",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "startup_gate"
     },
@@ -1155,17 +484,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.variables.read.request",
       "output_type": "era.tavern.variables.read.result",
-      "nodeset": "era.tavern.flow.cap_async_variables",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "variables",
-      "invocation": "promise_from_sync_result",
-      "operation_path": [
-        "route_read__check_request",
-        "route_read__execute",
-        "route_read__return_result"
-      ]
+      "invocation": "promise_from_sync_result"
     },
     {
       "capability": "era.tavern.variables",
@@ -1173,9 +494,6 @@
       "completion": "suspend",
       "input_type": "era.tavern.variables.commit.request",
       "output_type": "era.tavern.variables.commit.result",
-      "nodeset": "era.tavern.flow.variables_commit",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "variables",
       "invocation": "promise_from_sync_result"
@@ -1186,36 +504,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.worldbook.read.request",
       "output_type": "era.tavern.worldbook.read.result",
-      "nodeset": "era.tavern.flow.cap_sync_worldbook",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "worldbook",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_worldbook",
-        "operation_path": [
-          "route_read__check_request",
-          "route_read__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_worldbook",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_read__execute",
-          "route_read__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_read__check_request",
-        "route_read__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.worldbook",
@@ -1223,36 +514,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.worldbook.create.request",
       "output_type": "era.tavern.worldbook.create.result",
-      "nodeset": "era.tavern.flow.cap_sync_worldbook",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "worldbook",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_worldbook",
-        "operation_path": [
-          "route_create__check_request",
-          "route_create__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_worldbook",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_create__execute",
-          "route_create__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_create__check_request",
-        "route_create__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.worldbook",
@@ -1260,37 +524,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.worldbook.bind.request",
       "output_type": "era.tavern.worldbook.bind.result",
-      "nodeset": "era.tavern.flow.cap_sync_worldbook",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "worldbook",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_worldbook",
-        "operation_path": [
-          "route_bind__check_request",
-          "route_bind__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_worldbook",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_bind__execute",
-          "route_bind__read_back",
-          "route_bind__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_bind__check_request",
-        "route_bind__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     },
     {
       "capability": "era.tavern.worldbook",
@@ -1298,36 +534,9 @@
       "completion": "suspend",
       "input_type": "era.tavern.worldbook.replace_entries.request",
       "output_type": "era.tavern.worldbook.replace_entries.result",
-      "nodeset": "era.tavern.flow.cap_sync_worldbook",
-      "declaration": "javascript_project/service/plugins/contracts/contracts-1.ts",
-      "workflow": "configs/era.tavern.sync.jsonc",
       "action": "capability",
       "family": "worldbook",
-      "invocation": "promise_from_native_completion_callback",
-      "prepare": {
-        "workflow": "configs/era.tavern.sync.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_sync_worldbook",
-        "operation_path": [
-          "route_replace_entries__check_request",
-          "route_replace_entries__start_operation"
-        ]
-      },
-      "resume": {
-        "workflow": "configs/era.tavern.operation.jsonc",
-        "action": "capability",
-        "nodeset": "era.tavern.flow.cap_async_worldbook",
-        "forward": "entire_prepared_frame",
-        "operation_path": [
-          "route_replace_entries__execute",
-          "route_replace_entries__return_result"
-        ],
-        "trigger": "raw_operation_terminal"
-      },
-      "operation_path": [
-        "route_replace_entries__check_request",
-        "route_replace_entries__start_operation"
-      ]
+      "invocation": "promise_from_native_completion_callback"
     }
   ],
   "lifecycle": [

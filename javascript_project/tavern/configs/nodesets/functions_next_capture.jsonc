@@ -23,7 +23,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "frame",
@@ -77,14 +76,14 @@
       }
     ],
     "edges": [
-      {"from": "choose_next", "to": "take_request", "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'request'", "schedule": true, "transfer": true},
-      {"from": "choose_next", "to": "finish_call", "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'done'", "schedule": true, "transfer": true},
-      {"from": "choose_next", "to": "await_wake", "when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'wait'", "schedule": true, "transfer": true},
-      {"from": "take_request", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "finish_call", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "await_wake", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "start", "to": "choose_next", "schedule": true, "transfer": true},
-      {"from": "join_result", "to": "end", "schedule": true, "transfer": true}
+      {"from": "choose_next", "to": "take_request", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'request'"}},
+      {"from": "choose_next", "to": "finish_call", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'done'"}},
+      {"from": "choose_next", "to": "await_wake", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_functions_next_wait_request_item_choose_next_route == 'wait'"}},
+      {"from": "take_request", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "finish_call", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "await_wake", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "choose_next", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

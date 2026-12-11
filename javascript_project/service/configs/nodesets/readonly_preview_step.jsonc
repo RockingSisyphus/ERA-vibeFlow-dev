@@ -25,7 +25,6 @@
     {"key":"retained_host_resources","type":"era.workflow.host_resources","display_name":"所属 ERA 实例的本地资源"}
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "preview_state",
@@ -82,17 +81,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "select_position", "schedule": true, "transfer": true},
-      {"from": "select_position", "to": "prepare_operations", "when": "route == 'command'", "schedule": true, "transfer": true},
-      {"from": "prepare_operations", "to": "apply_operations", "schedule": true, "transfer": true},
-      {"from": "apply_operations", "to": "accept_operations", "schedule": true, "transfer": true},
-      {"from": "select_position", "to": "accept_operations", "when": "route == 'command'", "schedule": false, "transfer": true},
-      {"from": "select_position", "to": "advance_position", "when": "route == 'advance'", "schedule": true, "transfer": true},
-      {"from": "accept_operations", "to": "end", "schedule": true, "transfer": true},
-      {"from": "advance_position", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "select_position", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_operations", "schedule": false, "transfer": true}
+      {"from": "start", "to": "select_position", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_position", "to": "prepare_operations", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "route == 'command'"}},
+      {"from": "prepare_operations", "to": "apply_operations", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_operations", "to": "accept_operations", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_position", "to": "accept_operations", "edge_type": "vibeflow.edge.transfer", "config": {"when": "route == 'command'"}},
+      {"from": "select_position", "to": "advance_position", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "route == 'advance'"}},
+      {"from": "accept_operations", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "advance_position", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "select_position", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "apply_operations", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

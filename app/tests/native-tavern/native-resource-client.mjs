@@ -57,6 +57,7 @@ export function resourceClient(native, resources, takePending = () => undefined)
     }
     return resource?.promise ?? actual;
   }
+  /** @type {Record<string, Record<string, (...args: any[]) => any>>} */
   const result = {};
   for (const cap of declaration.capabilities) {
     result[cap.capability] ??= {};
@@ -82,35 +83,5 @@ export function resourceClient(native, resources, takePending = () => undefined)
       return native.send({ id: address().runtimeId, port, payload: encodePacket({ value }) });
     },
   };
-  return result;
-}
-
-/** 同页公开调用的夹具入口：函数和Signal作为本地资源保留，通信中只传帧编号。 */
-export function localResourceClient(session) {
-  /** @type {Record<string, Record<string, (...args: any[]) => any>>} */
-  const result = {};
-  for (const cap of declaration.capabilities) {
-    result[cap.capability] ??= {};
-    const prefix = (input, options) =>
-      session.dispatch.sync({
-        session,
-        origin: 'presentation',
-        action: 'capability',
-        family: cap.family,
-        operation: cap.operation,
-        input,
-        options,
-      });
-    result[cap.capability][cap.operation] =
-      cap.completion === 'suspend'
-        ? async (input, options) => {
-            const frame = prefix(input, options);
-            if (!frame.publicPromise) return frame.result;
-            const actual = session.dispatch.async(frame);
-            actual.catch(error => (frame.operationResource ?? frame.modelResource)?.completion.reject(error));
-            return frame.publicPromise ?? actual.then(value => value.result);
-          }
-        : (input, options) => prefix(input, options).result;
-  }
   return result;
 }

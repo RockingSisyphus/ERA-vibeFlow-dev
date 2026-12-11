@@ -401,3 +401,13 @@ export function messageContentVersion(text: string): string {
   }
   return `${text.length}:${first.toString(36)}:${second.toString(36)}`;
 }
+
+/** floor 属性标记依赖本楼的写回；早期候选在同一属性中保存过正文版本。 */
+export function hasFloorTransactions(text: string): boolean {
+  return /<era_tx s="[mab]" floor="[^"]+">/u.test(text);
+}
+
+/** 一次移除本楼全部标记写回及追加时的换行，保留剧情和普通指令。 */
+export function removeFloorTransactions(text: string): string {
+  return text.replace(/\n?<era_tx s="[mab]" floor="[^"]+">[\s\S]*?<\/era_tx>/gu, "");
+}

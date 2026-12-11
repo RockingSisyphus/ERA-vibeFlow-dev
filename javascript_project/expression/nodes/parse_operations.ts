@@ -1,3 +1,4 @@
+import { nodeInput, type NodeInputs } from "../base_lib/expression_node_inputs.ts";
 import { parseOperations } from "../base_lib/expression_syntax.ts";
 
 export function parseOperationsNode(inputs: NodeInputs): any {
@@ -9,11 +10,3 @@ export function parseOperationsNode(inputs: NodeInputs): any {
 }
 
 export { parseOperationsNode as run };
-
-type NodeInputs = Readonly<Record<string, unknown>>;
-function nodeInput<T>(inputs: NodeInputs, key: string): T {
-  const item = inputs[key];
-  return item !== null && typeof item === "object" && "value" in item
-    ? ((item as { value: unknown }).value as T)
-    : (item as T);
-}

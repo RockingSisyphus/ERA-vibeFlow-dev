@@ -1,4 +1,5 @@
 import { defineNode } from "@vibeflow/plugin";
+import { resourceLoopInputs, resourceLoopOptions } from "../../base_lib/workflow/resource_loop.ts";
 
 export const era_service_loop_workflow_resource_lifecycle_finish_stage_blocks_operation_loop = defineNode({
   id: "era.service.loop.workflow_resource_lifecycle_finish_stage_blocks.operation_loop",
@@ -21,21 +22,12 @@ export const era_service_loop_workflow_resource_lifecycle_finish_stage_blocks_op
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.lifecycle_finish_stage_blocks.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.lifecycle_finish_stage_blocks.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -65,21 +57,12 @@ export const era_service_loop_workflow_resource_lifecycle_prepare_stage_blocks_o
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.lifecycle_prepare_stage_blocks.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.lifecycle_prepare_stage_blocks.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -109,21 +92,12 @@ export const era_service_loop_workflow_resource_lifecycle_publish_block_applicat
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.lifecycle_publish_block_application.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.lifecycle_publish_block_application.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -153,21 +127,12 @@ export const era_service_loop_workflow_resource_lifecycle_settle_saved_batch_ope
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.lifecycle_settle_saved_batch.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.lifecycle_settle_saved_batch.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {

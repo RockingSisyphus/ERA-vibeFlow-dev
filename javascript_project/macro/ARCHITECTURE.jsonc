@@ -520,42 +520,127 @@
       {
         "from": "start",
         "to": "quick_check",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 0,
         "dispatch": null,
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [],
+          "branch_lines": []
+        }
       },
       {
         "from": "quick_check",
         "to": "identity",
-        "when": "macro.contains == false",
+        "condition_text": "macro.contains == false",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "config": {
+          "when": "macro.contains == false"
+        },
         "condition": {
           "key": "macro.contains",
           "operator": "==",
           "literal": false
         },
+        "id": 1,
         "dispatch": "exclusive",
         "transfers": [
           {
             "provider": "macro.checked_substring",
             "requirement": "era.macro.substring.checked"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "互斥分流",
+          "line": {
+            "stroke": "#623da2",
+            "width": 3,
+            "arrow": "filled"
+          },
+          "label_style": {
+            "fill": "#eee6f9",
+            "stroke": "#623da2",
+            "text": "#623da2"
+          },
+          "lines": [
+            "互斥分流",
+            "条件：macro.contains == false",
+            "按本次用途整理并检查后的文字 → 按本次用途整理并检查后的文字 [era.macro.substring.checked]"
+          ],
+          "branch_lines": [
+            "按本次用途整理并检查后的文字 → 按本次用途整理并检查后的文字 [era.macro.substring.checked]"
+          ]
+        }
       },
       {
         "from": "quick_check",
         "to": "build_snapshot",
-        "when": "macro.contains == true",
+        "condition_text": "macro.contains == true",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "config": {
+          "when": "macro.contains == true"
+        },
         "condition": {
           "key": "macro.contains",
           "operator": "==",
           "literal": true
         },
+        "id": 2,
         "dispatch": "exclusive",
         "transfers": [
           {
@@ -566,14 +651,53 @@
             "provider": "macro.checked_stored_stat",
             "requirement": "era.macro.stored_stat.checked"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "互斥分流",
+          "line": {
+            "stroke": "#623da2",
+            "width": 3,
+            "arrow": "filled"
+          },
+          "label_style": {
+            "fill": "#eee6f9",
+            "stroke": "#623da2",
+            "text": "#623da2"
+          },
+          "lines": [
+            "互斥分流",
+            "条件：macro.contains == true",
+            "按本次用途整理并检查后的文字 → 按本次用途整理并检查后的文字 [era.macro.substring.checked]",
+            "本次检查后继续使用的变量资料 → 本次检查后继续使用的变量资料 [era.macro.stored_stat.checked]"
+          ],
+          "branch_lines": [
+            "按本次用途整理并检查后的文字 → 按本次用途整理并检查后的文字 [era.macro.substring.checked]",
+            "本次检查后继续使用的变量资料 → 本次检查后继续使用的变量资料 [era.macro.stored_stat.checked]"
+          ]
+        }
       },
       {
         "from": "build_snapshot",
         "to": "replace_all",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 3,
         "dispatch": null,
         "transfers": [
           {
@@ -584,46 +708,149 @@
             "provider": "macro.snapshot",
             "requirement": "era.macro.snapshot"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [
+            "含本次需要替换标记的文字 → 含本次需要替换标记的文字 [era.macro.substring.for_replace]",
+            "本次整段文字共用的变量快照 → 本次整段文字共用的变量快照 [era.macro.snapshot]"
+          ],
+          "branch_lines": [
+            "含本次需要替换标记的文字 → 含本次需要替换标记的文字 [era.macro.substring.for_replace]",
+            "本次整段文字共用的变量快照 → 本次整段文字共用的变量快照 [era.macro.snapshot]"
+          ]
+        }
       },
       {
         "from": "identity",
         "to": "output_join",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 4,
         "dispatch": null,
         "transfers": [
           {
             "provider": "macro.replacement.identity",
             "requirement": "era.macro.replacement.candidate"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [
+            "本次分支得到的最终文字 → 本次分支得到的最终文字 [era.macro.replacement.candidate]"
+          ],
+          "branch_lines": [
+            "本次分支得到的最终文字 → 本次分支得到的最终文字 [era.macro.replacement.candidate]"
+          ]
+        }
       },
       {
         "from": "replace_all",
         "to": "output_join",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 5,
         "dispatch": null,
         "transfers": [
           {
             "provider": "macro.replacement.rendered",
             "requirement": "era.macro.replacement.candidate"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [
+            "本次分支得到的最终文字 → 本次分支得到的最终文字 [era.macro.replacement.candidate]"
+          ],
+          "branch_lines": [
+            "本次分支得到的最终文字 → 本次分支得到的最终文字 [era.macro.replacement.candidate]"
+          ]
+        }
       },
       {
         "from": "output_join",
         "to": "end",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 6,
         "dispatch": null,
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [],
+          "branch_lines": []
+        }
       }
     ],
+    "edge_groups": [],
     "dispatch_pairs": [
       [
         1,
@@ -1106,64 +1333,208 @@
           {
             "from": "start",
             "to": "scan_occurrences",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 0,
             "dispatch": null,
-            "transfers": []
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
           },
           {
             "from": "scan_occurrences",
             "to": "resolve_occurrences",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 1,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "macro.occurrence_plan",
                 "requirement": "era.macro.occurrence_plan"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "各个宏在原文中的位置和识别结果 → 各个宏在原文中的位置和识别结果 [era.macro.occurrence_plan]"
+              ],
+              "branch_lines": [
+                "各个宏在原文中的位置和识别结果 → 各个宏在原文中的位置和识别结果 [era.macro.occurrence_plan]"
+              ]
+            }
           },
           {
             "from": "resolve_occurrences",
             "to": "format_values",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 2,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "macro.resolved_occurrences",
                 "requirement": "era.macro.resolved_occurrences"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "每个宏的变量值或保留、空值决定 → 每个宏的变量值或保留、空值决定 [era.macro.resolved_occurrences]"
+              ],
+              "branch_lines": [
+                "每个宏的变量值或保留、空值决定 → 每个宏的变量值或保留、空值决定 [era.macro.resolved_occurrences]"
+              ]
+            }
           },
           {
             "from": "format_values",
             "to": "adapt_output",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 3,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "macro.replacement.internal",
                 "requirement": "era.macro.replacement.internal"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "已完成逐个宏替换的完整文字 → 已完成逐个宏替换的完整文字 [era.macro.replacement.internal]"
+              ],
+              "branch_lines": [
+                "已完成逐个宏替换的完整文字 → 已完成逐个宏替换的完整文字 [era.macro.replacement.internal]"
+              ]
+            }
           },
           {
             "from": "adapt_output",
             "to": "end",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 4,
             "dispatch": null,
-            "transfers": []
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
           }
-        ]
+        ],
+        "edge_groups": [],
+        "dispatch_pairs": []
       }
     }
   },
@@ -3641,82 +4012,274 @@
       {
         "from": "node:era.macro.adapt_output",
         "to": "file:eda83a18a41178ad",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.build_snapshot",
         "to": "file:28ddfa8e3e172671",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.format_values",
         "to": "file:bccbcf6766b9fcbf",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.identity",
         "to": "file:629f121153a3139c",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.output_join",
         "to": "file:2eff32d3ffe37956",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.quick_check",
         "to": "file:3f1199b5aa70de1d",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.resolve_occurrences",
         "to": "file:8a15bf0c8857a48f",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.scan_occurrences",
         "to": "file:a648213d9c644a2a",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.macro.terminal",
         "to": "file:67107e6a8a6ee027",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.data_view",
         "to": "file:01e46692109db174",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.lodash_get",
         "to": "file:3854f143b0fcf4c7",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.macro_syntax",
         "to": "file:2e94b611fce81404",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.runtime",
         "to": "file:02d5bb0d6fff550a",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.technical_blocks",
         "to": "file:ec8f20792f9b502c",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "plugin_declaration:era.macro.contracts",
         "to": "file:6a22ade0746a7912",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "plugin_declaration:era.macro.contracts",
         "to": "file:af86e80ec54716ac",
-        "relation": "support"
+        "relation": "support",
+        "edge_type": "vibeflow.edge.resource.support",
+        "presentation": {
+          "label": "support",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "support"
+          ]
+        }
       },
       {
         "from": "file:28ddfa8e3e172671",
@@ -3724,7 +4287,19 @@
         "relation": "import",
         "specifier": "../base_lib/macro_runtime.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:02d5bb0d6fff550a",
@@ -3732,7 +4307,19 @@
         "relation": "import",
         "specifier": "./syntax/macro_syntax.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:02d5bb0d6fff550a",
@@ -3740,7 +4327,19 @@
         "relation": "import",
         "specifier": "./syntax/technical_blocks.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:02d5bb0d6fff550a",
@@ -3748,7 +4347,19 @@
         "relation": "import",
         "specifier": "./lodash_get_compatible.ts",
         "line": 7,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:02d5bb0d6fff550a",
@@ -3756,7 +4367,19 @@
         "relation": "import",
         "specifier": "../../../base_lib/data_view/data_view.ts",
         "line": 10,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:bccbcf6766b9fcbf",
@@ -3764,7 +4387,19 @@
         "relation": "import",
         "specifier": "../base_lib/macro_runtime.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:3f1199b5aa70de1d",
@@ -3772,7 +4407,19 @@
         "relation": "import",
         "specifier": "../base_lib/macro_runtime.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:8a15bf0c8857a48f",
@@ -3780,7 +4427,19 @@
         "relation": "import",
         "specifier": "../base_lib/macro_runtime.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:a648213d9c644a2a",
@@ -3788,7 +4447,19 @@
         "relation": "import",
         "specifier": "../base_lib/macro_runtime.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:6a22ade0746a7912",
@@ -3796,52 +4467,172 @@
         "relation": "import",
         "specifier": "./contracts-1.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "node:era.macro.build_snapshot",
         "to": "base_lib:era.macro.runtime",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.macro.format_values",
         "to": "base_lib:era.macro.runtime",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.macro.quick_check",
         "to": "base_lib:era.macro.runtime",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.macro.resolve_occurrences",
         "to": "base_lib:era.macro.runtime",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.macro.scan_occurrences",
         "to": "base_lib:era.macro.runtime",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.runtime",
         "to": "base_lib:era.data_view",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.runtime",
         "to": "base_lib:era.macro.lodash_get",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.runtime",
         "to": "base_lib:era.macro.macro_syntax",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.macro.runtime",
         "to": "base_lib:era.macro.technical_blocks",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       }
     ]
   }

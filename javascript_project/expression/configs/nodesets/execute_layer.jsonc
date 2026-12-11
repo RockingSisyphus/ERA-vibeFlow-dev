@@ -22,7 +22,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "expression_request",
@@ -136,29 +135,29 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "validate_request", "schedule": true, "transfer": true},
-      {"from": "validate_request", "to": "validate_random_context", "schedule": true, "transfer": true},
-      {"from": "validate_random_context", "to": "parse_function_definitions", "schedule": true, "transfer": true},
-      {"from": "parse_function_definitions", "to": "extract_function_dependencies", "schedule": true, "transfer": true},
-      {"from": "parse_function_definitions", "to": "validate_function_purity", "schedule": false, "transfer": true},
-      {"from": "extract_function_dependencies", "to": "validate_function_purity", "schedule": true, "transfer": true},
-      {"from": "extract_function_dependencies", "to": "build_function_call_graph", "schedule": false, "transfer": true},
-      {"from": "validate_function_purity", "to": "build_function_call_graph", "schedule": true, "transfer": true},
-      {"from": "build_function_call_graph", "to": "reject_recursive_functions", "schedule": true, "transfer": true},
-      {"from": "parse_function_definitions", "to": "compile_callable_functions", "schedule": false, "transfer": true},
-      {"from": "reject_recursive_functions", "to": "compile_callable_functions", "schedule": true, "transfer": true},
-      {"from": "validate_random_context", "to": "parse_operations", "schedule": true, "transfer": true},
-      {"from": "validate_random_context", "to": "initialize_sequence_state", "schedule": false, "transfer": true},
-      {"from": "initialize_sequence_state", "to": "operation_loop", "schedule": true, "transfer": true},
-      {"from": "initialize_sequence_state", "to": "derive_symbolic_layer", "schedule": false, "transfer": true},
-      {"from": "initialize_sequence_state", "to": "normalize_compaction", "schedule": false, "transfer": true},
-      {"from": "operation_loop", "to": "derive_symbolic_layer", "schedule": true, "transfer": true},
-      {"from": "derive_symbolic_layer", "to": "guard_random_compaction", "schedule": true, "transfer": true},
-      {"from": "guard_random_compaction", "to": "normalize_compaction", "schedule": true, "transfer": true},
-      {"from": "operation_loop", "to": "normalize_compaction", "schedule": false, "transfer": true},
-      {"from": "normalize_compaction", "to": "end", "schedule": true, "transfer": true},
-      {"from": "compile_callable_functions", "to": "initialize_sequence_state", "schedule": true, "transfer": true},
-      {"from": "parse_operations", "to": "initialize_sequence_state", "schedule": true, "transfer": true}
+      {"from": "start", "to": "validate_request", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "validate_request", "to": "validate_random_context", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "validate_random_context", "to": "parse_function_definitions", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "parse_function_definitions", "to": "extract_function_dependencies", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "parse_function_definitions", "to": "validate_function_purity", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "extract_function_dependencies", "to": "validate_function_purity", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "extract_function_dependencies", "to": "build_function_call_graph", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "validate_function_purity", "to": "build_function_call_graph", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "build_function_call_graph", "to": "reject_recursive_functions", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "parse_function_definitions", "to": "compile_callable_functions", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "reject_recursive_functions", "to": "compile_callable_functions", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "validate_random_context", "to": "parse_operations", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "validate_random_context", "to": "initialize_sequence_state", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "initialize_sequence_state", "to": "operation_loop", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "initialize_sequence_state", "to": "derive_symbolic_layer", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "initialize_sequence_state", "to": "normalize_compaction", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "operation_loop", "to": "derive_symbolic_layer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "derive_symbolic_layer", "to": "guard_random_compaction", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "guard_random_compaction", "to": "normalize_compaction", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "operation_loop", "to": "normalize_compaction", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "normalize_compaction", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "compile_callable_functions", "to": "initialize_sequence_state", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "parse_operations", "to": "initialize_sequence_state", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

@@ -24,10 +24,10 @@
     "id": "insert-template-and-protection-use-real-strict-semantics",
     "request": {
       "content":"<VariableInsert>{\"a\":{\"slot\":{}},\"guarded\":{\"blocked\":2}}</VariableInsert>",
-      "initialStatData":{"a":{"$template":{"coins":0}},"guarded":{"$meta":{"unInsertAble":"self"},"existing":1}}
+      "initialStatData":{"a":{"$template":{"coins":0}},"$meta":{"fields":{"guarded":{"unInsertAble":"self"}}},"guarded":{"existing":1}}
     },
-    "expect":{"status":"compacted","stat":{"a":{"$template":{"coins":0},"slot":{"coins":0}},"guarded":{"$meta":{"unInsertAble":"self"},"existing":1}},"includes":["VariableInsert"]},
-    "variants":[{"a":{"$template":{"coins":5}},"guarded":{"$meta":{"unInsertAble":"all"},"existing":1}},{"a":{"$template":{"coins":2},"slot":{"coins":9}},"guarded":{"$meta":{"unInsertAble":"self"},"existing":2}}]
+    "expect":{"status":"compacted","stat":{"a":{"$template":{"coins":0},"slot":{"coins":0}},"$meta":{"fields":{"guarded":{"unInsertAble":"self"}}},"guarded":{"existing":1}},"includes":["VariableInsert"]},
+    "variants":[{"a":{"$template":{"coins":5}},"$meta":{"fields":{"guarded":{"unInsertAble":"all"}}},"guarded":{"existing":1}},{"a":{"$template":{"coins":2},"slot":{"coins":9}},"$meta":{"fields":{"guarded":{"unInsertAble":"self"}}},"guarded":{"existing":2}}]
   },
   {
     "id": "direct-edits-collapse",

@@ -66,12 +66,13 @@ interface EraApi {
       options?: { stages?: readonly EraGenerationStage[] },
     ): () => void;
   };
-  /** 操作已应用到当前内存状态后返回；批量持久化随后完成。 */
-  commit(operations: readonly EraCommitOperation[], options?: { scope?: EraCommitScope }): Promise<EraCommitReceipt>;
+  /** 操作在内存生效后返回。invalidateOnInputChange 标记已完成 AI 末楼的写回；保存该楼编辑时清除，原样保存亦生效。 */
+  commit(operations: readonly EraCommitOperation[], options?: { scope?: EraCommitScope; invalidateOnInputChange?: boolean }): Promise<EraCommitReceipt>;
   get(options?: { force?: boolean; overflow?: 'placeholder' | 'empty' | 'hidden' }): EraState;
   /** 等待当前已接收操作处理与保存完成；函数位置接口读取当前位置，不等待自身任务。 */
   ready(options?: { force?: boolean; overflow?: 'placeholder' | 'empty' | 'hidden' }): Promise<EraState>;
-  subscribe(listener: (state: EraState) => void): () => void;
+  /** 注册时交付当前状态。后续由公开 API 写回触发的保存通知带有 apiWrite: true。 */
+  subscribe(listener: (state: EraState, change: Readonly<{ apiWrite: boolean }>) => void): () => void;
   sync(options?: { mode?: 'auto' | 'latest' | 'full'; rollbackTo?: number }): Promise<EraState>;
   history: {
     atMessage(messageId: number): Promise<EraState>;

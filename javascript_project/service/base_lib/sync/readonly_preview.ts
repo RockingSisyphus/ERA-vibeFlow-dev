@@ -37,7 +37,7 @@ export function selectPreviewPosition(input: PreviewState): PreviewState {
   });
   if (routed.route === "terminal")
     return { ...input, done: true, route: "terminal" };
-  const origin = source.prepareFloorOrigin(routed.state);
+  const origin = source.prepareFloorOrigin(routed.state, false);
   origin.state.position.formal = false;
   if (origin.route === "invalid")
     return { ...input, position: origin.state, route: "invalid" };

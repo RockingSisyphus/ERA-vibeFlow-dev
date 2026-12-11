@@ -1,7 +1,7 @@
 /** Pure detection of the earliest divergent or unfinished sealed floor. */
 import { commandCompactionMarkerIsCurrent,commandCompactionMarkersOf } from "../commands/command_compaction_marker.ts";
 import { hasAppliedBlockRecords } from "../commands/message_function_calls.ts";
-import { messageContentVersion,readMessageKey,readMkMessageText,type EraMkMessageV1 } from "../mk_engine.ts";
+import { hasFloorTransactions,messageContentVersion,readMessageKey,readMkMessageText,type EraMkMessageV1 } from "../mk_engine.ts";
 import { cloneSnapshotValue,parseEditLog } from "../../snapshot/snapshot_history.ts";
 import type { EraSyncDivergenceV1 } from "./sync_types.ts";
 
@@ -50,6 +50,7 @@ function firstUncompactedSealedAssistant(
     )
       continue;
     const content = readMkMessageText(message);
+    if (hasFloorTransactions(content)) continue;
     if (
       !/<((?:Variable|Function)(?:Insert|Edit|Delete))>\s*[\s\S]*?<\/\1>/iu.test(
         content,

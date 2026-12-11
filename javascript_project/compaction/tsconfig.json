@@ -4,6 +4,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
+    "allowJs": true,
     "noEmit": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
@@ -14,6 +15,7 @@
     }
   },
   "include": [
+    "api/**/*.ts",
     "base_lib/**/*.ts",
     "nodes/**/*.ts",
     "tests/**/*.ts",

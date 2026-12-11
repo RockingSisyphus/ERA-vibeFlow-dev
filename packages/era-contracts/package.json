@@ -8,6 +8,8 @@
     "contracts.catalog.jsonc",
     "index.js",
     "index.d.ts",
+    "settings.js",
+    "settings.d.ts",
     "schemas"
   ],
   "exports": {
@@ -15,7 +17,11 @@
       "types": "./index.d.ts",
       "import": "./index.js"
     },
-    "./schemas/*": "./schemas/*"
+    "./schemas/*": "./schemas/*",
+    "./settings": {
+      "types": "./settings.d.ts",
+      "import": "./settings.js"
+    }
   },
   "scripts": {
     "check": "node --check index.js",

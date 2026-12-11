@@ -1,4 +1,4 @@
-import { NormalizedRequest, CompiledLibrary, ParsedOperation, SequenceState, Ast, AstFrameState } from "./expression_types.ts";
+import { NormalizedRequest, CompiledLibrary, ParsedOperation, SequenceState, Ast, AstFrameState, Diagnostic } from "./expression_types.ts";
 import { clone, ExpressionFailure, diagnostic, getPath, isBuiltin } from "./expression_primitives.ts";
 export function initializeSequenceState(
   request: NormalizedRequest,
@@ -16,6 +16,23 @@ export function initializeSequenceState(
     randomContext: request.randomContext,
     randomDrawsConsumed: 0,
     diagnostics: [...request.diagnostics, ...compiled.diagnostics],
+  };
+}
+
+export interface CompletedSequence {
+  readonly finalState: SequenceState["currentState"];
+  readonly diagnostics: readonly Diagnostic[];
+  readonly randomDrawsConsumed?: number;
+}
+
+/** 将已完成的计算合回原始序列，供提案和最终响应使用同一个结果。 */
+export function completeSequenceState(initial: SequenceState, execution: CompletedSequence): SequenceState {
+  return {
+    ...initial,
+    currentState: execution.finalState,
+    diagnostics: execution.diagnostics,
+    randomDrawsConsumed: execution.randomDrawsConsumed ?? initial.randomDrawsConsumed,
+    cursor: initial.operations.length,
   };
 }
 

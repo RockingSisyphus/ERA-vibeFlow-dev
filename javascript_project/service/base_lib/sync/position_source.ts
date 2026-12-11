@@ -1,4 +1,4 @@
-import { ensureMessageKey, readMkMessageText } from "../domain/mk_engine.ts";
+import { hasFloorTransactions, removeFloorTransactions, ensureMessageKey, readMkMessageText } from "../domain/mk_engine.ts";
 import {
   parseMessageBlocks,
   unwrapAppliedRecords,
@@ -31,7 +31,7 @@ import {
   type EraBlockStepStateV1,
 } from "./sync_contracts.ts";
 
-export function prepareFloorOrigin(input: PositionState): {
+export function prepareFloorOrigin(input: PositionState, formal = true): {
   state: PositionState;
   route: string;
 } {
@@ -60,6 +60,18 @@ export function prepareFloorOrigin(input: PositionState): {
     text = readMkMessageText(ensured.message);
   if (!execution.floorStarted) {
     text = unwrapAppliedRecords(text);
+    const step = state.state.work.step;
+    if (formal && !state.state.stageOutcome && index === messages.length - 1 &&
+        messages[index].role === "assistant" && step.kind === "execute" && step.task.kind === "sync") {
+      const task = step.task;
+      const messageId = messages[index].messageId;
+      const savedEdit = task.reason === "edited" && step.events.some(event =>
+        (event.type === "message_edited" || event.type === "message_updated") &&
+        event.args[0]?.kind === "json" && event.args[0].value === messageId);
+      const workbenchEdit = task.reason === "facade-commit" && task.primaryEvent.source === "ui" &&
+        task.target.kind === "message" && task.target.messageId === messageId;
+      if (savedEdit || workbenchEdit) text = removeFloorTransactions(text);
+    }
     execution = {
       ...execution,
       floorStarted: true,
@@ -306,6 +318,7 @@ export function prepareSealedCandidate(input: PositionState): PositionState {
   const meta = metaWith(plan.meta, p.selected, p.editLogs, p.functionEditLogs);
   p.candidates = [];
   if (
+    !hasFloorTransactions(p.text) &&
     p.messages.slice(p.index + 1).some((m: any) => m.role === "assistant") &&
     !plan.diagnostics.some(
       (d: any) =>

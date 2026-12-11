@@ -26,8 +26,8 @@ NodesetType 定义可复用子图，Nodeset 是对它的一次调用。普通 No
       {"id": "end", "definition_id": "example.end", "display_name": "End preparation", "description": "Ends after prepared text is available."}
     ],
     "edges": [
-      {"from": "start", "to": "normalize", "schedule": true, "transfer": true},
-      {"from": "normalize", "to": "end", "schedule": true, "transfer": true}
+      {"from": "start", "to": "normalize", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "normalize", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {"type": "text.prepared", "cardinality": "exactly_one", "display_name": "Prepared text"}
@@ -58,8 +58,8 @@ Nodeset 内部的 `pipeline.inputs` 同样显式声明 `required`。这里原始
       {"id": "end", "definition_id": "example.end", "display_name": "End request", "description": "Ends after the prepared text is available."}
     ],
     "edges": [
-      {"from": "start", "to": "prepare", "schedule": true, "transfer": true},
-      {"from": "prepare", "to": "end", "schedule": true, "transfer": true}
+      {"from": "start", "to": "prepare", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {"type": "text.prepared", "cardinality": "exactly_one", "display_name": "Prepared text"}
@@ -76,7 +76,7 @@ Nodeset 内部的 `pipeline.inputs` 同样显式声明 `required`。这里原始
 
 `node_configs` 可写在直接调用 Nodeset 或声明 `link` 的节点上。每条路径必须定位到一个实际调用。例如 `stage.normalize` 同时匹配一个同名 ID 和 `stage` 中的 `normalize` 时，检查会报告歧义。可改名消除冲突，或直接在 `stage` 调用的 `node_configs` 里写 `normalize`。
 
-需要从外部按名称选择入口时，在调用它的 workflow 根图声明[命名入口](workflow-coordination.md)。子图内部需要选择业务路径时，使用决策节点和条件边。
+插件在 workflow 顶层的 `plugins` 中选择。根图的 `pipeline.entry_mode` 决定所有调用的同步或异步执行方式。需要从外部按名称选择入口时，也在根图声明[命名入口](workflow-coordination.md)。子图内部通过条件边选择业务路径。
 
 ## Planned Nodeset
 

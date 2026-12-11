@@ -1,7 +1,12 @@
+/**
+ * 管理单层模式的显示窗口和历史阅读区。酒馆切换聊天、渲染回复或关闭模式时，
+ * 本模块负责聊天显示，依赖酒馆助手回收旧楼脚本实例，变量提交由 Service 处理。
+ */
 import { shallowRef, watch } from 'vue';
 import { singleFloorSelection, refreshSingleFloorSelection } from './single-floor-configuration';
 import { currentTavernContext } from './tavern-browser-host';
 import { createSingleFloorHelper } from './single-floor-helper';
+import { SingleFloorHistory } from './single-floor-history';
 import { reconcileSingleFloor } from './single-floor-window';
 
 export const singleFloorDiagnostic = shallowRef('');
@@ -20,22 +25,32 @@ class SingleFloorWindow {
   readonly helper;
   readonly empty;
   readonly style;
+  readonly history;
   constructor(
     readonly document: Document,
     readonly chat: Element,
   ) {
+    this.history = new SingleFloorHistory(document);
     this.helper = createSingleFloorHelper(document);
     this.style = document.createElement('style');
-    this.style.textContent =
-      '#chat.era-single-floor>#show_more_messages{display:none!important}#chat.era-single-floor{overflow-anchor:none}';
+    this.style.textContent = `#chat.era-single-floor>#show_more_messages{display:none!important}
+      #chat.era-single-floor{overflow-anchor:none}
+      .era-single-floor-history{flex:none;padding:.5em 1em}
+      .era-single-floor-history summary{cursor:pointer}
+      .era-history-messages{max-height:50vh;overflow:auto;overscroll-behavior:contain}
+      .era-history-messages article{padding:.6em 0;border-bottom:1px solid var(--SmartThemeBorderColor)}
+      .era-history-messages header{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+      .era-history-messages article>div{white-space:pre-wrap;overflow-wrap:anywhere}
+      .era-single-floor-history button{font:inherit;color:inherit;cursor:pointer}`;
     document.head.append(this.style);
     this.empty = document.createElement('div');
     this.empty.textContent = '单层模式：等待 AI 回复。';
     this.empty.style.cssText = 'padding:16px;text-align:center;opacity:.65';
   }
-  adjust() {
+  adjust(refreshHistory = false) {
     if (!this.active || this.restoring) return false;
     const state = reconcileSingleFloor(this.document, currentTavernContext().chat);
+    this.history.update(this.chat, state.messageId, refreshHistory);
     if (state.messageId < 0 && !this.empty.isConnected) this.chat.append(this.empty);
     if (state.messageId >= 0) this.empty.remove();
     return state.removed;
@@ -78,6 +93,8 @@ class SingleFloorWindow {
     this.active = false;
     this.chat.classList.remove('era-single-floor');
     this.empty.remove();
+    this.history.reset();
+    this.history.element.remove();
     this.helper.release(unloading);
   }
 }
@@ -110,17 +127,21 @@ export function startSingleFloor(): () => void {
       .catch(report);
   });
   refreshSingleFloorSelection();
-  const changed = eventOn(tavern_events.CHAT_CHANGED, refreshSingleFloorSelection);
+  const changed = eventOn(tavern_events.CHAT_CHANGED, () => {
+    surface.history.reset();
+    refreshSingleFloorSelection();
+  });
   const listeners = [
     tavern_events.CHARACTER_MESSAGE_RENDERED,
     tavern_events.USER_MESSAGE_RENDERED,
     tavern_events.MESSAGE_UPDATED,
+    tavern_events.MESSAGE_EDITED,
     tavern_events.MESSAGE_SWIPED,
     tavern_events.MESSAGE_DELETED,
     tavern_events.MORE_MESSAGES_LOADED,
   ].map(event =>
     eventMakeFirst(event, () => {
-      surface.adjust();
+      surface.adjust(true);
     }),
   );
   // Observer 只补标准事件之外的节点变更，不观察内容/token，避免每个 token 都调度。

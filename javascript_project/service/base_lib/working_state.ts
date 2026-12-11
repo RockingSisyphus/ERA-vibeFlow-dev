@@ -1,6 +1,7 @@
 import type { EraMessageSourceBasisV1 } from "@era/vibeflow-contracts";
 import type { SidecarRecordV1 } from "./sidecar_binding.ts";
-import type { SyncWorkV1 } from "./sync/sync_contracts.ts";
+import type { SyncMessageWriteV1, SyncWorkV1 } from "./sync/sync_contracts.ts";
+import type { EraSyncMessageUpdateV1 } from "./domain/sync/sync_types.ts";
 
 export interface WorkingState {
   readonly version: number;
@@ -26,10 +27,7 @@ type MessageContext = Pick<EraMessageSourceBasisV1, "messages">;
 type ProjectedMessages<T extends MessageContext> = Omit<T, "messages"> & MessageContext;
 type NativeBaseline = Pick<WorkingState, "record" | "work" | "sourceBasis" | "dirty" | "stage">;
 type NativeMessageWrite = { readonly source: SourceMessage; readonly content: string };
-type NativeUpdate = {
-  readonly messageId: number;
-  readonly content: string | { readonly kind: "text"; readonly text: string } | { readonly kind: "json" };
-};
+type NativeUpdate = SyncMessageWriteV1 | EraSyncMessageUpdateV1;
 
 interface AppliedMessageWrite {
   readonly source: SourceMessage;

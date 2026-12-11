@@ -21,10 +21,11 @@ import { verifyStatusbarIdentity, type EraStatusbarIdentity, type EraStatusbarSo
 import type {
   EraCommitOperation,
   EraCommitReceipt,
-  EraCommitScope,
+  EraCommitOptions,
   EraFacade,
   EraGetOptions,
   EraPublicState,
+  EraStateListener,
   EraStatusbarController,
   EraStatusbarListItem,
   EraStatusbarOverflow,
@@ -51,7 +52,7 @@ interface RuntimeDependencies {
   readonly commitFromStatusbar: (
     source: EraStatusbarSource,
     operations: readonly EraCommitOperation[],
-    options?: Readonly<{ scope?: EraCommitScope }>,
+    options?: EraCommitOptions,
   ) => Promise<EraCommitReceipt>;
 }
 
@@ -61,7 +62,7 @@ interface Instance {
   readonly frame: ManagedFrame;
   readonly root: HTMLElement;
   readonly disposeFacade: () => void;
-  readonly listeners: Set<(state: EraPublicState) => void>;
+  readonly listeners: Set<EraStateListener>;
   readonly readyWaiters: Set<{ resolve: (state: EraPublicState) => void; reject: (error: Error) => void }>;
   macroBindings: MacroBinding[];
   overflowRoot: HTMLElement | null;
@@ -90,7 +91,7 @@ class EraStatusbarRuntime implements EraStatusbarController {
   /** 登记唯一页面运行时，防止重复订阅对同一 iframe 多次推送。 */
   constructor(private readonly dependencies: RuntimeDependencies) {
     /** Sidecar 发布只驱动原地投影，绝不调用消息重绘。 */
-    const onSnapshot = (): void => void this.refreshAll();
+    const onSnapshot = (_snapshot: unknown, apiWrite: boolean): void => void this.refreshAll(apiWrite);
     this.unsubscribeSnapshot = subscribeSidecarRuntimeSnapshot(onSnapshot);
     if (typeof window !== 'undefined') window.addEventListener('era-settings-updated', this.settingsHandler);
     activeRuntime?.stop();
@@ -133,14 +134,14 @@ class EraStatusbarRuntime implements EraStatusbarController {
    * 设置或 Sidecar 发布后串行刷新存活实例。
    * 单个已删除 iframe 的失败由身份复核隔离，不应阻断其他楼层。
    */
-  private async refreshAll(): Promise<void> {
+  private async refreshAll(apiWrite = false): Promise<void> {
     this.projectionRevision = null;
     try {
       this.primeProjectionCache();
     } catch {
       this.projectionCache.clear();
     }
-    for (const instance of this.instances.values()) await this.refresh(instance);
+    for (const instance of this.instances.values()) await this.refresh(instance, apiWrite);
   }
 
   /** 范围计算统一使用角色卡托管消息集，不对普通消息分配快照。 */
@@ -159,15 +160,15 @@ class EraStatusbarRuntime implements EraStatusbarController {
   private localFacade(instance: Instance): EraFacade {
     const globalFacade = this.dependencies.facade;
     /** 本楼订阅必须首次立即推送已就绪快照，避免作者漏掉挂载前的值。 */
-    const subscribeLocal = (listener: (state: EraPublicState) => void): (() => void) => {
+    const subscribeLocal = (listener: EraStateListener): (() => void) => {
       instance.listeners.add(listener);
-      if (instance.state) listener(instance.state);
+      if (instance.state) listener(instance.state, { apiWrite: false });
       return () => instance.listeners.delete(listener);
     };
     const localFacade: EraFacade = Object.freeze({
       forCall: globalFacade.forCall,
       generation: globalFacade.generation,
-      commit: (operations: readonly EraCommitOperation[], options?: Readonly<{ scope?: EraCommitScope }>) => {
+      commit: (operations: readonly EraCommitOperation[], options?: EraCommitOptions) => {
         if (!instance.state || !this.verifyCurrentIdentity(instance))
           return Promise.reject(new Error('ERA_STATUSBAR_NOT_READY'));
         return this.dependencies.commitFromStatusbar(instance.source, operations, options);
@@ -302,7 +303,7 @@ class EraStatusbarRuntime implements EraStatusbarController {
    * 单实例更新先完成身份复核和范围决策，再发布给作者订阅。
    * 无效身份保持不可见 loading，绝不保留上一 revision 的可见数值。
    */
-  private async refresh(instance: Instance): Promise<void> {
+  private async refresh(instance: Instance, apiWrite = false): Promise<void> {
     if (this.stopped || instance.disposed) return;
     if (!this.verifyCurrentIdentity(instance)) {
       instance.state = null;
@@ -330,7 +331,7 @@ class EraStatusbarRuntime implements EraStatusbarController {
       updateMacroBindings(instance);
       this.restoreActive(instance);
     }
-    for (const listener of [...instance.listeners]) listener(state);
+    for (const listener of [...instance.listeners]) listener(state, { apiWrite });
     for (const waiter of [...instance.readyWaiters]) waiter.resolve(state);
     instance.readyWaiters.clear();
   }

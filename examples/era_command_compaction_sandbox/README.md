@@ -3,8 +3,7 @@
 这个示例目录用声明式 JSON 驱动真实
 `@era/vibeflow-command-compaction` 引擎。它不是生产节点，也不模拟 Tavern。
 
-每个 `cases/*.json` 用例都在三条独立路径执行：直接引擎、VibeFlow Node AOT 与 Browser AOT。
-然后运行器执行两类比较：
+运行器先构建压缩包，再加载公开引擎和本次构建的 Node、Browser 两个工作流。两个工作流都通过 Coordinator 调用包所依赖的公式工作流。每个 `cases/*.json` 用例都会比较三个入口的输出，并检查以下重放结果。
 
 1. 原始指令与当前起点的压缩候选重放，比较变量状态、函数库和定位诊断；
 2. 把**首次生成的冻结压缩文本**放到每个 `variants` 的更早状态中，重新执行原始与冻结文本，

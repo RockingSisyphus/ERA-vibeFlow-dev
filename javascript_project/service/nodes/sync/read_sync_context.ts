@@ -1,5 +1,5 @@
 /** Progress生成器只保存业务局部变量；请求交由Config中的官方节点执行，不持有Node context。 */
-import { consecutiveFacts, assertSyncStep, errorMessage, isCancellation, syncFailure, type SyncContextV1, } from "../../base_lib/sync/sync_contracts.ts";
+import { consecutiveFacts, assertSyncStep, errorMessage, isCancellation, syncFailure, type DispatchContext, type SyncContextV1, } from "../../base_lib/sync/sync_contracts.ts";
 interface Envelope<T> {
     readonly value: T;
 }
@@ -38,20 +38,21 @@ function batchSyncCursor(value: unknown): SyncContextV1["syncCursor"] {
     };
 }
 export function* runProgress(inputs: Readonly<{
-    "era.step.request.routed": Envelope<unknown>;
+    "era.step.request.routed": Envelope<{ readonly dispatchContext?: DispatchContext }>;
     "era.batch.execution.state": Envelope<unknown>;
 }>, _params: Readonly<Record<string, unknown>>, context: Context): Generator<any, any, any> {
-    const step = assertSyncStep(inputs["era.step.request.routed"].value);
+    const routed = inputs["era.step.request.routed"].value;
+    const step = assertSyncStep(routed);
     const batchState = inputs["era.batch.execution.state"].value;
     const consecutive = consecutiveFacts(batchState);
     const syncCursor = batchSyncCursor(batchState);
-    const dispatchContext = isRecord(step.dispatchContext)
-        ? step.dispatchContext
+    const dispatchContext = isRecord(routed.dispatchContext)
+        ? routed.dispatchContext
         : null;
     let variablesRaw: unknown = null;
     const messagesRaw = dispatchContext === null
         ? null
-        : { schemaVersion: 2, messages: dispatchContext.messages };
+        : { schemaVersion: 2 as const, messages: dispatchContext.messages };
     try {
         if (dispatchContext?.status !== "ready") {
             throw new TypeError(String(isRecord(dispatchContext?.failure)

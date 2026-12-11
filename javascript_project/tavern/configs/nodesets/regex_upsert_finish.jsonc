@@ -18,7 +18,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "frame",
@@ -87,14 +86,14 @@
       }
     ],
     "edges": [
-      {"from": "reload_chat", "to": "return_result", "schedule": true, "transfer": true},
-      {"from": "execute", "to": "choose_enabled", "schedule": true, "transfer": true},
-      {"from": "enable_and_save", "to": "reload_chat", "schedule": true, "transfer": true},
-      {"from": "choose_enabled", "to": "enable_and_save", "when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enable'", "schedule": true, "transfer": true},
-      {"from": "choose_enabled", "to": "already_enabled", "when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enabled'", "schedule": true, "transfer": true},
-      {"from": "already_enabled", "to": "reload_chat", "schedule": true, "transfer": true},
-      {"from": "start", "to": "execute", "schedule": true, "transfer": true},
-      {"from": "return_result", "to": "end", "schedule": true, "transfer": true}
+      {"from": "reload_chat", "to": "return_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "execute", "to": "choose_enabled", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "enable_and_save", "to": "reload_chat", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose_enabled", "to": "enable_and_save", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enable'"}},
+      {"from": "choose_enabled", "to": "already_enabled", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_regex_upsert_finish_choose_enabled_route == 'enabled'"}},
+      {"from": "already_enabled", "to": "reload_chat", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "execute", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "return_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ]
   }
 }

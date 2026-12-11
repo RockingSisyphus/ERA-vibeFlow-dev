@@ -1,4 +1,4 @@
-import { Logger } from './utils';
+import { DiagnosticLogger } from '../diagnostic-logger';
 
 // ===============================
 // 【事件监听器】全量日志（串行队列版 / 极简）
@@ -13,7 +13,7 @@ import { Logger } from './utils';
   /* =========================
    * 初始化
    * ========================= */
-  const logger = new Logger('事件监听器');
+  const logger = new DiagnosticLogger('事件监听器');
 
   /* =========================
    * 通用工具

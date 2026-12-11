@@ -128,11 +128,11 @@ function createExternalFacade(host: ExternalFrameHost) {
       });
     },
     /** 所有作者订阅必须随实例释放，不能污染下一聊天。 */
-    subscribe(listener: (state: EraPublicState) => void) {
+    subscribe(...[listener]: Parameters<EraFacade['subscribe']>) {
       assertActive();
       /** 释放后的迟到通知不能再驱动旧作者实例。 */
-      const deliver = (state: EraPublicState) => {
-        if (active) listener(state);
+      const deliver: typeof listener = (state, change) => {
+        if (active) listener(state, change);
       };
       const stop = host.era.subscribe(deliver);
       const release = () => {

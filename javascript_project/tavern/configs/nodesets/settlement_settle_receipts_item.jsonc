@@ -23,7 +23,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "frame",
@@ -72,12 +71,12 @@
       }
     ],
     "edges": [
-      {"from": "choose_item", "to": "one_item", "when": "era_tavern_settlement_settle_receipts_item_choose_item_route == 'item'", "schedule": true, "transfer": true},
-      {"from": "choose_item", "to": "empty", "when": "era_tavern_settlement_settle_receipts_item_choose_item_route == 'done'", "schedule": true, "transfer": true},
-      {"from": "one_item", "to": "join_end", "schedule": true, "transfer": true},
-      {"from": "empty", "to": "join_end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "choose_item", "schedule": true, "transfer": true},
-      {"from": "join_end", "to": "end", "schedule": true, "transfer": true}
+      {"from": "choose_item", "to": "one_item", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_settlement_settle_receipts_item_choose_item_route == 'item'"}},
+      {"from": "choose_item", "to": "empty", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_settlement_settle_receipts_item_choose_item_route == 'done'"}},
+      {"from": "one_item", "to": "join_end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "empty", "to": "join_end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "choose_item", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_end", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

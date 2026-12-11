@@ -1,4 +1,4 @@
-/** Canonical schemas live here; VibeFlow descriptors and SDK selections are derived. */
+/** 从公开 Schema 和 Macro 的描述信息生成工作流注册声明。 */
 import {readFile, readdir, writeFile} from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const macro = new URL('../../../javascript_project/macro/', import.meta.url);
@@ -8,10 +8,9 @@ const names = [];
 for (const file of (await readdir(descriptors)).filter(file => file.endsWith('.jsonc')).sort()) {
   const descriptor = JSON.parse(await readFile(new URL(file, descriptors), 'utf8'));
   const schema = JSON.parse(await readFile(new URL(`schemas/${descriptor.type_key}.schema.json`, root), 'utf8'));
-  await writeFile(new URL(file, descriptors), JSON.stringify({...descriptor, schema}, null, 2) + '\n');
   const name = `contract_0_${names.length}`;
   names.push(name);
-  const {kind: _kind, schema: _schema, ...metadata} = descriptor;
+  const {kind: _kind, ...metadata} = descriptor;
   declarations.push(`export const ${name} = defineDataSchema(${JSON.stringify({...metadata, schema})});`);
 }
 await writeFile(new URL('plugins/contracts/contracts-1.ts', macro), declarations.join('\n') + '\n');

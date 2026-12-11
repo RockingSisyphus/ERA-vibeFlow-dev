@@ -1,6 +1,6 @@
 {
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.3",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
   "engines": {
@@ -38,8 +38,7 @@
     "dump": "node dump_schema.ts",
     "sync": "node tavern_sync.mjs",
     "build:workflows": "node scripts/build-native-workflows.mjs",
-    "test:integration:tavern": "node scripts/native-tavern-probe.mjs",
-    "build:test-workflows": "node scripts/build-service-test-workflows.mjs"
+    "test:integration:tavern": "node scripts/native-tavern-probe.mjs"
   },
   "browserslist": [
     "defaults and partially supports es6-module"
@@ -117,6 +116,7 @@
   "dependencies": {
     "@era/example-resources": "file:../packages/era-example-resources/era-example-resources-0.1.1.tgz",
     "@era/vibeflow-command-compaction": "file:../javascript_project/compaction/era-vibeflow-command-compaction-0.4.7.tgz",
+    "@era/vibeflow-contracts": "file:../packages/era-contracts/era-vibeflow-contracts-1.12.0.tgz",
     "@era/vibeflow-expression": "file:../javascript_project/expression/era-vibeflow-expression-0.3.4.tgz",
     "@era/vibeflow-floor-snapshot": "file:../packages/era-floor-snapshot/era-vibeflow-floor-snapshot-0.1.4.tgz",
     "@era/vibeflow-macro-syntax": "file:../packages/era-macro-syntax/era-vibeflow-macro-syntax-0.1.1.tgz",

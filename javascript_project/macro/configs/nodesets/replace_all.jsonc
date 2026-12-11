@@ -75,11 +75,11 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "scan_occurrences", "schedule": true, "transfer": true},
-      {"from": "scan_occurrences", "to": "resolve_occurrences", "schedule": true, "transfer": true},
-      {"from": "resolve_occurrences", "to": "format_values", "schedule": true, "transfer": true},
-      {"from": "format_values", "to": "adapt_output", "schedule": true, "transfer": true},
-      {"from": "adapt_output", "to": "end", "schedule": true, "transfer": true}
+      {"from": "start", "to": "scan_occurrences", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "scan_occurrences", "to": "resolve_occurrences", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "resolve_occurrences", "to": "format_values", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "format_values", "to": "adapt_output", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "adapt_output", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

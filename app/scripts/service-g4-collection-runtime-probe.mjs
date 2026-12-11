@@ -277,7 +277,7 @@ function assertBatch(frame, expectedSequences) {
 
 const stagedWorkflow = await importGeneratedWorkflow();
 const workflow = stagedWorkflow.workflow;
-assert(workflow.VIBEFLOW_WORKFLOW_ABI === 'vibeflow.workflow.v21', 'Workflow ABI 不是 v21。');
+assert(workflow.VIBEFLOW_WORKFLOW_ABI === 'vibeflow.workflow.v22', 'Workflow ABI 不是 v22。');
 
 const controller = new AbortController();
 const port = new FakePort();

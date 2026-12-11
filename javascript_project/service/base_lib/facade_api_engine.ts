@@ -70,14 +70,27 @@ export function validateCommit(inspected: unknown) {
         ),
       };
     }
+    const discard = request.detail.invalidateOnInputChange;
+    if (discard !== undefined && typeof discard !== "boolean")
+      throw new TypeError("invalidateOnInputChange 必须为布尔值。");
     const operations = normalizeOperations(request.detail.operations);
+    if (discard) {
+      const last = Array.isArray(inspected.messages) ? inspected.messages.at(-1) : null;
+      const target = inspected.latest;
+      if (!last || !isRecord(target) || last.role !== "assistant" || last.messageId !== target.messageId ||
+          !last.candidate?.exists || !["idle", "completed"].includes(last.candidate.phase) ||
+          typeof target.activeText !== "string") {
+        throw new TypeError("随输入作废的写入仅用于已完成的末楼 AI 消息。");
+      }
+    }
     const window = inspected.window as ScopeWindowState;
     const allowed =
       scope === "always" ||
       (scope === "message" ? window.messageAdmission : window.branchAdmission);
-    return allowed
-      ? { route: "commit", context: { ...inspected, scope, operations } }
-      : { route: "skipped", context: { ...inspected, scope, operations } };
+    return {
+      route: allowed ? "commit" : "skipped",
+      context: { ...inspected, scope, operations, invalidateOnInputChange: discard === true },
+    };
   } catch (error) {
     return {
       route: "failed",
@@ -106,7 +119,7 @@ export function buildTransaction(validated: unknown) {
     .join("");
   return {
     ...validated,
-    transaction: `<era_tx s="${scopeCode(scope)}">${content}</era_tx>`,
+    transaction: `<era_tx s="${scopeCode(scope)}"${validated.invalidateOnInputChange ? ' floor="1"' : ""}>${content}</era_tx>`,
   };
 }
 
@@ -127,7 +140,7 @@ export function buildAppend(transaction: unknown) {
   ) {
     throw new TypeError("最新 AI 消息不是严格文本投影。");
   }
-  const content = `${latest.activeText}\n${transaction.transaction}`;
+  const content = latest.activeText + "\n" + transaction.transaction;
   return {
     ...transaction,
     messageId: Number(id),

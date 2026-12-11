@@ -29,7 +29,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "routed_step",
@@ -113,8 +112,9 @@
       {
         "id": "route_completion",
         "display_name": "决定初始化后继续同步还是返回结果",
-        "description": "在“准备角色 ERA 资源并接续历史同步”流程中，检查资源初始化的实际结论。资源就绪或本来无需修改时继续历史同步，其余情况交出当前操作结果，避免资源未准备好就继续处理聊天。",
-        "definition_id": "era.initialize.build_result"
+        "description": "等酒馆报告资源处理结果，并确认原任务和批次资料已交给后续步骤。资源就绪或本来无需修改时继续历史同步，其余情况直接返回本次操作的结果。",
+        "definition_id": "era.initialize.build_result",
+        "join_policy": "all"
       },
       {
         "id": "prepare_startup_continuation",
@@ -137,28 +137,30 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "carry_preparation_context", "schedule": true, "transfer": true},
-      {"from": "start", "to": "read_host_resources", "schedule": true, "transfer": true},
-      {"from": "start", "to": "carry_execution_state", "schedule": true, "transfer": true},
-      {"from": "read_host_resources", "to": "plan_resources", "schedule": true, "transfer": true},
-      {"from": "plan_resources", "to": "preserve_resources", "when": "initialization_route == 'no-op'", "schedule": true, "transfer": true},
-      {"from": "plan_resources", "to": "compute_resource_changes", "when": "initialization_route == 'reconcile'", "schedule": true, "transfer": true},
-      {"from": "preserve_resources", "to": "build_resource_commit", "schedule": true, "transfer": true},
-      {"from": "compute_resource_changes", "to": "build_resource_commit", "schedule": true, "transfer": true},
-      {"from": "build_resource_commit", "to": "commit_host_resources", "schedule": true, "transfer": true},
-      {"from": "commit_host_resources", "to": "route_completion", "schedule": true, "transfer": true},
-      {"from": "route_completion", "to": "prepare_startup_continuation", "when": "initialize_completion_route == 'sync'", "schedule": true, "transfer": true},
-      {"from": "carry_execution_state", "to": "prepare_startup_continuation", "schedule": true, "transfer": true},
-      {"from": "route_completion", "to": "prepare_resource_result", "when": "initialize_completion_route == 'finish'", "schedule": true, "transfer": true},
-      {"from": "prepare_startup_continuation", "to": "end", "schedule": true, "transfer": true},
-      {"from": "prepare_resource_result", "to": "end", "schedule": true, "transfer": true},
-      {"from": "carry_preparation_context", "to": "prepare_startup_continuation", "schedule": false, "transfer": true},
-      {"from": "carry_preparation_context", "to": "prepare_resource_result", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "carry_preparation_context", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "read_host_resources", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "carry_execution_state", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "commit_host_resources", "schedule": false, "transfer": true}
+      {"from": "start", "to": "carry_preparation_context", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "read_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "carry_execution_state", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "read_host_resources", "to": "plan_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "plan_resources", "to": "preserve_resources", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "initialization_route == 'no-op'"}},
+      {"from": "plan_resources", "to": "compute_resource_changes", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "initialization_route == 'reconcile'"}},
+      {"from": "preserve_resources", "to": "build_resource_commit", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "compute_resource_changes", "to": "build_resource_commit", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "build_resource_commit", "to": "commit_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "commit_host_resources", "to": "route_completion", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "carry_execution_state", "to": "route_completion", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "carry_preparation_context", "to": "route_completion", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "route_completion", "to": "prepare_startup_continuation", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "initialize_completion_route == 'sync'"}},
+      {"from": "carry_execution_state", "to": "prepare_startup_continuation", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "route_completion", "to": "prepare_resource_result", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "initialize_completion_route == 'finish'"}},
+      {"from": "prepare_startup_continuation", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare_resource_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "carry_preparation_context", "to": "prepare_startup_continuation", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "carry_preparation_context", "to": "prepare_resource_result", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "carry_preparation_context", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "read_host_resources", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "carry_execution_state", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "commit_host_resources", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

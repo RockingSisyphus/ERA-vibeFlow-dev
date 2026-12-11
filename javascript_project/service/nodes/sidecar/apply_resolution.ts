@@ -91,9 +91,7 @@ function* applyResolutionProgress(inputs: Readonly<{
     // 派发上下文若已在 Sidecar 之前失败，就没有安全的消息/变量快照可迁移。
     // 此时保持原失败上下文由后续同步结果结算，绝不为了“修复绑定”去读取或清空
     // 聊天状态；否则一个无关的 Tavern 事件错误会制造 Sidecar 半事务。
-    const syncStatus = (sync as {
-        readonly status?: unknown;
-    }).status;
+    const syncStatus = sync.status;
     if (syncStatus !== undefined && syncStatus !== "ready") {
         // 严格消息投影尚未 ready 时，禁止任何迁移、修复或持久化事务；但 owner
         // 已匹配的 V3 文件已经是当前聊天唯一真相，可以安全恢复新页面实例的
@@ -155,7 +153,7 @@ function* applyResolutionProgress(inputs: Readonly<{
                 }
             }
             for (const message of projected.messages) {
-                const before = (sync.messagesRaw as any).messages.find((candidate: any) => candidate.messageId === message.messageId);
+                const before = sync.messagesRaw.messages.find(candidate => candidate.messageId === message.messageId);
                 if (before?.activeText !== message.activeText)
                     staged.set(message.messageId, message.activeText);
             }
@@ -246,15 +244,9 @@ function* applyResolutionProgress(inputs: Readonly<{
     const targetId = choice === "migrate"
         ? facts.record.sidecarId
         : (yield { kind: "resource", capability: "era.tavern.sidecar", operation: "create_id", input: {} }).sidecarId;
-    let resolved = sync;
+    let resolved: SyncContextV1 = sync;
     if (choice === "migrate" || choice === "copy") {
-        const messages = (sync.messagesRaw as {
-            readonly messages?: readonly {
-                readonly messageId: number;
-                readonly role: string;
-                readonly activeText: string;
-            }[];
-        })?.messages ?? [];
+        const messages = sync.messagesRaw?.messages ?? [];
         const lastAi = [...messages]
             .reverse()
             .find((item) => item.role === "assistant");

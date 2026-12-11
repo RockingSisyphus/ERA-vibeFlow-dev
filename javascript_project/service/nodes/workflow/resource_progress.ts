@@ -1,5 +1,21 @@
 import {createProgress,advanceSync} from "../../../../base_lib/workflow_progress/progress.ts";
 export function begin(factory:any,inputs:any,params:any,signal:any):any {return advanceSync(createProgress(factory,inputs,params),undefined,undefined,signal);}
+// 分组读取只把酒馆需要的输入送出，生成器留在发起读取的 Service 实例中。
+export function prepareParallelRead(factory: any, inputs: any, params: any, signal: AbortSignal) {
+  const pending = begin(factory, inputs, params, signal);
+  const owner = inputs["era.workflow.host_resources"].value;
+  return { inputs: { ...pending.request.input, ownerToken: owner.metadata().ownerToken }, pending };
+}
+
+export function resumeParallelRead(pending: any, inputs: any, signal: AbortSignal) {
+  const ended = inputs["era.workflow.decoded_terminal"].value;
+  inputs["era.workflow.host_resources"].value.release(ended.id);
+  const failure = ended.state === "succeeded"
+    ? undefined
+    : Object.assign(new Error(ended.error?.message ?? "读取失败"), ended.error);
+  return advanceSync(pending, ended.outputs?.result, failure, signal);
+}
+
 export function request(state:any,address:any):any {return {payload:{...state.request,ownerToken:address.ownerToken},retained_state:state};}
 export function inspect(state:any,outputs:any):any {
  if(outputs.workflowFailure!==undefined) state.reply={failure:domainFailure(outputs.workflowFailure)};

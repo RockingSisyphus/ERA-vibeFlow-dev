@@ -146,9 +146,8 @@ import {
   externalStatusbarSelection as externalSelection,
   saveExternalStatusbar,
 } from '../../../service/external-statusbar-configuration';
-import { SettingsSchema } from '../../../utils/constants';
 import SingleFloorSetting from './SingleFloorSetting.vue';
-import { settings } from '../../../utils/era_data';
+import { parseEraSettings, settings } from '../../../utils/era_data';
 import { Logger } from '../../../utils/log'; // 记录设置读取、提交与回滚的可诊断结果。
 import { awaitUiSettlement } from '../../utils/service-settlement';
 import StatusbarOverflowSelect from './StatusbarOverflowSelect.vue';
@@ -248,7 +247,7 @@ async function saveEdits() {
   try {
     // 1. 先构造并校验完整设置，不提前修改响应式快照。
     const updatedSettings = collectSettingEdits(rows.value, edits, jsonBuffers, jsonState);
-    const nextSettings = SettingsSchema.parse({ ...settings.value, ...updatedSettings });
+    const nextSettings = parseEraSettings({ ...settings.value, ...updatedSettings });
     await awaitUiSettlement(
       requestEraService(ERA_UI_EVENT.UPDATE_SETTINGS, [{ settings: nextSettings }], 'ui'),
       '设置提交',

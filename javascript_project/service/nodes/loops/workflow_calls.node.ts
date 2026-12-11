@@ -1,4 +1,5 @@
 import { defineNode } from "@vibeflow/plugin";
+import { resourceLoopInputs, resourceLoopOptions } from "../../base_lib/workflow/resource_loop.ts";
 
 export const era_service_loop_workflow_apply_edit_invoke_loop = defineNode({
   id: "era.service.loop.workflow_apply_edit.invoke_loop",
@@ -21,21 +22,12 @@ export const era_service_loop_workflow_apply_edit_invoke_loop = defineNode({
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.migration.service.apply_edit.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.migration.service.apply_edit.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -65,21 +57,12 @@ export const era_service_loop_workflow_apply_function_group_invoke_loop = define
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.migration.service.apply_function_group.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.migration.service.apply_function_group.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -109,21 +92,12 @@ export const era_service_loop_workflow_apply_stage_call_invoke_loop = defineNode
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.migration.service.apply_stage_call.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.migration.service.apply_stage_call.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -153,21 +127,12 @@ export const era_service_loop_workflow_plan_variables_invoke_loop = defineNode({
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.migration.service.plan_variables.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.migration.service.plan_variables.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -197,21 +162,12 @@ export const era_service_loop_workflow_prepare_candidates_invoke_loop = defineNo
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.migration.service.prepare_candidates.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.migration.service.prepare_candidates.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {

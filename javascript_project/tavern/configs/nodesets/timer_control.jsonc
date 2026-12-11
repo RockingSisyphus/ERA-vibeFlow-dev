@@ -18,7 +18,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "frame",
@@ -85,16 +84,16 @@
       }
     ],
     "edges": [
-      {"from": "read_timer", "to": "choose_timer", "schedule": true, "transfer": true},
-      {"from": "choose_timer", "to": "branch_keep", "when": "era_tavern_timer_control_choose_timer_route == 'keep'", "schedule": true, "transfer": true},
-      {"from": "branch_keep", "to": "join_return_timer", "schedule": true, "transfer": true},
-      {"from": "choose_timer", "to": "branch_cancel", "when": "era_tavern_timer_control_choose_timer_route == 'cancel'", "schedule": true, "transfer": true},
-      {"from": "branch_cancel", "to": "join_return_timer", "schedule": true, "transfer": true},
-      {"from": "choose_timer", "to": "branch_schedule", "when": "era_tavern_timer_control_choose_timer_route == 'schedule'", "schedule": true, "transfer": true},
-      {"from": "branch_schedule", "to": "join_return_timer", "schedule": true, "transfer": true},
-      {"from": "join_return_timer", "to": "return_timer", "schedule": true, "transfer": true},
-      {"from": "start", "to": "read_timer", "schedule": true, "transfer": true},
-      {"from": "return_timer", "to": "end", "schedule": true, "transfer": true}
+      {"from": "read_timer", "to": "choose_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose_timer", "to": "branch_keep", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_timer_control_choose_timer_route == 'keep'"}},
+      {"from": "branch_keep", "to": "join_return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose_timer", "to": "branch_cancel", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_timer_control_choose_timer_route == 'cancel'"}},
+      {"from": "branch_cancel", "to": "join_return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose_timer", "to": "branch_schedule", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_timer_control_choose_timer_route == 'schedule'"}},
+      {"from": "branch_schedule", "to": "join_return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_return_timer", "to": "return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "read_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "return_timer", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

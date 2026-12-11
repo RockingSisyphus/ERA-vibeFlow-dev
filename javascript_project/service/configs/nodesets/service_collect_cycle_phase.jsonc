@@ -26,7 +26,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "cycle_state",
@@ -78,17 +77,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "collect_phase", "schedule": true, "transfer": true},
-      {"from": "collect_phase", "to": "route_collection", "schedule": true, "transfer": true},
-      {"from": "collect_phase", "to": "carry_wait", "schedule": false, "transfer": true},
-      {"from": "collect_phase", "to": "prepare_batch", "schedule": false, "transfer": true},
-      {"from": "route_collection", "to": "carry_wait", "when": "iteration_route == 'wait'", "schedule": true, "transfer": false},
-      {"from": "route_collection", "to": "prepare_batch", "when": "iteration_route == 'execute'", "schedule": true, "transfer": false},
-      {"from": "carry_wait", "to": "end", "schedule": true, "transfer": true},
-      {"from": "prepare_batch", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "collect_phase", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "prepare_batch", "schedule": false, "transfer": true}
+      {"from": "start", "to": "collect_phase", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "collect_phase", "to": "route_collection", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "collect_phase", "to": "carry_wait", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "collect_phase", "to": "prepare_batch", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "route_collection", "to": "carry_wait", "edge_type": "vibeflow.edge.schedule", "config": {"when": "iteration_route == 'wait'"}},
+      {"from": "route_collection", "to": "prepare_batch", "edge_type": "vibeflow.edge.schedule", "config": {"when": "iteration_route == 'execute'"}},
+      {"from": "carry_wait", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare_batch", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "collect_phase", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "prepare_batch", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

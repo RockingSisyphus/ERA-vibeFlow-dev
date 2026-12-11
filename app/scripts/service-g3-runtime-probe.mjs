@@ -1,6 +1,6 @@
-import {runWithIoMocks} from '../tests/service/workflow-io-sandbox.mjs';
 /// <reference types="node" />
 
+import { decodePacket } from '../../base_lib/workflow_values/codec.mjs';
 import { nativeG3 } from '../tests/native-tavern/g3-fixture.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { importGeneratedService } from './import-generated-service.mjs';
@@ -29,204 +29,6 @@ const importGeneratedWorkflow = () => importGeneratedService(generatedModuleUrl)
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
-}
-
-function createAdapter() {
-  let listener = null;
-  let registrations = 0;
-  let removals = 0;
-  const notifications = [];
-  const warnings = [];
-  let chatVariables = { stat_data: {}, ERAMetaData: { SelectedMks: [], EditLogs: {} } };
-  let scriptVariables = {};
-  let working = null;
-  const sidecarRecords = new Map();
-  const sidecarCurrent = {
-    identity: { characterId: 'probe-card', groupId: null, chatId: 'probe-chat' },
-    meta: {},
-    stat: {},
-  };
-  let mainGreeting = '运行时探针消息';
-  const messages = [{ message_id: 0, role: 'assistant', is_user: false, message: mainGreeting }];
-  return {
-    adapter: {
-      subscribe(nextListener) {
-        assert(listener === null, 'Host 重复注册了事件监听器。');
-        listener = nextListener;
-        registrations += 1;
-        return () => {
-          if (listener === null) return;
-          listener = null;
-          removals += 1;
-        };
-      },
-      notify(notification) {
-        notifications.push(notification);
-      },
-      variables: {
-        read(input) {
-          return { variables: structuredClone(input.scope?.type === 'script' ? scriptVariables : chatVariables) };
-        },
-        commit(input) {
-          if (input.scope?.type === 'script') {
-            scriptVariables = structuredClone(input.variables ?? scriptVariables);
-            return { status: 'committed', variables: structuredClone(scriptVariables) };
-          }
-          chatVariables = {
-            ...chatVariables,
-            ...(Object.hasOwn(input, 'stat') ? { stat_data: structuredClone(input.stat) } : {}),
-            ...(Object.hasOwn(input, 'meta') ? { ERAMetaData: structuredClone(input.meta) } : {}),
-          };
-          return { status: 'committed', variables: structuredClone(chatVariables) };
-        },
-      },
-      messages: {
-        read_context: async input => {
-          assert(input.projection === 'era-active-message-v1', '消息读取必须请求严格 ERA 投影。');
-          return {
-            schemaVersion: 2,
-            messages: messages.map(message => ({
-              schemaVersion: 1,
-              messageId: message.message_id,
-              role: message.role,
-              activeText: message.message,
-              swipeIndex: null,
-            })),
-          };
-        },
-        update_content: async input => {
-          const update = Array.isArray(input.updates) ? input.updates[0] : input;
-          const message = messages.find(item => item.message_id === (update.message_id ?? update.messageId));
-          if (!message) return { status: 'not-written', written: false };
-          if (typeof update.message === 'string') message.message = update.message;
-          else if (typeof update.content === 'string') message.message = update.content;
-          if (Array.isArray(update.swipes)) message.swipes = structuredClone(update.swipes);
-          return { status: 'committed' };
-        },
-        refresh: async () => ({ status: 'completed' }),
-      },
-      worldbook: {
-        read: async () => ({ names: [], bindings: { primary: null, additional: [] }, entries: [] }),
-        create: async () => ({ status: 'created' }),
-        bind: async () => ({ status: 'bound' }),
-        replace_entries: async () => ({ status: 'committed' }),
-      },
-      regex: {
-        read: async () => ({ enabled: false, regexes: [] }),
-        upsert: async () => ({ status: 'committed' }),
-      },
-      character: {
-        patch_external_statusbar: async () => {
-          throw new Error('G3 帧探针不应执行外置配置写入');
-        },
-        patch_single_floor: async () => {
-          throw new Error('G3 帧探针不应执行单层配置写入');
-        },
-        read_greeting_refresh_context: () => ({ group: false, tainted: false, length: 2, first: null }),
-        apply_greeting_refresh: async () => ({ status: 'refreshed', reason: 'fixture' }),
-        read_main_greeting: async input => ({
-          ...input,
-          status: 'ready',
-          characterId: 'probe-card',
-          firstMessage: mainGreeting,
-        }),
-        write_main_greeting: async input => {
-          if (typeof input.next === 'string') {
-            mainGreeting = input.next;
-          }
-          return { ...input, status: 'updated' };
-        },
-      },
-      identity: {
-        read: () => ({
-          characterName: '运行时探针角色',
-          isGroup: false,
-          characterId: 'probe-card',
-          groupId: null,
-          chatId: 'probe-chat',
-          scriptId: 'era-probe',
-          lifecycleToken: 1,
-        }),
-      },
-      installation_scope: {
-        read: () => ({ scriptId: 'era-probe', scopes: ['character'], readStatus: 'complete' }),
-      },
-      agent: {
-        read_context: async () => ({ status: 'ready', context: null }),
-        write_configuration: async () => ({ status: 'committed' }),
-        capture_preset: () => ({ status: 'captured', preset: null }),
-        read_connection_state: () => ({ entryCount: 0, entryExists: false, profile: null }),
-        read_configuration_sources: () => ({ presetNames: [], currentPresetName: null, connectionProfiles: [] }),
-        upsert_connection_profile: async () => ({ status: 'created' }),
-        delete_connection_profile: async () => ({ status: 'deleted' }),
-        clear_connection_profile_key: async () => ({ status: 'cleared' }),
-        list_connection_models: async () => ({ models: [] }),
-        list_connection_models_draft: async () => ({ models: [] }),
-        generate: async () => ({ status: 'completed', text: '{}' }),
-        generate_story: async () => ({ status: 'completed', text: '' }),
-        await_native_completion: async () => ({ status: 'completed', messageId: 0 }),
-        inject_once: () => ({ status: 'injected' }),
-        read_session_binding: () => ({ active: false, previous: null }),
-        write_session: () => ({ status: 'committed' }),
-        clear_session: () => ({ status: 'cleared' }),
-        write_message: async () => ({ status: 'committed' }),
-        create_error_message: async () => ({ status: 'committed' }),
-        stop_native_generation: () => ({ status: 'stopped' }),
-      },
-      sidecar: {
-        read_working: () => ({ working: structuredClone(working) }),
-        write_working: input => {
-          if (input.expectedVersion !== undefined && input.expectedVersion !== (working?.version ?? 0)) {
-            throw new Error('ERA_WORKING_STATE_CHANGED');
-          }
-          working = { ...structuredClone(input), version: (working?.version ?? 0) + 1 };
-          return { working: structuredClone(working) };
-        },
-        read_current: async () => structuredClone(sidecarCurrent),
-        read_record: async input => {
-          const record = sidecarRecords.get(input.sidecarId);
-          return record === undefined ? { status: 'missing' } : { status: 'found', record };
-        },
-        write_record: async input => {
-          sidecarRecords.set(input.sidecarId, structuredClone(input.record));
-          return { status: 'committed' };
-        },
-        commit_metadata: async input => {
-          sidecarCurrent.meta = { SidecarId: input.sidecarId };
-          sidecarCurrent.stat = null;
-          return { status: 'committed' };
-        },
-        publish_snapshot: input => ({ status: 'published', snapshot: structuredClone(input.snapshot ?? null) }),
-        create_id: () => ({ sidecarId: 'era_chat_probe-12345678' }),
-        present_prompt: () => ({ status: 'presented' }),
-        clear_prompt: () => ({ status: 'cleared' }),
-      },
-      functions: {
-        begin: () => ({ status: 'started' }),
-        next: async () => ({ kind: 'done', error: null }),
-        acknowledge: () => ({ status: 'acknowledged' }),
-        release: () => ({ released: true }),
-      },
-      warn(message, details) {
-        warnings.push({ message, details });
-      },
-    },
-    emit(event) {
-      assert(listener !== null, 'Host 尚未注册事件监听器。');
-      return listener(event);
-    },
-    snapshot() {
-      return {
-        registrations,
-        removals,
-        notifications: notifications.length,
-        warnings: warnings.length,
-        message: messages.at(-1)?.message ?? '',
-        sidecarRecords: sidecarRecords.size,
-        workbenchRecord: structuredClone(working?.record ?? sidecarRecords.get('era_chat_probe-12345678') ?? null),
-      };
-    },
-  };
 }
 
 /** 在同一真实永久 Service 内覆盖工作台三个规划出口、失败出口和失败后的公共提交。 */
@@ -384,85 +186,42 @@ async function probeNativeWorkflow(workflow) {
 }
 
 async function probeWorkflowFrames(workflow) {
-  const controller = new AbortController();
-  const directAdapter = createAdapter().adapter;
-  const events = [
-    {
-      schemaVersion: 1,
-      eventId: 'probe:event:1',
-      sequence: 1,
-      type: 'era.facade.sync',
-      occurredAt: 1_001,
-      source: 'era-api',
-      args: [],
-      encodedBytes: 128,
-    },
-    {
-      schemaVersion: 1,
-      eventId: 'probe:event:2',
-      sequence: 2,
-      type: 'era.facade.sync',
-      occurredAt: 1_002,
-      source: 'era-api',
-      args: [],
-      encodedBytes: 128,
-    },
-  ];
   const frames = [];
-  const watchdog = setTimeout(() => controller.abort(new Error('运行时帧探针超时')), 2_000);
-  let receiveIndex = 0;
-  const receive = (_input, context) => {
-    const event = events[receiveIndex];
-    if (event) {
-      receiveIndex += 1;
-      return Promise.resolve({ value: event });
-    }
-    return new Promise((_resolve, reject) => {
-      const signal = context.signal ?? controller.signal;
-      const onAbort = () => reject(signal.reason);
-      signal.addEventListener('abort', onAbort, { once: true });
-    });
-  };
-  const send = input => {
-    frames.push(input.value);
-    if (frames.filter(frame => frame.kind === 'batch-result').length === 2) {
-      controller.abort(new Error('运行时帧探针完成'));
-    }
-    return null;
-  };
-
   let executionCode = null;
-  let executionError = null;
-  try {
-    await runWithIoMocks(workflow,
-      {},
-      {
-        signal: controller.signal,
-        capabilities: {
-          'vibeflow.port': { receive, send },
-          'era.tavern.variables': directAdapter.variables,
-          'era.tavern.messages': directAdapter.messages,
-          'era.tavern.worldbook': directAdapter.worldbook,
-          'era.tavern.regex': directAdapter.regex,
-          'era.tavern.character': directAdapter.character,
-          'era.tavern.identity': directAdapter.identity,
-          'era.tavern.installation_scope': directAdapter.installation_scope,
-          'era.tavern.agent': directAdapter.agent,
-          'era.tavern.startup_gate': { activate: () => ({ activated: true }), dormant: () => ({ activated: false }) },
-          'era.tavern.sidecar': directAdapter.sidecar,
-          'era.tavern.functions': directAdapter.functions,
-          'era.lifecycle.admission': {
-            schedule: () => ({ status: 'scheduled' }),
-            cancel: () => ({ status: 'cancelled' }),
+  const fake = await nativeG3({
+    async runWorkflowAsync(inputs, options) {
+      const session = options.workflowSession;
+      try {
+        return await workflow.runWorkflowAsync(inputs, {
+          ...options,
+          workflowSession: {
+            ...session,
+            send(request, ...args) {
+              const sent = session.send(request, ...args);
+              if (request.port === 'era.service.out') frames.push(decodePacket(request.payload).value);
+              return sent;
+            },
           },
-        },
-      },
-    );
-  } catch (error) {
-    executionCode = error && typeof error === 'object' && 'code' in error ? error.code : null;
-    executionError = String(error);
+        });
+      } catch (error) {
+        executionCode = error?.code ?? null;
+        throw error;
+      }
+    },
+  });
+  const close = () => fake.owner.page.dispatchEvent(new Event('pagehide'));
+  const watchdog = setTimeout(close, 2_000);
+  try {
+    for (const occurredAt of [1_001, 1_002]) {
+      const admission = fake.emit({ type: 'era.facade.sync', source: 'era-api', args: [], occurredAt });
+      assert(admission.accepted, '同步事件未被接纳。');
+      const outcome = await admission.done;
+      assert(outcome.status === 'completed', `同步事件结算失败：${JSON.stringify(outcome)}`);
+    }
   } finally {
     clearTimeout(watchdog);
+    close();
+    await fake.owner.work;
   }
 
   const kinds = frames.map(frame => frame.kind);
@@ -471,24 +230,26 @@ async function probeWorkflowFrames(workflow) {
   assert(
     JSON.stringify(kinds) ===
       JSON.stringify(['collection-control', 'batch-result', 'collection-control', 'batch-result']),
-    `帧顺序异常：${JSON.stringify(kinds)}，执行码：${String(executionCode)}，错误：${executionError}`,
+    `帧顺序异常：${JSON.stringify(kinds)}，执行码：${String(executionCode)}`,
   );
   assert(new Set(frameIds).size === frameIds.length, 'frameId 必须全部唯一。');
+  const throughSequences = results.map(frame => frame.throughSequence);
+  const settlementSequences = results.flatMap(frame => frame.settlements.map(item => item.sequence));
   assert(
-    JSON.stringify(results.map(frame => frame.throughSequence)) === JSON.stringify([1, 2]),
+    JSON.stringify(throughSequences) === JSON.stringify([1, 2]),
     'throughSequence 顺序异常。',
   );
   assert(
-    JSON.stringify(results.flatMap(frame => frame.settlements.map(item => item.sequence))) === JSON.stringify([1, 2]),
+    JSON.stringify(settlementSequences) === JSON.stringify([1, 2]),
     '每个来源必须恰好结算一次。',
   );
-  assert(executionCode === 'VF_ABORTED', `fake Port 取消码异常：${String(executionCode)}`);
-  return { kinds, frameIds, throughSequences: [1, 2], settlementSequences: [1, 2], executionCode };
+  assert(executionCode === 'VF_ABORTED', `关闭页面后的 Service 取消码异常：${String(executionCode)}`);
+  return { kinds, frameIds, throughSequences, settlementSequences, executionCode };
 }
 
 const stagedWorkflow = await importGeneratedWorkflow();
 const workflow = stagedWorkflow.workflow;
-assert(workflow.VIBEFLOW_WORKFLOW_ABI === 'vibeflow.workflow.v21', 'Workflow ABI 不是 v21。');
+assert(workflow.VIBEFLOW_WORKFLOW_ABI === 'vibeflow.workflow.v22', 'Workflow ABI 不是 v22。');
 assert(workflow.VIBEFLOW_PLUGIN_ABI === 'vibeflow.plugin.v6', 'Plugin ABI 不是 v6。');
 
 const report = {

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resourceClient } from '../native-tavern/native-resource-client.mjs';
 import { fixture } from '../native-tavern/native-fixture.mjs';
 import { EVENT_CATALOG } from '../../src/ERA变量框架/events/catalog';
 import { mountEraPresentation } from '../../src/ERA变量框架/index';
@@ -59,7 +60,8 @@ function awaitAbort(signal: AbortSignal) {
 }
 async function start(holdStartup?: ReturnType<typeof hold>, failure?: ReturnType<typeof hold>, signal?: AbortSignal) {
   const owner = await fixture(
-    async (_inputs: object, { signal, capabilities }: any) => {
+    async (inputs: any, { signal, workflowSession }: any) => {
+      const capabilities = resourceClient(workflowSession, inputs.host_resources);
       view.order.push('workflow');
       capabilities['era.tavern.startup_gate'].activate({ route: 'allow' });
       const port = capabilities['vibeflow.port'];
@@ -123,6 +125,7 @@ describe('角色卡单次原生入口与展示资源归属', () => {
       controller = new AbortController();
     const old = await start(pending, undefined, controller.signal);
     await vi.waitFor(() => expect(view.order).toContain('app_ready'));
+    expect(view.active).toEqual({ macro: 0, ui: 1, dom: 0, api: 1 });
     const oldStopped = old.work.catch(() => {});
     if (mode === 'pagehide') old.page.dispatchEvent(new Event('pagehide'));
     else controller.abort();
@@ -130,17 +133,18 @@ describe('角色卡单次原生入口与展示资源归属', () => {
     expect(listeners(old)).toBe(0);
     expect(view.active).toEqual({ macro: 0, ui: 0, dom: 0, api: 0 });
     const current = await start();
-    await vi.waitFor(() => expect(view.active.ui).toBe(1));
+    await vi.waitFor(() => expect(view.active.macro).toBe(1));
     pending.resolve();
     await Promise.resolve();
-    expect(view.mounts).toBe(1);
+    expect(view.mounts).toBe(2);
+    expect(view.order.filter(step => step === 'macro.start')).toHaveLength(1);
     expect(view.active).toEqual({ macro: 1, ui: 1, dom: 1, api: 1 });
     expect(listeners(current)).toBe(14);
   });
-  it('按workflow、初始化回执、宏、UI顺序启动，卸载再加载10次不增长资源', async () => {
+  it('先显示初始化界面，回执后挂载宏，卸载再加载10次不增长资源', async () => {
     for (let index = 0; index < 10; index++) {
       const owner = await start();
-      await vi.waitFor(() => expect(view.active.ui).toBe(1));
+      await vi.waitFor(() => expect(view.active.macro).toBe(1));
       expect(listeners(owner)).toBe(14);
       expect(view.active).toEqual({ macro: 1, ui: 1, dom: 1, api: 1 });
       await unload(owner);
@@ -151,10 +155,10 @@ describe('角色卡单次原生入口与展示资源归属', () => {
     expect(view.order.slice(0, 6)).toEqual([
       'workflow',
       'api.install',
-      'app_ready',
       'settings.refresh',
-      'macro.start',
       'ui.start',
+      'app_ready',
+      'macro.start',
     ]);
     expect(view.mounts).toBe(10);
     expect(requestEraService('era.ui.after_stop')).toMatchObject({
@@ -166,7 +170,7 @@ describe('角色卡单次原生入口与展示资源归属', () => {
   });
   it('pagehide在一秒内完成实际收尾，重复卸载不重复释放展示', async () => {
     const owner = await start();
-    await vi.waitFor(() => expect(view.active.ui).toBe(1));
+    await vi.waitFor(() => expect(view.active.macro).toBe(1));
     const started = performance.now();
     owner.page.dispatchEvent(new Event('pagehide'));
     expect(view.active).toEqual({ macro: 0, ui: 0, dom: 0, api: 0 });
@@ -180,7 +184,7 @@ describe('角色卡单次原生入口与展示资源归属', () => {
   it('主Service意外失败由原生父流程收敛全部任务和展示资源', async () => {
     const failure = hold(),
       owner = await start(undefined, failure);
-    await vi.waitFor(() => expect(view.active.ui).toBe(1));
+    await vi.waitFor(() => expect(view.active.macro).toBe(1));
     const stopped = expect(owner.work).rejects.toBeDefined();
     failure.reject(new Error('永久workflow崩溃'));
     await stopped;

@@ -24,7 +24,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "facade_request",
@@ -103,23 +102,23 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}, {"id":"retain_host_resources_signal","definition_id":"era.service.forward_resource_signal","display_name":"转交本段的资源就绪确认","description":"把资源已转交的确认交给下一步。下一步继续使用入口收到的同一资源，不重复接收资源句柄。"}
     ],
     "edges": [
-      {"from": "start", "to": "inspect_submission", "schedule": true, "transfer": true},
-      {"from": "inspect_submission", "to": "validate_scope_and_operations", "when": "workbench_request_kind == 'operations'", "schedule": true, "transfer": true},
-      {"from": "inspect_submission", "to": "prepare_workbench_commit", "when": "workbench_request_kind == 'draft'", "schedule": true, "transfer": true},
-      {"from": "prepare_workbench_commit", "to": "validate_scope_and_operations", "when": "preparation_route == 'ready'", "schedule": true, "transfer": true},
-      {"from": "prepare_workbench_commit", "to": "return_immediate_result", "when": "preparation_route == 'failed'", "schedule": true, "transfer": true},
-      {"from": "validate_scope_and_operations", "to": "prepare_application", "when": "commit_admission_route == 'commit'", "schedule": true, "transfer": true},
-      {"from": "validate_scope_and_operations", "to": "return_immediate_result", "when": "commit_admission_route != 'commit'", "schedule": true, "transfer": true},
-      {"from": "prepare_application", "to": "apply_api_blocks", "schedule": true, "transfer": true},
-      {"from": "apply_api_blocks", "to": "return_applied_result", "schedule": true, "transfer": true},
-      {"from": "return_applied_result", "to": "end", "schedule": true, "transfer": true},
-      {"from": "return_immediate_result", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources_signal", "to": "inspect_submission", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "prepare_workbench_commit", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "prepare_application", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_api_blocks", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "return_applied_result", "schedule": false, "transfer": true}, {"from": "retain_host_resources", "to": "retain_host_resources_signal", "schedule": true, "transfer": true}
+      {"from": "start", "to": "inspect_submission", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "inspect_submission", "to": "validate_scope_and_operations", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "workbench_request_kind == 'operations'"}},
+      {"from": "inspect_submission", "to": "prepare_workbench_commit", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "workbench_request_kind == 'draft'"}},
+      {"from": "prepare_workbench_commit", "to": "validate_scope_and_operations", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "preparation_route == 'ready'"}},
+      {"from": "prepare_workbench_commit", "to": "return_immediate_result", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "preparation_route == 'failed'"}},
+      {"from": "validate_scope_and_operations", "to": "prepare_application", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "commit_admission_route == 'commit'"}},
+      {"from": "validate_scope_and_operations", "to": "return_immediate_result", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "commit_admission_route != 'commit'"}},
+      {"from": "prepare_application", "to": "apply_api_blocks", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_api_blocks", "to": "return_applied_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "return_applied_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "return_immediate_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources_signal", "to": "inspect_submission", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "prepare_workbench_commit", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "prepare_application", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "apply_api_blocks", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "return_applied_result", "edge_type": "vibeflow.edge.transfer"}, {"from": "retain_host_resources", "to": "retain_host_resources_signal", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

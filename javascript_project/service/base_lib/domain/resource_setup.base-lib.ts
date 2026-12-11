@@ -19,6 +19,7 @@ export const era_service_resource_setup = defineBaseLib({
     }
   ],
   "dependencies": [
+    "era.settings",
     "era.service.resource_contracts"
   ],
   "external_packages": [],

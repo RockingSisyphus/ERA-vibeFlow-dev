@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -16,41 +15,14 @@ import type {
 
 export const TOOL_VERSION = '1.0.0';
 export const BASELINE_FILE = '.era-quality-baseline.json';
-const POLICY_IMPLEMENTATION_FILES = [
-  'baseline.ts',
-  'comments.ts',
-  'config.ts',
-  'effects.ts',
-  'engine.ts',
-  'graph.ts',
-  'report.ts',
-  'source.ts',
-  'structure.ts',
-  'types.ts',
-] as const;
-
 export class BaselineError extends Error {}
 
 export function stableStringify(value: unknown, space = 0): string {
   return JSON.stringify(sortValue(value), null, space);
 }
 
-export function policyDigest(
-  policy: QualityPolicy,
-  implementationSources: ReadonlyArray<readonly [string, string]> = readPolicyImplementationSources(),
-): string {
-  return sha256(
-    stableStringify({
-      policy,
-      implementation: [...implementationSources]
-        .map(([file, source]) => [file, source] as const)
-        .sort(([left], [right]) => left.localeCompare(right, 'en')),
-    }),
-  );
-}
-
-function readPolicyImplementationSources(): Array<readonly [string, string]> {
-  return POLICY_IMPLEMENTATION_FILES.map(file => [file, readFileSync(new URL(file, import.meta.url), 'utf8')] as const);
+export function policyDigest(policy: QualityPolicy): string {
+  return sha256(stableStringify(policy));
 }
 
 export function addFingerprints(findings: FindingSeed[]): Finding[] {

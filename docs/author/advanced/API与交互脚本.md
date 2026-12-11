@@ -18,8 +18,8 @@
 | ------------------------------------------ | ----------------------------------------------------------------------------------- |
 | `get(options?)`                            | 同步读快照；取得当前金币。loading时不要沿用上一聊天的数据                           |
 | `ready(options?)`                          | 等待当前已接收操作处理与保存完成；函数位置接口读取当前位置，不强制落盘          |
-| `subscribe(listener)`                      | 订阅发布的状态，返回注销函数；刷新金币文字。通知不保证每个内存中间块都单独呈现      |
-| `commit(operations,{scope?})`              | 按顺序应用操作；购买后扣钱并增加食物                                                |
+| `subscribe(listener)`     | 订阅发布的状态，返回注销函数；刷新金币文字。通知不保证每个内存中间块都单独呈现      |
+| `commit(operations,{scope?,invalidateOnInputChange?})`  | 按顺序应用操作；购买后扣钱并增加食物                                                |
 | `sync({mode?})`                            | auto默认同步、latest重算末楼、full完整重算；修复编辑后的余额                        |
 | `sync({rollbackTo:id})`                    | 回到指定消息处理后的变量状态；不删除聊天正文                                        |
 | `history.atMessage(id)`                    | 只读查询指定楼处理后的状态；核对购买前余额，不执行作者函数                          |
@@ -35,6 +35,31 @@ get/ready的 `force`、`overflow: 'placeholder'|'empty'|'hidden'` 用于托管�
 普通变量提交把记录追加到消息，酒馆保持已有 iframe。外部脚本向已完成的楼层提交成功后，可立即打开该楼编辑，编辑器会读到包含事务的正文。向已经打开编辑器的目标楼层提交时，接口会返回 `ERA_API_MESSAGE_EDITING`，作者可在用户保存或取消编辑后重试。托管状态栏中的 ERA 文本宏随发布的快照原地更新。自定义界面可在 `ERA.ready()` 后用 `ERA.subscribe(render)` 更新现有节点。新回复首次缺少状态栏标记时，ERA 补写标记并请酒馆呈现该楼。
 
 外部 `ERA.get()` 在重算期间读取最近一次完整结果。作者函数通过 `ERA.forCall(parameters)` 读取执行到调用位置时的变量，等自己的 `commit` 返回后即可读到更新。函数返回后，ERA 接着处理下一块正文，整轮完成后统一保存。
+
+## 随末楼剧情重新计算
+
+外部脚本可以用 `ERA.commit(operations, { invalidateOnInputChange: true })` 保存根据当前已完成的 AI 末楼算出的结果。比如 GSKO 可以把“拜访冷却”和“拜访奖励”分两次写回，各自加上这个选项。带标记的写入默认使用 `always`，每次可以提交多个操作。
+
+玩家编辑末楼并点“完成”时，即使一个字也没改，ERA 也会先从这楼删掉全部带标记的写入，再执行这楼其余指令。通过 ERA 工作台提交对末楼的修改也会触发这一步。这样订阅者拿到的新状态里，剧情已经生效，上一次拜访的冷却和奖励都已撤回。普通写入照常生效。
+
+打开编辑器后取消、重新打开聊天、手动重放历史，都会保留已保存的结果。编辑旧楼时，重放经过的楼层也保留写回。脚本通过 API 追加另一笔写入时，同楼先前的写回仍然有效。
+
+从早期 ERA 迁移时，原来在 `era:writeDone` 中读取的 `detail.actions.apiWrite`，现在从 `ERA.subscribe` 回调的第二个参数读取。外部 API 写回并保存时为 `true`，玩家编辑后发布时为 `false`。只关心显示的监听器可以继续只接收第一个参数。下面的回调会在已经开始监听后响应状态更新，并跳过 API 写回，避免一次拜访反复触发自己。
+
+```js
+let first = true;
+const stop = ERA.subscribe((state, { apiWrite }) => {
+  // 注册时马上交付一次当前快照。这个示例从下一次发布开始推演。
+  if (first) { first = false; return; }
+  if (apiWrite || state.status !== 'ready') return;
+  const operations = calculateVisit(state);
+  if (operations.length) {
+    void ERA.commit(operations, { invalidateOnInputChange: true }).catch(console.error);
+  }
+});
+```
+
+`apiWrite` 对任何脚本通过公开 API 写回都有效。首次订阅、切换聊天和手动重放也可能收到 `apiWrite: false` 的快照。脚本可以按自己的业务决定如何响应这些通知。注销使用 `stop()`。
 
 ## 提交与读回
 

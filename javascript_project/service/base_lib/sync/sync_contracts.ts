@@ -3,6 +3,7 @@ import {
   type EraFloorIdentityV1,
   type EraAgentFloorCandidateV1,
   type EraMessageSourceBasisV1,
+  type EraTavernMessageContextV2,
   cloneEraPortableJsonV1,
   type EraDispatchContextV2,
   type EraDispatchContextV3,
@@ -44,7 +45,7 @@ export interface SyncContextV1 {
    */
   readonly syncCursor?: EraSyncCursorV1 | null;
   readonly status: "ready" | "failed";
-  readonly messagesRaw: unknown;
+  readonly messagesRaw: EraTavernMessageContextV2 | null;
   readonly variablesRaw: unknown;
   readonly failure: SyncFailureV1 | null;
 }

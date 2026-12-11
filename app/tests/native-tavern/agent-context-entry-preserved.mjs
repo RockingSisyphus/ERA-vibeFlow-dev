@@ -1,9 +1,6 @@
-import { deferred, fixture, sync as start } from './native-fixture.mjs';
+import { deferred, fixture, settingsSaveHost, sync as start } from './native-fixture.mjs';
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
 const calls = [];
-const eventSource = new EventEmitter();
-const settingsUpdated = 'settings_updated';
 let saveStarted = deferred(),
   responseStatus = 200,
   payload = { data: [{ id: 'b' }, { id: ' a ' }, { name: 'b' }, null] },
@@ -14,19 +11,17 @@ const tavern = {
   getCurrentChatId: () => 'chat-a',
   characters: [{ data: { extensions: { era_agent: { version: 2 } } } }],
   extensionSettings: {},
-  eventSource,
-  eventTypes: { SETTINGS_UPDATED: settingsUpdated },
   writeExtensionField: async (id, key, value) => calls.push(['field', id, key, value]),
   getRequestHeaders: () => ({}),
-  saveSettingsDebounced: () => {
+  ...settingsSaveHost(complete => {
     calls.push('save');
-    saveStarted.resolve();
-  },
+    saveStarted.resolve(complete);
+  }),
 };
 async function finishSettingsSave() {
-  await saveStarted.promise;
+  const complete = await saveStarted.promise;
   saveStarted = deferred();
-  eventSource.emit(settingsUpdated);
+  complete();
 }
 const api = {
   location: { origin: 'http://tavern.test' },

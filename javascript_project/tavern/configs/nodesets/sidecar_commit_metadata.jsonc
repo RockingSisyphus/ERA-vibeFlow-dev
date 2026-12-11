@@ -18,7 +18,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "frame",
@@ -81,13 +80,13 @@
       }
     ],
     "edges": [
-      {"from": "check_pointer", "to": "write_pointer", "schedule": true, "transfer": true},
-      {"from": "write_pointer", "to": "check_working_version", "schedule": true, "transfer": true},
-      {"from": "publish_snapshot", "to": "read_back", "schedule": true, "transfer": true},
-      {"from": "start", "to": "check_pointer", "schedule": true, "transfer": true},
-      {"from": "read_back", "to": "end", "schedule": true, "transfer": true},
-      {"from": "check_working_version", "to": "publish_snapshot", "when": "era_tavern_sidecar_commit_metadata_check_working_version_route == 'publish'", "schedule": true, "transfer": true},
-      {"from": "check_working_version", "to": "read_back", "when": "era_tavern_sidecar_commit_metadata_check_working_version_route == 'skip'", "schedule": true, "transfer": true}
+      {"from": "check_pointer", "to": "write_pointer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "write_pointer", "to": "check_working_version", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "publish_snapshot", "to": "read_back", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "check_pointer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "read_back", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "check_working_version", "to": "publish_snapshot", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_sidecar_commit_metadata_check_working_version_route == 'publish'"}},
+      {"from": "check_working_version", "to": "read_back", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_sidecar_commit_metadata_check_working_version_route == 'skip'"}}
     ]
   }
 }

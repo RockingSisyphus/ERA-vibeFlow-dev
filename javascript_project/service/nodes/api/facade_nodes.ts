@@ -362,14 +362,14 @@ export function* returnAppliedReceiptProgress(inputs: any, _params: any, _contex
                 ...working, expectedVersion: working.version, publishApplied: true,
             } };
         }
-        if (!working.stage) yield { kind: "resource", capability: "era.lifecycle.admission", operation: "schedule", input: {
+        if (!working.stage && state.work.step.kind === "execute") yield { kind: "resource", capability: "era.lifecycle.admission", operation: "schedule", input: {
                 key: "era-working-save",
                 delayMs: 200,
                 maxDelayMs: 2000,
                 event: {
                     type: "manual_sync",
                     source: "era-api",
-                    args: [],
+                    args: state.work.step.task.primaryEvent.source === "era-api" ? ["api-write"] : [],
                 },
             } };
     }

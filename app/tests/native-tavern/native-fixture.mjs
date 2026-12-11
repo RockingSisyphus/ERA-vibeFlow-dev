@@ -2,6 +2,7 @@ import { resourceClient } from './native-resource-client.mjs';
 import * as expression from '../../../javascript_project/expression/generated/release/node.js';
 import * as compaction from '../../../javascript_project/compaction/generated/release/node.js';
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { fileURLToPath, URL as ResourceURL } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -66,6 +67,18 @@ export const deferred = () => {
   });
   return { promise, resolve, reject };
 };
+// 测试宿主在保存完成时发送酒馆事件，延迟保存的用例自行选择完成时机。
+export function settingsSaveHost(schedule) {
+  const eventSource = new EventEmitter();
+  const eventTypes = { SETTINGS_UPDATED: 'settings_updated' };
+  return {
+    eventSource,
+    eventTypes,
+    saveSettingsDebounced() {
+      schedule(() => eventSource.emit(eventTypes.SETTINGS_UPDATED));
+    },
+  };
+}
 function environment() {
   const page = new EventTarget();
   page.top = page;

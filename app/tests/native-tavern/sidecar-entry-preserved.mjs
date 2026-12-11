@@ -65,7 +65,7 @@ immediate('commit_metadata', { sidecarId: id, snapshot, workingVersion: 99 });
 assert.equal(calls.length, before, 'stale working version must not publish or rewrite pointer');
 const working = immediate('write_working', { record: snapshot, dirty: true, expectedVersion: 0 });
 assert.equal(working.working.version, 1);
-assert.equal(calls.at(-1)[2], false);
+assert.equal(calls.length, before, 'saving unfinished work must keep the last published snapshot');
 const clone = immediate('read_working');
 clone.working.record.state.statData.hp = 0;
 assert.equal(immediate('read_working').working.record.state.statData.hp, 9);

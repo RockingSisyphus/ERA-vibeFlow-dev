@@ -12,7 +12,7 @@
           title="重新计算所有变量"
           :disabled="pendingAction !== null"
           :aria-busy="pendingAction === 'full'"
-          @click.stop="onFullSync"
+          @click.stop="onSync('full')"
         >
           <!-- 发起全量变量重算。 -->
           <span class="ico" aria-hidden="true">🔄</span>
@@ -31,7 +31,7 @@
           title="只重算最新一楼的变量"
           :disabled="pendingAction !== null"
           :aria-busy="pendingAction === 'latest'"
-          @click.stop="onLastSync"
+          @click.stop="onSync('latest')"
         >
           <!-- 发起最近一楼的变量重算。 -->
           <span class="ico" aria-hidden="true">♻️</span>
@@ -44,7 +44,6 @@
         </p>
       </div>
 
-      <!-- 新增：时间旅行/回滚功能 -->
       <div class="btn-group">
         <div class="input-btn-combo">
           <input
@@ -113,6 +112,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import toastr from 'toastr';
+import type { EraFacade } from '../../../service/public-api';
 import { requestEraService } from '../../../service/client';
 import { ERA_UI_EVENT } from '../../../service/types';
 import { Logger } from '../../../utils/log';
@@ -124,75 +124,57 @@ const logger = new Logger();
 const rollbackId = ref<number | string | null>(null);
 const pendingAction = ref<'full' | 'latest' | 'rollback' | 'initialize' | null>(null);
 
-async function submitUiCommand(type: string, args: readonly unknown[], label: string): Promise<void> {
-  await awaitUiSettlement(requestEraService(type, args, 'ui'), label);
-}
-
-async function runUiCommand(
+/** 等待操作提交后再显示结果，期间禁用操作卡上的其他按钮。 */
+async function runAction(
   action: Exclude<typeof pendingAction.value, null>,
-  type: string,
-  args: readonly unknown[],
-  label: string,
-): Promise<void> {
+  execute: () => Promise<unknown>,
+  result: {
+    success: string;
+    successTitle?: string;
+    failure: string | ((error: unknown) => string);
+    failureTitle?: string;
+  },
+) {
   if (pendingAction.value !== null) return;
   pendingAction.value = action;
   try {
-    await submitUiCommand(type, args, label);
+    await execute();
+    toastr.success(result.success, result.successTitle ?? '操作成功');
+  } catch (error) {
+    logger.error(action, '快捷操作失败。', error);
+    toastr.error(
+      typeof result.failure === 'function' ? result.failure(error) : result.failure,
+      result.failureTitle ?? '操作失败',
+    );
   } finally {
     pendingAction.value = null;
   }
 }
 
-async function onInitialize(mode: 'traditional' | 'external') {
-  logger.log('onInitialize', `快速初始化：${mode}`);
-  try {
-    await runUiCommand('initialize', ERA_UI_EVENT.INITIALIZE_RESOURCES, [{ mode }], '资源初始化');
-    toastr.success(
-      mode === 'external' ? '示例变量、世界书和外置状态栏已保存并启用。' : '示例变量、世界书和传统状态栏已保存。',
-      '初始化完成',
-    );
-  } catch (error) {
-    logger.error('onInitialize', '资源初始化失败。', error);
-    toastr.error(error instanceof Error ? error.message : String(error), '初始化未完成');
-  }
+function onInitialize(mode: 'traditional' | 'external') {
+  return runAction(
+    'initialize',
+    () => awaitUiSettlement(requestEraService(ERA_UI_EVENT.INITIALIZE_RESOURCES, [{ mode }], 'ui'), '资源初始化'),
+    {
+      success:
+        mode === 'external' ? '示例变量、世界书和外置状态栏已保存并启用。' : '示例变量、世界书和传统状态栏已保存。',
+      successTitle: '初始化完成',
+      failure: error => (error instanceof Error ? error.message : String(error)),
+      failureTitle: '初始化未完成',
+    },
+  );
 }
 
-/** 完全重算通过公共 Facade 进入同一同步事务，避免 UI 自行重放消息。 */
-async function onFullSync() {
-  logger.log('onFullSync', '点击“完全重算变量”，直达 ERA Service。');
-  try {
-    if (pendingAction.value !== null) return;
-    pendingAction.value = 'full';
-    try {
-      const api = await waitForEraFacade();
-      await api.sync({ mode: 'full' });
-    } finally {
-      pendingAction.value = null;
-    }
-    toastr.success('“完全重算变量”已完成。', '操作成功');
-  } catch (error) {
-    logger.error('onFullSync', '完全重算失败。', error);
-    toastr.error('完全重算未完成，请检查控制台。', '操作失败');
-  }
+async function submitSync(options: Parameters<EraFacade['sync']>[0]) {
+  return (await waitForEraFacade()).sync(options);
 }
 
-/** 只重算最新楼层，并等待 Sidecar 提交完成，避免 UI 把入队成功误报为业务成功。 */
-async function onLastSync() {
-  logger.log('onLastSync', '点击“重算最后一楼变量”，直达 ERA Service。');
-  try {
-    if (pendingAction.value !== null) return;
-    pendingAction.value = 'latest';
-    try {
-      const api = await waitForEraFacade();
-      await api.sync({ mode: 'latest' });
-    } finally {
-      pendingAction.value = null;
-    }
-    toastr.success('“重算最后一楼变量”已完成。', '操作成功');
-  } catch (error) {
-    logger.error('onLastSync', '最后一楼重算失败。', error);
-    toastr.error('最后一楼重算未完成，请检查控制台。', '操作失败');
-  }
+function onSync(mode: 'full' | 'latest') {
+  const full = mode === 'full';
+  return runAction(mode, () => submitSync({ mode }), {
+    success: full ? '“完全重算变量”已完成。' : '“重算最后一楼变量”已完成。',
+    failure: full ? '完全重算未完成，请检查控制台。' : '最后一楼重算未完成，请检查控制台。',
+  });
 }
 
 /** 定向回滚先校验消息 ID，防止无效输入进入 Service FIFO。 */
@@ -202,26 +184,14 @@ async function onRollbackTo() {
     toastr.warning('请输入有效的非负安全整数消息 ID。', '输入无效');
     return;
   }
-  logger.log('onRollbackTo', `点击“回滚到”，直达 ERA Service (message_id: ${messageId})。`);
-  try {
-    if (pendingAction.value !== null) return;
-    pendingAction.value = 'rollback';
-    try {
-      const api = await waitForEraFacade();
-      await api.sync({ rollbackTo: messageId });
-    } finally {
-      pendingAction.value = null;
-    }
-    toastr.success(`已回滚到消息 #${messageId}。`, '操作成功');
-  } catch (error) {
-    logger.error('onRollbackTo', '定向回滚失败。', error);
-    toastr.error('定向回滚未完成，请检查控制台。', '操作失败');
-  }
+  await runAction('rollback', () => submitSync({ rollbackTo: messageId }), {
+    success: `已回滚到消息 #${messageId}。`,
+    failure: '定向回滚未完成，请检查控制台。',
+  });
 }
 </script>
 
 <style scoped>
-/* === 新增：输入框与按钮组合 === */
 .input-btn-combo {
   display: flex;
   gap: 8px;

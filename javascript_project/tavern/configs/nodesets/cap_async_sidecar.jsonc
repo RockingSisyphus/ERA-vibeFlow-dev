@@ -18,7 +18,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "frame",
@@ -81,13 +80,13 @@
       }
     ],
     "edges": [
-      {"from": "choose", "to": "route_read_record", "when": "era_tavern_cap_async_sidecar_choose_route == 'read_record'", "schedule": true, "transfer": true},
-      {"from": "route_read_record", "to": "join_return", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "route_write_record__upload_file", "when": "era_tavern_cap_async_sidecar_choose_route == 'write_record'", "schedule": true, "transfer": true},
-      {"from": "route_write_record__return_file", "to": "join_return", "schedule": true, "transfer": true},
-      {"from": "route_write_record__upload_file", "to": "route_write_record__return_file", "schedule": true, "transfer": true},
-      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
-      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
+      {"from": "choose", "to": "route_read_record", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_cap_async_sidecar_choose_route == 'read_record'"}},
+      {"from": "route_read_record", "to": "join_return", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose", "to": "route_write_record__upload_file", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_cap_async_sidecar_choose_route == 'write_record'"}},
+      {"from": "route_write_record__return_file", "to": "join_return", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "route_write_record__upload_file", "to": "route_write_record__return_file", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "choose", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_return", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ]
   }
 }

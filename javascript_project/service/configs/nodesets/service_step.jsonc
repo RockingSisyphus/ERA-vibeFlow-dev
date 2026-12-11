@@ -37,7 +37,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "routed_step",
@@ -100,17 +99,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "route_simple_task", "schedule": true, "transfer": true},
-      {"from": "route_simple_task", "to": "task_update_mk", "when": "simple_task_route == 'update-mk'", "schedule": true, "transfer": true},
-      {"from": "task_update_mk", "to": "end", "schedule": true, "transfer": true},
-      {"from": "route_simple_task", "to": "task_agent_settings", "when": "simple_task_route == 'agent-settings'", "schedule": true, "transfer": true},
-      {"from": "task_agent_settings", "to": "end", "schedule": true, "transfer": true},
-      {"from": "route_simple_task", "to": "task_ignore", "when": "simple_task_route == 'ignore'", "schedule": true, "transfer": true},
-      {"from": "task_ignore", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "route_simple_task", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "task_update_mk", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "task_agent_settings", "schedule": false, "transfer": true}
+      {"from": "start", "to": "route_simple_task", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "route_simple_task", "to": "task_update_mk", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "simple_task_route == 'update-mk'"}},
+      {"from": "task_update_mk", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "route_simple_task", "to": "task_agent_settings", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "simple_task_route == 'agent-settings'"}},
+      {"from": "task_agent_settings", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "route_simple_task", "to": "task_ignore", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "simple_task_route == 'ignore'"}},
+      {"from": "task_ignore", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "route_simple_task", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "task_update_mk", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "task_agent_settings", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

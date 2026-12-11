@@ -1,5 +1,15 @@
-import type { Finding, QualityReport } from './types.ts';
+import type { Finding, FindingSeed, QualityReport } from './types.ts';
 import { stableStringify } from './baseline.ts';
+
+export function compareFindingSeeds(left: FindingSeed, right: FindingSeed): number {
+  return (
+    left.path.localeCompare(right.path, 'en') ||
+    left.line - right.line ||
+    left.column - right.column ||
+    left.ruleId.localeCompare(right.ruleId, 'en') ||
+    left.objectId.localeCompare(right.objectId, 'en')
+  );
+}
 
 export function sortFindings(findings: Finding[]): Finding[] {
   const severityOrder = { error: 0, warning: 1, info: 2 };

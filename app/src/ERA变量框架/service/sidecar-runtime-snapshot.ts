@@ -27,12 +27,13 @@ export interface SidecarRuntimeSnapshot {
 }
 
 let active: SidecarRuntimeSnapshot | null = null;
-const subscribers = new Set<(snapshot: SidecarRuntimeSnapshot | null) => void>();
+type SnapshotListener = (snapshot: SidecarRuntimeSnapshot | null, apiWrite: boolean) => void;
+const subscribers = new Set<SnapshotListener>();
 
-function notify(snapshot: SidecarRuntimeSnapshot | null): void {
+function notify(snapshot: SidecarRuntimeSnapshot | null, apiWrite = false): void {
   for (const subscriber of [...subscribers]) {
     try {
-      subscriber(snapshot === null ? null : structuredClone(snapshot));
+      subscriber(snapshot === null ? null : structuredClone(snapshot), apiWrite);
     } catch (error) {
       console.error('ERA 状态订阅者执行失败，已隔离该回调。', error);
     }
@@ -43,9 +44,9 @@ function sameIdentity(left: SidecarRuntimeIdentity, right: SidecarRuntimeIdentit
   return left.characterId === right.characterId && left.groupId === right.groupId && left.chatId === right.chatId;
 }
 
-export function publishSidecarRuntimeSnapshot(snapshot: SidecarRuntimeSnapshot, notifySubscribers = true): void {
+export function publishSidecarRuntimeSnapshot(snapshot: SidecarRuntimeSnapshot, notifySubscribers = true, apiWrite = false): void {
   active = structuredClone(snapshot);
-  if (notifySubscribers) notify(active);
+  if (notifySubscribers) notify(active, apiWrite);
 }
 
 export function clearSidecarRuntimeSnapshot(): void {
@@ -59,11 +60,11 @@ export function clearSidecarRuntimeSnapshot(): void {
  * 快照；为了避免跨聊天串线，聊天切换、stop 与 pagehide 会收到 null，绝不回退到聊天变量。
  */
 export function subscribeSidecarRuntimeSnapshot(
-  subscriber: (snapshot: SidecarRuntimeSnapshot | null) => void,
+  subscriber: SnapshotListener,
 ): () => void {
   subscribers.add(subscriber);
   try {
-    subscriber(active === null ? null : structuredClone(active));
+    subscriber(active === null ? null : structuredClone(active), false);
   } catch (error) {
     subscribers.delete(subscriber);
     console.error('ERA 状态订阅者初始化失败，已取消该订阅。', error);

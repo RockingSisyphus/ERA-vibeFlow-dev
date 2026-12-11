@@ -35,7 +35,7 @@ export function CheckWorkingVersion(inputs: any, params: any): any {
 export function PublishSnapshot(inputs: any, params: any): any {
   const f=takeFrame(inputs),snapshot=snapshotFacts(f.input);
   const published=sameIdentity(snapshot.identity,currentIdentity(f.session.api));
-  if(published){f.session.activeSnapshot=structuredClone(snapshot);f.session.publishSnapshot?.(snapshot,f.input.notifySubscribers!==false);}
+  if(published){f.session.activeSnapshot=structuredClone(snapshot);f.session.publishSnapshot?.(snapshot,f.input.notifySubscribers!==false,f.input.apiWrite===true);}
   f.result={status:published?"published":"ignored",sidecarId:snapshot.sidecarId};
   return emit({frame:f},params);
 }

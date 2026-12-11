@@ -7,7 +7,7 @@
       "directories": [
         {
           "path": "manifests",
-          "purpose": "现行Schema同步检查输入"
+          "purpose": "宏插件注册元数据"
         }
       ]
     }

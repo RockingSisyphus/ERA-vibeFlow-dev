@@ -222,11 +222,17 @@ export function* runProgress(inputs: Readonly<{
         sidecarCommitted = true;
         // 指针已经存在；重复机械提交不会写入任何 ERA 聊天状态，只在文件回读成功后
         // 刷新当前页面宏快照。
+        // 只标记纯 API 写入的发布。编辑、生成和手动重放仍交给世界推演订阅者。
+        const apiWrite = request.step.kind === "execute" && request.step.events.length > 0 &&
+            request.step.events.every(event => event.source === "era-api" &&
+                (event.type === "era.facade.commit" ||
+                    event.type === "manual_sync" && event.args[0]?.kind === "json" && event.args[0].value === "api-write"));
         yield { kind: "resource", capability: "era.tavern.sidecar", operation: "commit_metadata", input: {
                 sidecarId: id,
                 snapshot: record,
                 sourceBasis,
                 expectedSidecarId: id,
+                apiWrite,
                 notifySubscribers: initialWorking ? false : request.syncCursor == null,
                 ...(initialWorking ? { workingVersion: saveWorkingVersion } : {}),
             } };
@@ -237,6 +243,7 @@ export function* runProgress(inputs: Readonly<{
                     record,
                     dirty: false,
                     nativeCandidate: null,
+                    apiWrite,
                     notifySubscribers: request.syncCursor == null,
                 } };
         }

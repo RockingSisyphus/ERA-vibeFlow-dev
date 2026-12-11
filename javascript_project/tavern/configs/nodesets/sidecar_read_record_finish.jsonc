@@ -18,7 +18,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "frame",
@@ -111,20 +110,20 @@
       }
     ],
     "edges": [
-      {"from": "execute", "to": "choose_response", "schedule": true, "transfer": true},
-      {"from": "choose_response", "to": "missing", "when": "era_tavern_sidecar_read_record_finish_choose_response_route == 'missing'", "schedule": true, "transfer": true},
-      {"from": "choose_response", "to": "read_text", "when": "era_tavern_sidecar_read_record_finish_choose_response_route == 'found'", "schedule": true, "transfer": true},
-      {"from": "choose_response", "to": "failed", "when": "era_tavern_sidecar_read_record_finish_choose_response_route == 'failed'", "schedule": true, "transfer": true},
-      {"from": "read_text", "to": "choose_json", "schedule": true, "transfer": true},
-      {"from": "choose_json", "to": "found", "when": "era_tavern_sidecar_read_record_finish_choose_json_route == 'found'", "schedule": true, "transfer": true},
-      {"from": "choose_json", "to": "invalid", "when": "era_tavern_sidecar_read_record_finish_choose_json_route == 'invalid'", "schedule": true, "transfer": true},
-      {"from": "missing", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "found", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "invalid", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "failed", "to": "join_result", "schedule": true, "transfer": true},
-      {"from": "join_result", "to": "return_result", "schedule": true, "transfer": true},
-      {"from": "start", "to": "execute", "schedule": true, "transfer": true},
-      {"from": "return_result", "to": "end", "schedule": true, "transfer": true}
+      {"from": "execute", "to": "choose_response", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose_response", "to": "missing", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_sidecar_read_record_finish_choose_response_route == 'missing'"}},
+      {"from": "choose_response", "to": "read_text", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_sidecar_read_record_finish_choose_response_route == 'found'"}},
+      {"from": "choose_response", "to": "failed", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_sidecar_read_record_finish_choose_response_route == 'failed'"}},
+      {"from": "read_text", "to": "choose_json", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose_json", "to": "found", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_sidecar_read_record_finish_choose_json_route == 'found'"}},
+      {"from": "choose_json", "to": "invalid", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_sidecar_read_record_finish_choose_json_route == 'invalid'"}},
+      {"from": "missing", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "found", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "invalid", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "failed", "to": "join_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_result", "to": "return_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "execute", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "return_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ]
   }
 }

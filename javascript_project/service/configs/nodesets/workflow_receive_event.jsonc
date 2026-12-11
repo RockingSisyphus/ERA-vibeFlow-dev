@@ -12,7 +12,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [{"key":"host_resources","type":"era.workflow.host_resources","required":true,"display_name":"所属 ERA 实例的本地资源"}],
     "max_steps": 13,
     "nodes": [
@@ -81,15 +80,15 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "prepare_pull", "schedule": true, "transfer": true},
-      {"from": "receive", "to": "decode", "schedule": true, "transfer": true},
-      {"from": "decode", "to": "end", "schedule": true, "transfer": true},
-      {"from": "prepare_pull", "to": "encode_pull", "schedule": true, "transfer": true},
-      {"from": "encode_pull", "to": "send_pull", "schedule": true, "transfer": true},
-      {"from": "send_pull", "to": "receive", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "prepare_pull", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "decode", "schedule": false, "transfer": true}
+      {"from": "start", "to": "prepare_pull", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "receive", "to": "decode", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "decode", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare_pull", "to": "encode_pull", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "encode_pull", "to": "send_pull", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "send_pull", "to": "receive", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "prepare_pull", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "decode", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

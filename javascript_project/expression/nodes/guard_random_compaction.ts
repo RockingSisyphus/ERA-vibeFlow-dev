@@ -1,3 +1,4 @@
+import { nodeInput, type NodeInputs } from "../base_lib/expression_node_inputs.ts";
 export function guardRandomCompactionNode(inputs: NodeInputs): any {
   return {
     random_guarded_symbolic_layer: nodeInput(
@@ -8,11 +9,3 @@ export function guardRandomCompactionNode(inputs: NodeInputs): any {
 }
 
 export { guardRandomCompactionNode as run };
-
-type NodeInputs = Readonly<Record<string, unknown>>;
-function nodeInput<T>(inputs: NodeInputs, key: string): T {
-  const item = inputs[key];
-  return item !== null && typeof item === "object" && "value" in item
-    ? ((item as { value: unknown }).value as T)
-    : (item as T);
-}

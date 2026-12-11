@@ -71,13 +71,13 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "quick_check", "schedule": true, "transfer": true},
-      {"from": "quick_check", "to": "identity", "when": "macro.contains == false", "schedule": true, "transfer": true},
-      {"from": "quick_check", "to": "build_snapshot", "when": "macro.contains == true", "schedule": true, "transfer": true},
-      {"from": "build_snapshot", "to": "replace_all", "schedule": true, "transfer": true},
-      {"from": "identity", "to": "output_join", "schedule": true, "transfer": true},
-      {"from": "replace_all", "to": "output_join", "schedule": true, "transfer": true},
-      {"from": "output_join", "to": "end", "schedule": true, "transfer": true}
+      {"from": "start", "to": "quick_check", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "quick_check", "to": "identity", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "macro.contains == false"}},
+      {"from": "quick_check", "to": "build_snapshot", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "macro.contains == true"}},
+      {"from": "build_snapshot", "to": "replace_all", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "identity", "to": "output_join", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "replace_all", "to": "output_join", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "output_join", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

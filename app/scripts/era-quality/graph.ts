@@ -1,3 +1,4 @@
+import { compareFindingSeeds } from './report.ts';
 import type { DependencyGraph, FindingSeed, ImportFact, ParsedFile, QualityPolicy } from './types.ts';
 
 function normalizePath(value: string): string {
@@ -65,16 +66,6 @@ export function matchesPathPattern(filePath: string, pattern: string): boolean {
 
 function compareStrings(left: string, right: string): number {
   return left.localeCompare(right, 'en');
-}
-
-function stableFindingSort(left: FindingSeed, right: FindingSeed): number {
-  return (
-    compareStrings(left.path, right.path) ||
-    left.line - right.line ||
-    left.column - right.column ||
-    compareStrings(left.ruleId, right.ruleId) ||
-    compareStrings(left.objectId, right.objectId)
-  );
 }
 
 interface FileIndex {
@@ -458,7 +449,7 @@ export function dependencyFindings(files: ParsedFile[], graph: DependencyGraph, 
     }
   }
 
-  return findings.sort(stableFindingSort);
+  return findings.sort(compareFindingSeeds);
 }
 
 function cyclicRuntimeEdges(runtime: Record<string, string[]>): Array<[string, string]> {
@@ -575,5 +566,5 @@ export function architectureFindings(
     }
   }
 
-  return findings.sort(stableFindingSort);
+  return findings.sort(compareFindingSeeds);
 }

@@ -30,6 +30,340 @@
             "display_name": "公式计算的最终变量和缩短建议",
             "as": "expressionResponse"
           }
+        ],
+        "edges": [
+          {
+            "from": "encode_response",
+            "to": "protocol_end",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
+            "schedule": true,
+            "transfer": true,
+            "id": 0,
+            "dispatch": null,
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "start",
+            "to": "prepare_direct_request",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
+            "schedule": true,
+            "transfer": true,
+            "id": 1,
+            "dispatch": null,
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "prepare_direct_request",
+            "to": "execute_layer",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
+            "schedule": true,
+            "transfer": true,
+            "id": 2,
+            "dispatch": null,
+            "transfers": [
+              {
+                "provider": "prepared_request",
+                "requirement": "era.expression.request"
+              }
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "可交给共享步骤的请求 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+              ],
+              "branch_lines": [
+                "可交给共享步骤的请求 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+              ]
+            }
+          },
+          {
+            "from": "execute_layer",
+            "to": "select_entry_return",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule"
+            ],
+            "schedule": true,
+            "transfer": false,
+            "id": 3,
+            "dispatch": null,
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "prepare_direct_request",
+            "to": "select_entry_return",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
+            "schedule": false,
+            "transfer": true,
+            "id": 4,
+            "dispatch": null,
+            "transfers": [
+              {
+                "provider": "entry_return",
+                "requirement": "era.workflow.entry_return"
+              }
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+              ],
+              "branch_lines": [
+                "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+              ]
+            }
+          },
+          {
+            "from": "select_entry_return",
+            "to": "end",
+            "condition_text": "return_route == 'direct'",
+            "edge_type": "vibeflow.edge.schedule",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule"
+            ],
+            "schedule": true,
+            "transfer": false,
+            "config": {
+              "when": "return_route == 'direct'"
+            },
+            "condition": {
+              "key": "return_route",
+              "operator": "==",
+              "literal": "direct"
+            },
+            "id": 5,
+            "dispatch": "exclusive",
+            "transfers": [],
+            "presentation": {
+              "label": "互斥分流",
+              "line": {
+                "stroke": "#623da2",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "label_style": {
+                "fill": "#eee6f9",
+                "stroke": "#623da2",
+                "text": "#623da2"
+              },
+              "lines": [
+                "互斥分流",
+                "条件：return_route == 'direct'"
+              ],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "select_entry_return",
+            "to": "encode_response",
+            "condition_text": "return_route == 'protocol'",
+            "edge_type": "vibeflow.edge.schedule",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule"
+            ],
+            "schedule": true,
+            "transfer": false,
+            "config": {
+              "when": "return_route == 'protocol'"
+            },
+            "condition": {
+              "key": "return_route",
+              "operator": "==",
+              "literal": "protocol"
+            },
+            "id": 6,
+            "dispatch": "exclusive",
+            "transfers": [],
+            "presentation": {
+              "label": "互斥分流",
+              "line": {
+                "stroke": "#623da2",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "label_style": {
+                "fill": "#eee6f9",
+                "stroke": "#623da2",
+                "text": "#623da2"
+              },
+              "lines": [
+                "互斥分流",
+                "条件：return_route == 'protocol'"
+              ],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "execute_layer",
+            "to": "encode_response",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
+            "schedule": false,
+            "transfer": true,
+            "id": 7,
+            "dispatch": null,
+            "transfers": [
+              {
+                "provider": "expression_response",
+                "requirement": "era.expression.response"
+              }
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "公式计算的最终变量和缩短建议 → 原计算流程的完整结果 [era.expression.response]"
+              ],
+              "branch_lines": [
+                "公式计算的最终变量和缩短建议 → 原计算流程的完整结果 [era.expression.response]"
+              ]
+            }
+          }
+        ],
+        "edge_groups": [],
+        "dispatch_pairs": [
+          [
+            5,
+            6,
+            "exclusive"
+          ]
         ]
       },
       "protocol": {
@@ -58,6 +392,340 @@
           "encode_response",
           "protocol_end",
           "select_entry_return"
+        ],
+        "edges": [
+          {
+            "from": "protocol_start",
+            "to": "decode_request",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
+            "schedule": true,
+            "transfer": true,
+            "id": 0,
+            "dispatch": null,
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "decode_request",
+            "to": "execute_layer",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
+            "schedule": true,
+            "transfer": true,
+            "id": 1,
+            "dispatch": null,
+            "transfers": [
+              {
+                "provider": "request",
+                "requirement": "era.expression.request"
+              }
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "恢复原类型的完整业务输入 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+              ],
+              "branch_lines": [
+                "恢复原类型的完整业务输入 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+              ]
+            }
+          },
+          {
+            "from": "encode_response",
+            "to": "protocol_end",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
+            "schedule": true,
+            "transfer": true,
+            "id": 2,
+            "dispatch": null,
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "execute_layer",
+            "to": "select_entry_return",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule"
+            ],
+            "schedule": true,
+            "transfer": false,
+            "id": 3,
+            "dispatch": null,
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "decode_request",
+            "to": "select_entry_return",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
+            "schedule": false,
+            "transfer": true,
+            "id": 4,
+            "dispatch": null,
+            "transfers": [
+              {
+                "provider": "entry_return",
+                "requirement": "era.workflow.entry_return"
+              }
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+              ],
+              "branch_lines": [
+                "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+              ]
+            }
+          },
+          {
+            "from": "select_entry_return",
+            "to": "end",
+            "condition_text": "return_route == 'direct'",
+            "edge_type": "vibeflow.edge.schedule",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule"
+            ],
+            "schedule": true,
+            "transfer": false,
+            "config": {
+              "when": "return_route == 'direct'"
+            },
+            "condition": {
+              "key": "return_route",
+              "operator": "==",
+              "literal": "direct"
+            },
+            "id": 5,
+            "dispatch": "exclusive",
+            "transfers": [],
+            "presentation": {
+              "label": "互斥分流",
+              "line": {
+                "stroke": "#623da2",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "label_style": {
+                "fill": "#eee6f9",
+                "stroke": "#623da2",
+                "text": "#623da2"
+              },
+              "lines": [
+                "互斥分流",
+                "条件：return_route == 'direct'"
+              ],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "select_entry_return",
+            "to": "encode_response",
+            "condition_text": "return_route == 'protocol'",
+            "edge_type": "vibeflow.edge.schedule",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule"
+            ],
+            "schedule": true,
+            "transfer": false,
+            "config": {
+              "when": "return_route == 'protocol'"
+            },
+            "condition": {
+              "key": "return_route",
+              "operator": "==",
+              "literal": "protocol"
+            },
+            "id": 6,
+            "dispatch": "exclusive",
+            "transfers": [],
+            "presentation": {
+              "label": "互斥分流",
+              "line": {
+                "stroke": "#623da2",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "label_style": {
+                "fill": "#eee6f9",
+                "stroke": "#623da2",
+                "text": "#623da2"
+              },
+              "lines": [
+                "互斥分流",
+                "条件：return_route == 'protocol'"
+              ],
+              "branch_lines": []
+            }
+          },
+          {
+            "from": "execute_layer",
+            "to": "encode_response",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
+            "schedule": false,
+            "transfer": true,
+            "id": 7,
+            "dispatch": null,
+            "transfers": [
+              {
+                "provider": "expression_response",
+                "requirement": "era.expression.response"
+              }
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "公式计算的最终变量和缩短建议 → 原计算流程的完整结果 [era.expression.response]"
+              ],
+              "branch_lines": [
+                "公式计算的最终变量和缩短建议 → 原计算流程的完整结果 [era.expression.response]"
+              ]
+            }
+          }
+        ],
+        "edge_groups": [],
+        "dispatch_pairs": [
+          [
+            5,
+            6,
+            "exclusive"
+          ]
         ]
       }
     },
@@ -660,138 +1328,452 @@
       {
         "from": "protocol_start",
         "to": "decode_request",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 0,
         "dispatch": null,
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [],
+          "branch_lines": []
+        }
       },
       {
         "from": "decode_request",
         "to": "execute_layer",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 1,
         "dispatch": null,
         "transfers": [
           {
             "provider": "request",
             "requirement": "era.expression.request"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [
+            "恢复原类型的完整业务输入 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+          ],
+          "branch_lines": [
+            "恢复原类型的完整业务输入 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+          ]
+        }
       },
       {
         "from": "encode_response",
         "to": "protocol_end",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 2,
         "dispatch": null,
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [],
+          "branch_lines": []
+        }
       },
       {
         "from": "start",
         "to": "prepare_direct_request",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 3,
         "dispatch": null,
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [],
+          "branch_lines": []
+        }
       },
       {
         "from": "prepare_direct_request",
         "to": "execute_layer",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule_transfer",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          },
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule",
+          "transfer"
+        ],
         "schedule": true,
         "transfer": true,
+        "id": 4,
         "dispatch": null,
         "transfers": [
           {
             "provider": "prepared_request",
             "requirement": "era.expression.request"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [
+            "可交给共享步骤的请求 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+          ],
+          "branch_lines": [
+            "可交给共享步骤的请求 → 初始变量、函数及需要依次计算的公式 [era.expression.request]"
+          ]
+        }
       },
       {
         "from": "execute_layer",
         "to": "select_entry_return",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.schedule",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule"
+        ],
         "schedule": true,
         "transfer": false,
+        "id": 5,
         "dispatch": null,
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "正常流程",
+          "line": {
+            "stroke": "#37352f",
+            "width": 2.4,
+            "arrow": "filled"
+          },
+          "lines": [],
+          "branch_lines": []
+        }
       },
       {
         "from": "decode_request",
         "to": "select_entry_return",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.transfer",
+        "produces": [
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "transfer"
+        ],
         "schedule": false,
         "transfer": true,
+        "id": 6,
         "dispatch": null,
         "transfers": [
           {
             "provider": "entry_return",
             "requirement": "era.workflow.entry_return"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "仅传递数据",
+          "line": {
+            "stroke": "#716c60",
+            "width": 1.6,
+            "dash": [
+              7,
+              5
+            ],
+            "arrow": "open"
+          },
+          "lines": [
+            "仅传递数据",
+            "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+          ],
+          "branch_lines": [
+            "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+          ]
+        }
       },
       {
         "from": "prepare_direct_request",
         "to": "select_entry_return",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.transfer",
+        "produces": [
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "transfer"
+        ],
         "schedule": false,
         "transfer": true,
+        "id": 7,
         "dispatch": null,
         "transfers": [
           {
             "provider": "entry_return",
             "requirement": "era.workflow.entry_return"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "仅传递数据",
+          "line": {
+            "stroke": "#716c60",
+            "width": 1.6,
+            "dash": [
+              7,
+              5
+            ],
+            "arrow": "open"
+          },
+          "lines": [
+            "仅传递数据",
+            "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+          ],
+          "branch_lines": [
+            "直接返回或通信回信 → 进入方式决定的返回合同 [era.workflow.entry_return]"
+          ]
+        }
       },
       {
         "from": "select_entry_return",
         "to": "end",
-        "when": "return_route == 'direct'",
+        "condition_text": "return_route == 'direct'",
+        "edge_type": "vibeflow.edge.schedule",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule"
+        ],
         "schedule": true,
         "transfer": false,
+        "config": {
+          "when": "return_route == 'direct'"
+        },
         "condition": {
           "key": "return_route",
           "operator": "==",
           "literal": "direct"
         },
+        "id": 8,
         "dispatch": "exclusive",
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "互斥分流",
+          "line": {
+            "stroke": "#623da2",
+            "width": 3,
+            "arrow": "filled"
+          },
+          "label_style": {
+            "fill": "#eee6f9",
+            "stroke": "#623da2",
+            "text": "#623da2"
+          },
+          "lines": [
+            "互斥分流",
+            "条件：return_route == 'direct'"
+          ],
+          "branch_lines": []
+        }
       },
       {
         "from": "select_entry_return",
         "to": "encode_response",
-        "when": "return_route == 'protocol'",
+        "condition_text": "return_route == 'protocol'",
+        "edge_type": "vibeflow.edge.schedule",
+        "produces": [
+          {
+            "fact": "target.trigger",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "schedule"
+        ],
         "schedule": true,
         "transfer": false,
+        "config": {
+          "when": "return_route == 'protocol'"
+        },
         "condition": {
           "key": "return_route",
           "operator": "==",
           "literal": "protocol"
         },
+        "id": 9,
         "dispatch": "exclusive",
-        "transfers": []
+        "transfers": [],
+        "presentation": {
+          "label": "互斥分流",
+          "line": {
+            "stroke": "#623da2",
+            "width": 3,
+            "arrow": "filled"
+          },
+          "label_style": {
+            "fill": "#eee6f9",
+            "stroke": "#623da2",
+            "text": "#623da2"
+          },
+          "lines": [
+            "互斥分流",
+            "条件：return_route == 'protocol'"
+          ],
+          "branch_lines": []
+        }
       },
       {
         "from": "execute_layer",
         "to": "encode_response",
-        "when": "",
+        "condition_text": "",
+        "edge_type": "vibeflow.edge.transfer",
+        "produces": [
+          {
+            "fact": "target.input",
+            "optional": false
+          }
+        ],
+        "effects": [
+          "transfer"
+        ],
         "schedule": false,
         "transfer": true,
+        "id": 10,
         "dispatch": null,
         "transfers": [
           {
             "provider": "expression_response",
             "requirement": "era.expression.response"
           }
-        ]
+        ],
+        "presentation": {
+          "label": "仅传递数据",
+          "line": {
+            "stroke": "#716c60",
+            "width": 1.6,
+            "dash": [
+              7,
+              5
+            ],
+            "arrow": "open"
+          },
+          "lines": [
+            "仅传递数据",
+            "公式计算的最终变量和缩短建议 → 原计算流程的完整结果 [era.expression.response]"
+          ],
+          "branch_lines": [
+            "公式计算的最终变量和缩短建议 → 原计算流程的完整结果 [era.expression.response]"
+          ]
+        }
       }
     ],
+    "edge_groups": [],
     "dispatch_pairs": [
       [
         8,
@@ -1952,316 +2934,1005 @@
           {
             "from": "start",
             "to": "validate_request",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 0,
             "dispatch": null,
-            "transfers": []
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
           },
           {
             "from": "validate_request",
             "to": "validate_random_context",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 1,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "normalized_expression_request",
                 "requirement": "era.expression.request.normalized"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ],
+              "branch_lines": [
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ]
+            }
           },
           {
             "from": "validate_random_context",
             "to": "parse_function_definitions",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 2,
             "dispatch": "parallel",
             "transfers": [
               {
                 "provider": "validated_random_request",
                 "requirement": "era.expression.request.normalized"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "并发分发",
+              "line": {
+                "stroke": "#006d77",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "lines": [
+                "并发分发",
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ],
+              "branch_lines": [
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ]
+            }
           },
           {
             "from": "parse_function_definitions",
             "to": "extract_function_dependencies",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 3,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "parsed_function_library",
                 "requirement": "era.expression.function_library.parsed"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "已经读懂算式结构的自定义函数 → 已经读懂算式结构的自定义函数 [era.expression.function_library.parsed]"
+              ],
+              "branch_lines": [
+                "已经读懂算式结构的自定义函数 → 已经读懂算式结构的自定义函数 [era.expression.function_library.parsed]"
+              ]
+            }
           },
           {
             "from": "parse_function_definitions",
             "to": "validate_function_purity",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 4,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "parsed_function_library",
                 "requirement": "era.expression.function_library.parsed"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "已经读懂算式结构的自定义函数 → 已经读懂算式结构的自定义函数 [era.expression.function_library.parsed]"
+              ],
+              "branch_lines": [
+                "已经读懂算式结构的自定义函数 → 已经读懂算式结构的自定义函数 [era.expression.function_library.parsed]"
+              ]
+            }
           },
           {
             "from": "extract_function_dependencies",
             "to": "validate_function_purity",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 5,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "function_dependencies",
                 "requirement": "era.expression.function_library.dependencies"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "每个函数会调用哪些其他自定义函数 → 每个函数会调用哪些其他自定义函数 [era.expression.function_library.dependencies]"
+              ],
+              "branch_lines": [
+                "每个函数会调用哪些其他自定义函数 → 每个函数会调用哪些其他自定义函数 [era.expression.function_library.dependencies]"
+              ]
+            }
           },
           {
             "from": "extract_function_dependencies",
             "to": "build_function_call_graph",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 6,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "function_dependencies",
                 "requirement": "era.expression.function_library.dependencies"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "每个函数会调用哪些其他自定义函数 → 每个函数会调用哪些其他自定义函数 [era.expression.function_library.dependencies]"
+              ],
+              "branch_lines": [
+                "每个函数会调用哪些其他自定义函数 → 每个函数会调用哪些其他自定义函数 [era.expression.function_library.dependencies]"
+              ]
+            }
           },
           {
             "from": "validate_function_purity",
             "to": "build_function_call_graph",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 7,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "function_purity_report",
                 "requirement": "era.expression.function_library.purity"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "函数参数和允许运算的检查结果 → 函数参数和允许运算的检查结果 [era.expression.function_library.purity]"
+              ],
+              "branch_lines": [
+                "函数参数和允许运算的检查结果 → 函数参数和允许运算的检查结果 [era.expression.function_library.purity]"
+              ]
+            }
           },
           {
             "from": "build_function_call_graph",
             "to": "reject_recursive_functions",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 8,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "function_call_graph",
                 "requirement": "era.expression.function_library.call_graph"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "待检查循环的函数调用关系 → 待检查循环的函数调用关系 [era.expression.function_library.call_graph]"
+              ],
+              "branch_lines": [
+                "待检查循环的函数调用关系 → 待检查循环的函数调用关系 [era.expression.function_library.call_graph]"
+              ]
+            }
           },
           {
             "from": "parse_function_definitions",
             "to": "compile_callable_functions",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 9,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "parsed_function_library",
                 "requirement": "era.expression.function_library.parsed"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "已经读懂算式结构的自定义函数 → 已经读懂算式结构的自定义函数 [era.expression.function_library.parsed]"
+              ],
+              "branch_lines": [
+                "已经读懂算式结构的自定义函数 → 已经读懂算式结构的自定义函数 [era.expression.function_library.parsed]"
+              ]
+            }
           },
           {
             "from": "reject_recursive_functions",
             "to": "compile_callable_functions",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 10,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "acyclic_function_graph",
                 "requirement": "era.expression.function_library.acyclic_graph"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "经过循环检查的调用关系及问题 → 经过循环检查的调用关系及问题 [era.expression.function_library.acyclic_graph]"
+              ],
+              "branch_lines": [
+                "经过循环检查的调用关系及问题 → 经过循环检查的调用关系及问题 [era.expression.function_library.acyclic_graph]"
+              ]
+            }
           },
           {
             "from": "validate_random_context",
             "to": "parse_operations",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 11,
             "dispatch": "parallel",
             "transfers": [
               {
                 "provider": "validated_random_request",
                 "requirement": "era.expression.request.normalized"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "并发分发",
+              "line": {
+                "stroke": "#006d77",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "lines": [
+                "并发分发",
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ],
+              "branch_lines": [
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ]
+            }
           },
           {
             "from": "validate_random_context",
             "to": "initialize_sequence_state",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 12,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "validated_random_request",
                 "requirement": "era.expression.request.normalized"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ],
+              "branch_lines": [
+                "已检查并整理好的公式计算请求 → 已检查并整理好的公式计算请求 [era.expression.request.normalized]"
+              ]
+            }
           },
           {
             "from": "initialize_sequence_state",
             "to": "operation_loop",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 13,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "sequence_state",
                 "requirement": "era.expression.sequence.state"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "当前公式计算位置和已更新变量 → 当前公式计算位置和已更新变量 [era.expression.sequence.state]"
+              ],
+              "branch_lines": [
+                "当前公式计算位置和已更新变量 → 当前公式计算位置和已更新变量 [era.expression.sequence.state]"
+              ]
+            }
           },
           {
             "from": "initialize_sequence_state",
             "to": "derive_symbolic_layer",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 14,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "sequence_state",
                 "requirement": "era.expression.sequence.state"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "当前公式计算位置和已更新变量 → 当前公式计算位置和已更新变量 [era.expression.sequence.state]"
+              ],
+              "branch_lines": [
+                "当前公式计算位置和已更新变量 → 当前公式计算位置和已更新变量 [era.expression.sequence.state]"
+              ]
+            }
           },
           {
             "from": "initialize_sequence_state",
             "to": "normalize_compaction",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 15,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "sequence_state",
                 "requirement": "era.expression.sequence.state"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "当前公式计算位置和已更新变量 → 当前公式计算位置和已更新变量 [era.expression.sequence.state]"
+              ],
+              "branch_lines": [
+                "当前公式计算位置和已更新变量 → 当前公式计算位置和已更新变量 [era.expression.sequence.state]"
+              ]
+            }
           },
           {
             "from": "operation_loop",
             "to": "derive_symbolic_layer",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 16,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "numeric_execution",
                 "requirement": "era.expression.execution.result"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "本轮公式得到的变量和随机使用记录 → 本轮公式得到的变量和随机使用记录 [era.expression.execution.result]"
+              ],
+              "branch_lines": [
+                "本轮公式得到的变量和随机使用记录 → 本轮公式得到的变量和随机使用记录 [era.expression.execution.result]"
+              ]
+            }
           },
           {
             "from": "derive_symbolic_layer",
             "to": "guard_random_compaction",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 17,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "symbolic_layer",
                 "requirement": "era.expression.symbolic.layer"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "相对起始变量表达的变化方案 → 相对起始变量表达的变化方案 [era.expression.symbolic.layer]"
+              ],
+              "branch_lines": [
+                "相对起始变量表达的变化方案 → 相对起始变量表达的变化方案 [era.expression.symbolic.layer]"
+              ]
+            }
           },
           {
             "from": "guard_random_compaction",
             "to": "normalize_compaction",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 18,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "random_guarded_symbolic_layer",
                 "requirement": "era.expression.symbolic.layer"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "相对起始变量表达的变化方案 → 相对起始变量表达的变化方案 [era.expression.symbolic.layer]"
+              ],
+              "branch_lines": [
+                "相对起始变量表达的变化方案 → 相对起始变量表达的变化方案 [era.expression.symbolic.layer]"
+              ]
+            }
           },
           {
             "from": "operation_loop",
             "to": "normalize_compaction",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 19,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "numeric_execution",
                 "requirement": "era.expression.execution.result"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "本轮公式得到的变量和随机使用记录 → 本轮公式得到的变量和随机使用记录 [era.expression.execution.result]"
+              ],
+              "branch_lines": [
+                "本轮公式得到的变量和随机使用记录 → 本轮公式得到的变量和随机使用记录 [era.expression.execution.result]"
+              ]
+            }
           },
           {
             "from": "normalize_compaction",
             "to": "end",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 20,
             "dispatch": null,
-            "transfers": []
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
           },
           {
             "from": "compile_callable_functions",
             "to": "initialize_sequence_state",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 21,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "compiled_function_library",
                 "requirement": "era.expression.function_library.compiled"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "等待全部分支汇合",
+              "line": {
+                "stroke": "#006d77",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "lines": [
+                "等待全部分支汇合",
+                "带可用性结论的函数库 → 带可用性结论的函数库 [era.expression.function_library.compiled]"
+              ],
+              "branch_lines": [
+                "等待全部分支汇合",
+                "带可用性结论的函数库 → 带可用性结论的函数库 [era.expression.function_library.compiled]"
+              ]
+            }
           },
           {
             "from": "parse_operations",
             "to": "initialize_sequence_state",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 22,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "parsed_operations",
                 "requirement": "era.expression.operations.parsed"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "等待全部分支汇合",
+              "line": {
+                "stroke": "#006d77",
+                "width": 3,
+                "arrow": "filled"
+              },
+              "lines": [
+                "等待全部分支汇合",
+                "按原顺序读出的变量公式 → 按原顺序读出的变量公式 [era.expression.operations.parsed]"
+              ],
+              "branch_lines": [
+                "等待全部分支汇合",
+                "按原顺序读出的变量公式 → 按原顺序读出的变量公式 [era.expression.operations.parsed]"
+              ]
+            }
           }
         ],
+        "edge_groups": [],
         "dispatch_pairs": [
           [
             2,
@@ -2756,78 +4427,252 @@
           {
             "from": "start",
             "to": "select_next_operation",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 0,
             "dispatch": null,
-            "transfers": []
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
           },
           {
             "from": "select_next_operation",
             "to": "initialize_ast_frames",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 1,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "current_operation",
                 "requirement": "era.expression.operation.current"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "当前一项公式及计算所需变量 → 当前一项公式及计算所需变量 [era.expression.operation.current]"
+              ],
+              "branch_lines": [
+                "当前一项公式及计算所需变量 → 当前一项公式及计算所需变量 [era.expression.operation.current]"
+              ]
+            }
           },
           {
             "from": "initialize_ast_frames",
             "to": "evaluate_ast",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 2,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "ast_frame_state",
                 "requirement": "era.expression.ast_frame.state"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "当前公式各步运算和函数参数的进度 → 当前公式各步运算和函数参数的进度 [era.expression.ast_frame.state]"
+              ],
+              "branch_lines": [
+                "当前公式各步运算和函数参数的进度 → 当前公式各步运算和函数参数的进度 [era.expression.ast_frame.state]"
+              ]
+            }
           },
           {
             "from": "select_next_operation",
             "to": "commit_operation_result",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.transfer",
+            "produces": [
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "transfer"
+            ],
             "schedule": false,
             "transfer": true,
+            "id": 3,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "current_operation",
                 "requirement": "era.expression.operation.current"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "仅传递数据",
+              "line": {
+                "stroke": "#716c60",
+                "width": 1.6,
+                "dash": [
+                  7,
+                  5
+                ],
+                "arrow": "open"
+              },
+              "lines": [
+                "仅传递数据",
+                "当前一项公式及计算所需变量 → 当前一项公式及计算所需变量 [era.expression.operation.current]"
+              ],
+              "branch_lines": [
+                "当前一项公式及计算所需变量 → 当前一项公式及计算所需变量 [era.expression.operation.current]"
+              ]
+            }
           },
           {
             "from": "evaluate_ast",
             "to": "commit_operation_result",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 4,
             "dispatch": null,
             "transfers": [
               {
                 "provider": "evaluated_expression",
                 "requirement": "era.expression.value"
               }
-            ]
+            ],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [
+                "当前公式实际算出的数值及问题 → 当前公式实际算出的数值及问题 [era.expression.value]"
+              ],
+              "branch_lines": [
+                "当前公式实际算出的数值及问题 → 当前公式实际算出的数值及问题 [era.expression.value]"
+              ]
+            }
           },
           {
             "from": "commit_operation_result",
             "to": "end",
-            "when": "",
+            "condition_text": "",
+            "edge_type": "vibeflow.edge.schedule_transfer",
+            "produces": [
+              {
+                "fact": "target.trigger",
+                "optional": false
+              },
+              {
+                "fact": "target.input",
+                "optional": false
+              }
+            ],
+            "effects": [
+              "schedule",
+              "transfer"
+            ],
             "schedule": true,
             "transfer": true,
+            "id": 5,
             "dispatch": null,
-            "transfers": []
+            "transfers": [],
+            "presentation": {
+              "label": "正常流程",
+              "line": {
+                "stroke": "#37352f",
+                "width": 2.4,
+                "arrow": "filled"
+              },
+              "lines": [],
+              "branch_lines": []
+            }
           }
-        ]
+        ],
+        "edge_groups": [],
+        "dispatch_pairs": []
       }
     }
   },
@@ -3056,6 +4901,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.types"
       ],
@@ -3161,6 +5007,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.types",
         "era.expression.operation"
       ],
@@ -3250,6 +5097,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.functions",
         "era.expression.types"
@@ -3340,7 +5188,8 @@
         }
       ],
       "base_libs": [
-        "era.expression.execution",
+        "era.expression.node_inputs",
+        "era.expression.execution_core",
         "era.expression.symbolic",
         "era.expression.types"
       ],
@@ -3503,6 +5352,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.functions",
         "era.expression.types"
@@ -3585,6 +5435,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.types"
       ],
@@ -3666,6 +5517,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.types"
       ],
@@ -3763,6 +5615,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.functions",
         "era.expression.types"
@@ -3938,7 +5791,8 @@
         }
       ],
       "base_libs": [
-        "era.expression.execution",
+        "era.expression.node_inputs",
+        "era.expression.execution_core",
         "era.expression.symbolic",
         "era.expression.types"
       ],
@@ -4020,6 +5874,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.functions",
         "era.expression.types"
@@ -4102,6 +5957,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.syntax",
         "era.expression.types"
@@ -4184,6 +6040,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.functions",
         "era.expression.types"
@@ -4266,6 +6123,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.types"
       ],
@@ -4413,6 +6271,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.functions",
         "era.expression.types"
@@ -4495,6 +6354,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.types"
       ],
@@ -4576,6 +6436,7 @@
         }
       ],
       "base_libs": [
+        "era.expression.node_inputs",
         "era.expression.execution",
         "era.expression.syntax",
         "era.expression.types"
@@ -5044,32 +6905,6 @@
         "definition_id": "vibeflow.maintainability"
       },
       {
-        "code": "BASE_LIB.SOURCE.NEAR_LIMIT",
-        "severity": "warning",
-        "object_type": "base_lib",
-        "object_id": "era.expression.execution",
-        "source_location": {
-          "path": "base_lib/expression_execution.ts",
-          "line": 1
-        },
-        "message": "base_lib file has 473 lines >= warning threshold 450",
-        "suggested_fix_type": "split_module",
-        "details": {
-          "lines": 473,
-          "limit": 450,
-          "source": "base_lib/expression_execution.ts",
-          "export": "",
-          "definition_id": "era.expression.derive_symbolic_layer",
-          "call_paths": [
-            [
-              "execute_layer",
-              "derive_symbolic_layer"
-            ]
-          ]
-        },
-        "definition_id": "vibeflow.maintainability"
-      },
-      {
         "code": "NODE.MAINTAINABILITY.DEPENDENCY_CHAIN_TOO_DEEP",
         "severity": "warning",
         "object_type": "node",
@@ -5370,32 +7205,6 @@
             [
               "execute_layer",
               "initialize_sequence_state"
-            ]
-          ]
-        },
-        "definition_id": "vibeflow.maintainability"
-      },
-      {
-        "code": "BASE_LIB.SOURCE.NEAR_LIMIT",
-        "severity": "warning",
-        "object_type": "base_lib",
-        "object_id": "era.expression.execution",
-        "source_location": {
-          "path": "base_lib/expression_execution.ts",
-          "line": 1
-        },
-        "message": "base_lib file has 473 lines >= warning threshold 450",
-        "suggested_fix_type": "split_module",
-        "details": {
-          "lines": 473,
-          "limit": 450,
-          "source": "base_lib/expression_execution.ts",
-          "export": "",
-          "definition_id": "era.expression.normalize_compaction",
-          "call_paths": [
-            [
-              "execute_layer",
-              "normalize_compaction"
             ]
           ]
         },
@@ -6098,6 +7907,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.types"
         ],
@@ -6233,6 +8043,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.types",
           "era.expression.operation"
         ],
@@ -6393,6 +8204,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.functions",
           "era.expression.types"
@@ -6552,7 +8364,8 @@
           }
         ],
         "base_libs": [
-          "era.expression.execution",
+          "era.expression.node_inputs",
+          "era.expression.execution_core",
           "era.expression.symbolic",
           "era.expression.types"
         ],
@@ -6856,6 +8669,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.functions",
           "era.expression.types"
@@ -7007,6 +8821,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.types"
         ],
@@ -7118,6 +8933,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.types"
         ],
@@ -7285,6 +9101,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.functions",
           "era.expression.types"
@@ -7559,7 +9376,8 @@
           }
         ],
         "base_libs": [
-          "era.expression.execution",
+          "era.expression.node_inputs",
+          "era.expression.execution_core",
           "era.expression.symbolic",
           "era.expression.types"
         ],
@@ -7711,6 +9529,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.functions",
           "era.expression.types"
@@ -7862,6 +9681,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.syntax",
           "era.expression.types"
@@ -7974,6 +9794,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.functions",
           "era.expression.types"
@@ -8125,6 +9946,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.types"
         ],
@@ -8332,6 +10154,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.functions",
           "era.expression.types"
@@ -8483,6 +10306,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.types"
         ],
@@ -8594,6 +10418,7 @@
           }
         ],
         "base_libs": [
+          "era.expression.node_inputs",
           "era.expression.execution",
           "era.expression.syntax",
           "era.expression.types"
@@ -9027,34 +10852,6 @@
               "limit": 450,
               "source": "base_lib/expression_execution.ts",
               "export": "",
-              "definition_id": "era.expression.derive_symbolic_layer",
-              "call_paths": [
-                [
-                  "execute_layer",
-                  "derive_symbolic_layer"
-                ]
-              ]
-            },
-            "definition_id": "vibeflow.maintainability",
-            "rule_source": "rule:vibeflow.maintainability",
-            "failure_layer": "implementation"
-          },
-          {
-            "code": "BASE_LIB.SOURCE.NEAR_LIMIT",
-            "severity": "warning",
-            "object_type": "base_lib",
-            "object_id": "era.expression.execution",
-            "source_location": {
-              "path": "base_lib/expression_execution.ts",
-              "line": 1
-            },
-            "message": "base_lib file has 473 lines >= warning threshold 450",
-            "suggested_fix_type": "split_module",
-            "details": {
-              "lines": 473,
-              "limit": 450,
-              "source": "base_lib/expression_execution.ts",
-              "export": "",
               "definition_id": "era.expression.evaluate_ast",
               "call_paths": [
                 [
@@ -9174,34 +10971,6 @@
                 [
                   "execute_layer",
                   "initialize_sequence_state"
-                ]
-              ]
-            },
-            "definition_id": "vibeflow.maintainability",
-            "rule_source": "rule:vibeflow.maintainability",
-            "failure_layer": "implementation"
-          },
-          {
-            "code": "BASE_LIB.SOURCE.NEAR_LIMIT",
-            "severity": "warning",
-            "object_type": "base_lib",
-            "object_id": "era.expression.execution",
-            "source_location": {
-              "path": "base_lib/expression_execution.ts",
-              "line": 1
-            },
-            "message": "base_lib file has 473 lines >= warning threshold 450",
-            "suggested_fix_type": "split_module",
-            "details": {
-              "lines": 473,
-              "limit": 450,
-              "source": "base_lib/expression_execution.ts",
-              "export": "",
-              "definition_id": "era.expression.normalize_compaction",
-              "call_paths": [
-                [
-                  "execute_layer",
-                  "normalize_compaction"
                 ]
               ]
             },
@@ -9623,6 +11392,78 @@
           {
             "id": "file:7d7b92de49d9a1a8",
             "path": "base_lib/expression_functions.ts",
+            "role": "entry",
+            "symbol": "",
+            "language": "typescript",
+            "load_state": "unknown"
+          }
+        ]
+      },
+      "base_lib:era.expression.node_inputs": {
+        "kind": "base_lib",
+        "id": "era.expression.node_inputs",
+        "display_name": "取出公式计算的节点输入",
+        "description": "识别节点输入是否带有值的外层结构，交出内部值；已经直接提供业务值时原样使用。",
+        "category": "",
+        "version": "1.0.0",
+        "implementations": [
+          {
+            "language": "typescript",
+            "targets": [
+              "browser",
+              "node"
+            ],
+            "source": {
+              "kind": "file",
+              "ref": "base_lib/expression_node_inputs.ts"
+            },
+            "completion": "immediate"
+          }
+        ],
+        "dependencies": [],
+        "external_packages": [],
+        "plugin_id": "",
+        "owner": {
+          "kind": "root",
+          "id": "era-expression",
+          "root_id": "era-expression",
+          "path": "."
+        },
+        "origin": {
+          "owner": {
+            "kind": "root",
+            "id": "era-expression",
+            "root_id": "era-expression",
+            "path": "."
+          },
+          "path": "base_lib/expression_node_inputs.base-lib.ts",
+          "line": 3,
+          "symbol": "expression_node_inputs"
+        },
+        "status": "implemented",
+        "markers": [],
+        "diagnostics": [],
+        "effective_presentation": {
+          "values": {
+            "fill": "#ecfdf5",
+            "stroke": "#059669",
+            "text": "#064e3b",
+            "shape": "fr-rect"
+          },
+          "sources": {
+            "fill": "native",
+            "stroke": "native",
+            "text": "native",
+            "shape": "native"
+          },
+          "modifiers": {
+            "planned": false
+          }
+        },
+        "sources": [
+          {
+            "id": "file:f31269acefacf47f",
+            "path": "base_lib/expression_node_inputs.ts",
             "role": "entry",
             "symbol": "",
             "language": "typescript",
@@ -10579,6 +12420,19 @@
         ],
         "load_state": "unknown"
       },
+      "file:f31269acefacf47f": {
+        "id": "file:f31269acefacf47f",
+        "path": "base_lib/expression_node_inputs.ts",
+        "owners": [
+          {
+            "kind": "base_lib",
+            "id": "era.expression.node_inputs",
+            "role": "entry",
+            "symbol": ""
+          }
+        ],
+        "load_state": "unknown"
+      },
       "file:4950044e83f90988": {
         "id": "file:4950044e83f90988",
         "path": "base_lib/expression_operation.ts",
@@ -10727,187 +12581,648 @@
       {
         "from": "node:era.expression.boundary.PrepareDirectRequest",
         "to": "file:6df00d99ac202038",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.boundary.SelectEntryReturn",
         "to": "file:6df00d99ac202038",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.build_function_call_graph",
         "to": "file:ec559547ec6813d3",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.commit_operation_result",
         "to": "file:7c7bf8fe00d5b942",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.compile_callable_functions",
         "to": "file:e7657866f55613b6",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.derive_symbolic_layer",
         "to": "file:8c802d9c5aa0aa3e",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.evaluate_ast",
         "to": "file:890f47ad2d956948",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.extract_function_dependencies",
         "to": "file:a7289a930643fe1d",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.guard_random_compaction",
         "to": "file:3978419d493d35e6",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.initialize_ast_frames",
         "to": "file:fc09b6837cadb193",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.initialize_random_sequence_state",
         "to": "file:9822cf7ca53b5e1d",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.loop.execute_layer.operation_loop",
         "to": "file:dd85789ceff63838",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.normalize_compaction",
         "to": "file:59a72ca3769aab3c",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_function_definitions",
         "to": "file:808e0869e39828e2",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_operations",
         "to": "file:7ca52d708309dac6",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.reject_recursive_functions",
         "to": "file:28b82d139eea45e4",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.select_next_operation",
         "to": "file:d740249bb3cae520",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.terminal",
         "to": "file:67107e6a8a6ee027",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_function_purity",
         "to": "file:1fc9c61e7243e81c",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_random_context",
         "to": "file:898318656af29524",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_request",
         "to": "file:d796db32056806dd",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.workflow.decode_expression",
         "to": "file:6df00d99ac202038",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "node:era.workflow.encode_expression",
         "to": "file:6df00d99ac202038",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.execution",
         "to": "file:342c6e2f78ef8bf9",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.execution_core",
         "to": "file:e92e752b70cb4e40",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.functions",
         "to": "file:7d7b92de49d9a1a8",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
+      },
+      {
+        "from": "base_lib:era.expression.node_inputs",
+        "to": "file:f31269acefacf47f",
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.operation",
         "to": "file:4950044e83f90988",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.primitives",
         "to": "file:fa8b85117df6d335",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.symbolic",
         "to": "file:45cfecb5887c284b",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.syntax",
         "to": "file:b50a12e3fafb9306",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.types",
         "to": "file:3e6c32548b242efc",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.workflow.values",
         "to": "file:8d88c820d0feb238",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "base_lib:era.workflow.values",
         "to": "file:4e6da10e7dadf199",
-        "relation": "support"
+        "relation": "support",
+        "edge_type": "vibeflow.edge.resource.support",
+        "presentation": {
+          "label": "support",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "support"
+          ]
+        }
       },
       {
         "from": "plugin_declaration:era.expression.contracts",
         "to": "file:6a22ade0746a7912",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "plugin_declaration:era.expression.contracts",
         "to": "file:af86e80ec54716ac",
-        "relation": "support"
+        "relation": "support",
+        "edge_type": "vibeflow.edge.resource.support",
+        "presentation": {
+          "label": "support",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "support"
+          ]
+        }
       },
       {
         "from": "plugin_declaration:era.expression.contracts",
         "to": "file:7e192a7b046e89c5",
-        "relation": "support"
+        "relation": "support",
+        "edge_type": "vibeflow.edge.resource.support",
+        "presentation": {
+          "label": "support",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "support"
+          ]
+        }
       },
       {
         "from": "plugin_declaration:era.workflow.protocol",
         "to": "file:d891fd90e1d0554f",
-        "relation": "entry"
+        "relation": "entry",
+        "edge_type": "vibeflow.edge.resource.entry",
+        "presentation": {
+          "label": "entry",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "entry"
+          ]
+        }
       },
       {
         "from": "file:6df00d99ac202038",
@@ -10915,39 +13230,139 @@
         "relation": "import",
         "specifier": "../../../../base_lib/workflow_values/codec.mjs",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:ec559547ec6813d3",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:ec559547ec6813d3",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:7c7bf8fe00d5b942",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../../base_lib/expression_node_inputs.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:7c7bf8fe00d5b942",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../../base_lib/expression_types.ts",
-        "line": 1,
-        "type_only": true
+        "line": 2,
+        "type_only": true,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:7c7bf8fe00d5b942",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../../base_lib/expression_types.ts",
-        "line": 3,
-        "type_only": false
+        "line": 4,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:7c7bf8fe00d5b942",
         "to": "file:4950044e83f90988",
         "relation": "import",
         "specifier": "../../base_lib/expression_operation.ts",
-        "line": 4,
-        "type_only": false
+        "line": 5,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:fa8b85117df6d335",
@@ -10955,7 +13370,19 @@
         "relation": "import",
         "specifier": "./expression_types.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:b50a12e3fafb9306",
@@ -10963,7 +13390,19 @@
         "relation": "import",
         "specifier": "./expression_primitives.ts",
         "line": 7,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:b50a12e3fafb9306",
@@ -10971,7 +13410,19 @@
         "relation": "import",
         "specifier": "./expression_types.ts",
         "line": 15,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:7d7b92de49d9a1a8",
@@ -10979,7 +13430,19 @@
         "relation": "import",
         "specifier": "./expression_types.ts",
         "line": 7,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:7d7b92de49d9a1a8",
@@ -10987,7 +13450,19 @@
         "relation": "import",
         "specifier": "./expression_primitives.ts",
         "line": 8,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:7d7b92de49d9a1a8",
@@ -10995,7 +13470,19 @@
         "relation": "import",
         "specifier": "./expression_syntax.ts",
         "line": 9,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:e92e752b70cb4e40",
@@ -11003,7 +13490,19 @@
         "relation": "import",
         "specifier": "./expression_types.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:e92e752b70cb4e40",
@@ -11011,7 +13510,19 @@
         "relation": "import",
         "specifier": "./expression_primitives.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:342c6e2f78ef8bf9",
@@ -11019,7 +13530,19 @@
         "relation": "import",
         "specifier": "./expression_types.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:342c6e2f78ef8bf9",
@@ -11027,7 +13550,19 @@
         "relation": "import",
         "specifier": "./expression_primitives.ts",
         "line": 3,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:342c6e2f78ef8bf9",
@@ -11035,7 +13570,19 @@
         "relation": "import",
         "specifier": "./expression_execution_core.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:342c6e2f78ef8bf9",
@@ -11043,7 +13590,19 @@
         "relation": "import",
         "specifier": "./expression_execution_core.ts",
         "line": 5,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:4950044e83f90988",
@@ -11051,7 +13610,19 @@
         "relation": "import",
         "specifier": "./expression_types.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:4950044e83f90988",
@@ -11059,7 +13630,19 @@
         "relation": "import",
         "specifier": "./expression_primitives.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:4950044e83f90988",
@@ -11067,7 +13650,19 @@
         "relation": "import",
         "specifier": "./expression_functions.ts",
         "line": 3,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:4950044e83f90988",
@@ -11075,7 +13670,19 @@
         "relation": "import",
         "specifier": "./expression_execution_core.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:4950044e83f90988",
@@ -11083,39 +13690,159 @@
         "relation": "import",
         "specifier": "./expression_execution.ts",
         "line": 5,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:e7657866f55613b6",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:e7657866f55613b6",
         "to": "file:7d7b92de49d9a1a8",
         "relation": "import",
         "specifier": "../base_lib/expression_functions.ts",
-        "line": 1,
-        "type_only": false
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:e7657866f55613b6",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
-        "line": 2,
-        "type_only": false
+        "line": 3,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:8c802d9c5aa0aa3e",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:8c802d9c5aa0aa3e",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
-        "line": 1,
-        "type_only": false
+        "line": 2,
+        "type_only": true,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:8c802d9c5aa0aa3e",
+        "to": "file:e92e752b70cb4e40",
+        "relation": "import",
+        "specifier": "../base_lib/expression_execution_core.ts",
+        "line": 3,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:8c802d9c5aa0aa3e",
         "to": "file:45cfecb5887c284b",
         "relation": "import",
         "specifier": "../base_lib/expression_symbolic.ts",
-        "line": 2,
-        "type_only": false
+        "line": 4,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:45cfecb5887c284b",
@@ -11123,7 +13850,19 @@
         "relation": "import",
         "specifier": "./expression_types.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:45cfecb5887c284b",
@@ -11131,7 +13870,19 @@
         "relation": "import",
         "specifier": "./expression_syntax.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:45cfecb5887c284b",
@@ -11139,7 +13890,19 @@
         "relation": "import",
         "specifier": "./expression_functions.ts",
         "line": 3,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:45cfecb5887c284b",
@@ -11147,7 +13910,19 @@
         "relation": "import",
         "specifier": "./expression_primitives.ts",
         "line": 4,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:890f47ad2d956948",
@@ -11155,7 +13930,19 @@
         "relation": "import",
         "specifier": "../../base_lib/expression_operation.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:890f47ad2d956948",
@@ -11163,135 +13950,599 @@
         "relation": "import",
         "specifier": "../../base_lib/expression_types.ts",
         "line": 2,
-        "type_only": true
+        "type_only": true,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:a7289a930643fe1d",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:a7289a930643fe1d",
         "to": "file:7d7b92de49d9a1a8",
         "relation": "import",
         "specifier": "../base_lib/expression_functions.ts",
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:3978419d493d35e6",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:fc09b6837cadb193",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:fc09b6837cadb193",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../../base_lib/expression_types.ts",
-        "line": 1,
-        "type_only": false
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:fc09b6837cadb193",
         "to": "file:342c6e2f78ef8bf9",
         "relation": "import",
         "specifier": "../../base_lib/expression_execution.ts",
-        "line": 2,
-        "type_only": false
+        "line": 3,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:9822cf7ca53b5e1d",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:9822cf7ca53b5e1d",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
-        "line": 4,
-        "type_only": false
+        "line": 5,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:9822cf7ca53b5e1d",
         "to": "file:7d7b92de49d9a1a8",
         "relation": "import",
         "specifier": "../base_lib/expression_functions.ts",
-        "line": 5,
-        "type_only": false
+        "line": 6,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:9822cf7ca53b5e1d",
         "to": "file:342c6e2f78ef8bf9",
         "relation": "import",
         "specifier": "../base_lib/expression_execution.ts",
-        "line": 6,
-        "type_only": false
+        "line": 7,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:59a72ca3769aab3c",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:59a72ca3769aab3c",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
-        "line": 1,
-        "type_only": false
+        "line": 2,
+        "type_only": true,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:59a72ca3769aab3c",
+        "to": "file:e92e752b70cb4e40",
+        "relation": "import",
+        "specifier": "../base_lib/expression_execution_core.ts",
+        "line": 3,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:59a72ca3769aab3c",
         "to": "file:45cfecb5887c284b",
         "relation": "import",
         "specifier": "../base_lib/expression_symbolic.ts",
-        "line": 2,
-        "type_only": false
+        "line": 4,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:808e0869e39828e2",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:808e0869e39828e2",
         "to": "file:7d7b92de49d9a1a8",
         "relation": "import",
         "specifier": "../base_lib/expression_functions.ts",
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:7ca52d708309dac6",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:7ca52d708309dac6",
         "to": "file:b50a12e3fafb9306",
         "relation": "import",
         "specifier": "../base_lib/expression_syntax.ts",
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:28b82d139eea45e4",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:28b82d139eea45e4",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
-        "line": 1,
-        "type_only": false
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:28b82d139eea45e4",
         "to": "file:7d7b92de49d9a1a8",
         "relation": "import",
         "specifier": "../base_lib/expression_functions.ts",
-        "line": 2,
-        "type_only": false
+        "line": 3,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:d740249bb3cae520",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:d740249bb3cae520",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:1fc9c61e7243e81c",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
         "line": 1,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:1fc9c61e7243e81c",
         "to": "file:7d7b92de49d9a1a8",
         "relation": "import",
         "specifier": "../base_lib/expression_functions.ts",
-        "line": 1,
-        "type_only": false
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:1fc9c61e7243e81c",
         "to": "file:3e6c32548b242efc",
         "relation": "import",
         "specifier": "../base_lib/expression_types.ts",
-        "line": 2,
-        "type_only": false
+        "line": 3,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:898318656af29524",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "file:d796db32056806dd",
+        "to": "file:f31269acefacf47f",
+        "relation": "import",
+        "specifier": "../base_lib/expression_node_inputs.ts",
+        "line": 1,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:d796db32056806dd",
         "to": "file:b50a12e3fafb9306",
         "relation": "import",
         "specifier": "../base_lib/expression_syntax.ts",
-        "line": 1,
-        "type_only": false
+        "line": 2,
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:6a22ade0746a7912",
@@ -11299,7 +14550,19 @@
         "relation": "import",
         "specifier": "./contracts-1.ts",
         "line": 2,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
       },
       {
         "from": "file:6a22ade0746a7912",
@@ -11307,337 +14570,1413 @@
         "relation": "import",
         "specifier": "./contracts-2.ts",
         "line": 3,
-        "type_only": false
+        "type_only": false,
+        "edge_type": "vibeflow.edge.resource.import",
+        "presentation": {
+          "label": "import",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "import"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.build_function_call_graph",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.build_function_call_graph",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.build_function_call_graph",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.commit_operation_result",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.commit_operation_result",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.commit_operation_result",
         "to": "base_lib:era.expression.operation",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.compile_callable_functions",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.compile_callable_functions",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.compile_callable_functions",
         "to": "base_lib:era.expression.functions",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.compile_callable_functions",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.derive_symbolic_layer",
-        "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.derive_symbolic_layer",
+        "to": "base_lib:era.expression.execution_core",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.derive_symbolic_layer",
         "to": "base_lib:era.expression.symbolic",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.derive_symbolic_layer",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.evaluate_ast",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.evaluate_ast",
         "to": "base_lib:era.expression.operation",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.extract_function_dependencies",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.extract_function_dependencies",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.extract_function_dependencies",
         "to": "base_lib:era.expression.functions",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.extract_function_dependencies",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.guard_random_compaction",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.guard_random_compaction",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.guard_random_compaction",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.initialize_ast_frames",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.initialize_ast_frames",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.initialize_ast_frames",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.initialize_random_sequence_state",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.initialize_random_sequence_state",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.initialize_random_sequence_state",
         "to": "base_lib:era.expression.functions",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.initialize_random_sequence_state",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.normalize_compaction",
-        "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.normalize_compaction",
+        "to": "base_lib:era.expression.execution_core",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.normalize_compaction",
         "to": "base_lib:era.expression.symbolic",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.normalize_compaction",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.parse_function_definitions",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_function_definitions",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_function_definitions",
         "to": "base_lib:era.expression.functions",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_function_definitions",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.parse_operations",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_operations",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_operations",
         "to": "base_lib:era.expression.syntax",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.parse_operations",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.reject_recursive_functions",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.reject_recursive_functions",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.reject_recursive_functions",
         "to": "base_lib:era.expression.functions",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.reject_recursive_functions",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.select_next_operation",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.select_next_operation",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.select_next_operation",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.validate_function_purity",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_function_purity",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_function_purity",
         "to": "base_lib:era.expression.functions",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_function_purity",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.validate_random_context",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_random_context",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_random_context",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
+      },
+      {
+        "from": "node:era.expression.validate_request",
+        "to": "base_lib:era.expression.node_inputs",
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_request",
         "to": "base_lib:era.expression.execution",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_request",
         "to": "base_lib:era.expression.syntax",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.expression.validate_request",
         "to": "base_lib:era.expression.types",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.workflow.decode_expression",
         "to": "base_lib:era.workflow.values",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "node:era.workflow.encode_expression",
         "to": "base_lib:era.workflow.values",
-        "relation": "base_lib"
+        "relation": "base_lib",
+        "edge_type": "vibeflow.edge.resource.base_lib",
+        "presentation": {
+          "label": "base_lib",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "base_lib"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.execution",
         "to": "base_lib:era.expression.types",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.execution",
         "to": "base_lib:era.expression.primitives",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.execution",
         "to": "base_lib:era.expression.execution_core",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.execution_core",
         "to": "base_lib:era.expression.types",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.execution_core",
         "to": "base_lib:era.expression.primitives",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.functions",
         "to": "base_lib:era.expression.types",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.functions",
         "to": "base_lib:era.expression.primitives",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.functions",
         "to": "base_lib:era.expression.syntax",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.operation",
         "to": "base_lib:era.expression.types",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.operation",
         "to": "base_lib:era.expression.primitives",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.operation",
         "to": "base_lib:era.expression.functions",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.operation",
         "to": "base_lib:era.expression.execution_core",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.operation",
         "to": "base_lib:era.expression.execution",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.primitives",
         "to": "base_lib:era.expression.types",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.symbolic",
         "to": "base_lib:era.expression.types",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.symbolic",
         "to": "base_lib:era.expression.syntax",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.symbolic",
         "to": "base_lib:era.expression.functions",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.symbolic",
         "to": "base_lib:era.expression.primitives",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.syntax",
         "to": "base_lib:era.expression.primitives",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       },
       {
         "from": "base_lib:era.expression.syntax",
         "to": "base_lib:era.expression.types",
-        "relation": "dependency"
+        "relation": "dependency",
+        "edge_type": "vibeflow.edge.resource.dependency",
+        "presentation": {
+          "label": "dependency",
+          "line": {
+            "stroke": "#47453e",
+            "width": 1.6,
+            "arrow": "filled"
+          },
+          "lines": [
+            "dependency"
+          ]
+        }
       }
     ]
   }

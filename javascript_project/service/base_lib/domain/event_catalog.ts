@@ -42,14 +42,9 @@ export type EventGroup =
   | "DIRECTED_SYNC"
   | "UNKNOWN";
 
-export type ListenerOrder = "first" | "normal" | "last";
-export type AwaitMode = "detached" | "generation-barrier";
-
 export interface EventDefinitionV1 {
   readonly type: string;
   readonly group: Exclude<EventGroup, "UNKNOWN">;
-  readonly listenerOrder: ListenerOrder;
-  readonly awaitMode: AwaitMode;
   readonly collectionWindowMs?: number;
   readonly closesCollectionWindow?: boolean;
 }
@@ -220,8 +215,6 @@ export function getEventDefinition(
     return {
       type: eventType,
       group: "INIT",
-      listenerOrder: "normal",
-      awaitMode: "detached",
       collectionWindowMs: 0,
     };
   }
@@ -229,8 +222,6 @@ export function getEventDefinition(
     return {
       type: eventType,
       group: "SYNC",
-      listenerOrder: "normal",
-      awaitMode: "detached",
       // Sidecar 绑定选择直接进入同步派发，不等待事件收集窗口。
       collectionWindowMs: 0,
     };
@@ -242,8 +233,6 @@ export function getEventDefinition(
     return {
       type: eventType,
       group: "UPDATE_MK_ONLY",
-      listenerOrder: "normal",
-      awaitMode: "detached",
       collectionWindowMs: 0,
     };
   }
@@ -251,20 +240,16 @@ export function getEventDefinition(
     return {
       type: eventType,
       group: "API",
-      listenerOrder: "normal",
-      awaitMode: "detached",
       collectionWindowMs: 0,
     };
   }
   switch (eventType) {
     case EVENT_GENERATION_ENDED:
-      return {type:eventType,group:"SYNC",listenerOrder:"normal",awaitMode:"detached",collectionWindowMs:0,closesCollectionWindow:true};
+      return { type: eventType, group: "SYNC", collectionWindowMs: 0, closesCollectionWindow: true };
     case EVENT_APP_READY:
       return {
         type: eventType,
         group: "INIT",
-        listenerOrder: "normal",
-        awaitMode: "detached",
       };
     case EVENT_MANUAL_WRITE:
     case EVENT_MESSAGE_RECEIVED:
@@ -275,23 +260,17 @@ export function getEventDefinition(
       return {
         type: eventType,
         group: "SYNC",
-        listenerOrder: "normal",
-        awaitMode: "detached",
       };
     case EVENT_MESSAGE_SWIPED:
       return {
         type: eventType,
         group: "SYNC",
-        listenerOrder: "normal",
-        awaitMode: "detached",
         collectionWindowMs: 500,
       };
     case EVENT_MESSAGE_SENT:
       return {
         type: eventType,
         group: "UPDATE_MK_ONLY",
-        listenerOrder: "first",
-        awaitMode: "generation-barrier",
         collectionWindowMs: 0,
         closesCollectionWindow: true,
       };
@@ -299,8 +278,6 @@ export function getEventDefinition(
       return {
         type: eventType,
         group: "COLLISION_DETECTORS",
-        listenerOrder: "first",
-        awaitMode: "generation-barrier",
         collectionWindowMs: 0,
         closesCollectionWindow: true,
       };
@@ -308,16 +285,12 @@ export function getEventDefinition(
       return {
         type: eventType,
         group: "UPDATE_MK_ONLY",
-        listenerOrder: "normal",
-        awaitMode: "detached",
         collectionWindowMs: 0,
       };
     case EVENT_MESSAGE_UPDATED:
       return {
         type: eventType,
         group: "COMBO_STARTERS",
-        listenerOrder: "normal",
-        awaitMode: "detached",
         collectionWindowMs: 1500,
       };
     case "era.agent.stage_continue":
@@ -325,8 +298,6 @@ export function getEventDefinition(
       return {
         type: eventType,
         group: "DIRECTED_SYNC",
-        listenerOrder: "normal",
-        awaitMode: "detached",
       };
     default:
       return undefined;

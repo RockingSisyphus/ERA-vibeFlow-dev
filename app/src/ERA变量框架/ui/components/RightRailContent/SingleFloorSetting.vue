@@ -3,7 +3,7 @@
     <label for="era-single-floor-enabled">单层模式</label>
     <input id="era-single-floor-enabled" v-model="enabled" type="checkbox" :disabled="busy || !singleFloorSelection" />
     <span class="hint">{{ singleFloorSelection ? '随角色卡保存；只显示最后 AI 回复' : '当前无可用的单角色卡' }}</span>
-    <p class="hint">旧楼脚本停止，临时表单不保留；查看或编辑旧楼请关闭。恢复显示会重新执行加载脚本。</p>
+    <p class="hint">在聊天上方展开“回看前文”，可从所选楼创建分支。旧楼脚本停止，恢复原显示时重新加载。</p>
     <p v-if="singleFloorDiagnostic" role="alert">{{ singleFloorDiagnostic }}</p>
   </div>
 </template>

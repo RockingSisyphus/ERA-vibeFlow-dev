@@ -1,12 +1,14 @@
-import { cloneEraPortableJsonV1, type EraMessageSourceBasisV1 } from "@era/vibeflow-contracts";
+import { cloneEraPortableJsonV1, type EraMessageSourceBasisV1, type EraTavernMessageContextV2 } from "@era/vibeflow-contracts";
 
 /** Sidecar 的纯规则：聊天变量只提供身份指针；状态只来自 V3 用户文件。 */
-export interface SyncContextV1 {
+export type SyncContextV1 = {
   readonly step: unknown;
   readonly variablesRaw: unknown;
-  readonly messagesRaw: unknown;
   readonly [key: string]: unknown;
-}
+} & (
+  | { readonly status?: "ready"; readonly messagesRaw: EraTavernMessageContextV2 }
+  | { readonly status: "failed"; readonly messagesRaw: EraTavernMessageContextV2 | null }
+);
 
 export type SidecarChoiceV1 = "migrate" | "independent" | "copy" | "repair";
 export type SidecarBindingStatusV1 =
@@ -204,7 +206,7 @@ export function inspectSidecar(currentRaw: unknown, recordRaw: unknown): Sidecar
   return { status: "invalid", reason: "sidecar-record-invalid", current, sidecarId: identity.sidecarId, record: null, legacyRecord: null, legacyState };
 }
 
-export function choiceFromSyncContext(context: SyncContextV1): SidecarChoiceV1 | null {
+export function choiceFromSyncContext(context: Pick<SyncContextV1, "step">): SidecarChoiceV1 | null {
   const step = isRecord(context.step) ? context.step : null;
   const task = step !== null && step.kind === "execute" && isRecord(step.task) && step.task.kind === "sync" ? step.task : null;
   const primaryEvent = task !== null && isRecord(task.primaryEvent) ? task.primaryEvent : null;
@@ -222,7 +224,7 @@ export function enrich(context: SyncContextV1, facts: SidecarFactsV1, route: "co
   return { ...context, variablesRaw, sidecarBinding: facts, sidecarBindingRoute: route, sidecarBindingChoice: choice };
 }
 
-export function resolveSidecar(facts: SidecarFactsV1, context: SyncContextV1): SidecarResolutionV1 {
+export function resolveSidecar<T extends Pick<SyncContextV1, "step" | "status">>(facts: SidecarFactsV1, context: T): SidecarResolutionV1 {
   if (context.status === "failed") return { facts, route: "continue", choice: null };
   if (facts.status === "create" || facts.status === "migrate-legacy") return { facts, route: "apply", choice: null };
   const choice = choiceFromSyncContext(context);

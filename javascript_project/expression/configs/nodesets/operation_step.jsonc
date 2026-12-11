@@ -27,7 +27,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "sequence_state",
@@ -76,12 +75,12 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "select_next_operation", "schedule": true, "transfer": true},
-      {"from": "select_next_operation", "to": "initialize_ast_frames", "schedule": true, "transfer": true},
-      {"from": "initialize_ast_frames", "to": "evaluate_ast", "schedule": true, "transfer": true},
-      {"from": "select_next_operation", "to": "commit_operation_result", "schedule": false, "transfer": true},
-      {"from": "evaluate_ast", "to": "commit_operation_result", "schedule": true, "transfer": true},
-      {"from": "commit_operation_result", "to": "end", "schedule": true, "transfer": true}
+      {"from": "start", "to": "select_next_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_next_operation", "to": "initialize_ast_frames", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "initialize_ast_frames", "to": "evaluate_ast", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_next_operation", "to": "commit_operation_result", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "evaluate_ast", "to": "commit_operation_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "commit_operation_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

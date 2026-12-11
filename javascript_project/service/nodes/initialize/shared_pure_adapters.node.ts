@@ -26,7 +26,6 @@ export const era_agent_candidate_unpack = defineNode({
   "node_type": "vibeflow.type.process"
 });
 
-
 export const era_service_route_fatal = defineNode({
   "display_name": "判断返回结果后是否必须停止服务",
   "description": "检查已发送给页面的批次结果是否含有严重停止原因。有则结束本实例服务，没有则继续收集事件，确保调用方先收到处理结果，再进入相应后续状态。",
@@ -37,19 +36,6 @@ export const era_service_route_fatal = defineNode({
   "tags": ["批次发布"],
   "rulesets": ["vibeflow.process"],
   "id": "era.service.route_fatal",
-  "node_type": "vibeflow.type.process"
-});
-
-export const era_service_adapt_api_task_result = defineNode({
-  "display_name": "把接口处理结果纳入当前批次",
-  "description": "接收脚本或界面请求的实际处理结果，将成功、跳过、失败及相关说明整理为批次可汇总的形式。保留对应请求的处理确认，供统一向页面返回。",
-  "version": "1.0.0",
-  "contract": {"requires":[{"type":"era.api.task.result","cardinality":"exactly_one","display_name":"脚本接口任务产生的处理结果"}],"provides":[{"key":"api_task_result_common","type":"era.task.result","display_name":"本项任务对应原事件的处理结果"}],"params_schema":{},"params_defaults":{},"input_semantics":{"era.api.task.result":["保留接口约定的实际结果，供转换为批次通用确认并回告。"]},"output_semantics":{"api_task_result_common":["包含实际成功、无变化、失败或取消，以及通知和问题说明，供批次集中回告发起者。"]}},
-  "implementations": [{"language":"typescript","targets":["browser","node"],"completion":"immediate","source":{"kind":"file","ref":"nodes/initialize/shared_pure_adapters.ts","export":"AdaptApiTaskResultNode"}}],
-  "base_libs": [],
-  "tags": ["公共 Facade"],
-  "rulesets": ["vibeflow.process"],
-  "id": "era.service.adapt_api_task_result",
   "node_type": "vibeflow.type.process"
 });
 
@@ -92,19 +78,6 @@ export const era_installation_scope_choose_startup = defineNode({
   "node_type": "vibeflow.type.process"
 });
 
-export const era_initialize_adapt_startup_sync_step = defineNode({
-  "display_name": "整理初始化后的历史同步任务",
-  "description": "接收初始化已经准备好的启动同步要求，转换为统一消息同步可执行的任务。保留原批次和事件来源，让资源准备与变量恢复属于同一次启动请求。",
-  "version": "1.0.0",
-  "contract": {"requires":[{"type":"era.initialize.startup.sync.step","cardinality":"exactly_one","display_name":"资源就绪后需要执行的历史同步"},{"type":"era.batch.execution.state","cardinality":"exactly_one","display_name":"当前批次的任务进度与累计结果"}],"provides":[{"key":"routed_startup_sync_step","type":"era.step.request.routed","display_name":"当前任务及已读取的聊天资料"},{"key":"routed_startup_execution_state","type":"era.batch.execution.state","display_name":"当前批次的任务进度与累计结果"}],"params_schema":{},"params_defaults":{},"input_semantics":{"era.initialize.startup.sync.step":["将原初始化请求接入统一消息同步，供恢复当前聊天变量。"],"era.batch.execution.state":["记录本批有序任务、当前执行位置、已有处理确认和消息进度，任务完成后会继续合入同一批次。"]},"output_semantics":{"routed_startup_sync_step":["包含本批正在处理的任务、它对应的原事件和已确认聊天资料，供选定的业务流程执行并返回结果。"],"routed_startup_execution_state":["记录本批有序任务、当前执行位置、已有处理确认和消息进度，任务完成后会继续合入同一批次。"]}},
-  "implementations": [{"language":"typescript","targets":["browser","node"],"completion":"immediate","source":{"kind":"file","ref":"nodes/initialize/shared_pure_adapters.ts","export":"AdaptStartupSyncStepNode"}}],
-  "base_libs": [],
-  "tags": ["初始化事务"],
-  "rulesets": ["vibeflow.process"],
-  "id": "era.initialize.adapt_startup_sync_step",
-  "node_type": "vibeflow.type.process"
-});
-
 export const era_initialize_build_commit = defineNode({
   "display_name": "把初始化变更计划交给酒馆执行",
   "description": "接收已规划的 ERA 资源变化，整理成明确的写入请求。浏览器执行环节据此逐项更新资源并报告结果，本环节仍处于提交前的准备阶段。",
@@ -144,19 +117,6 @@ export const era_initialize_compute = defineNode({
   "node_type": "vibeflow.type.process"
 });
 
-export const era_initialize_finalize_direct_result = defineNode({
-  "display_name": "完成只处理资源的初始化任务",
-  "description": "接收不再需要启动历史同步的资源操作结果，整理为本次初始化任务的处理确认。交给批次结算，保留实际成功或失败状态。",
-  "version": "1.0.0",
-  "contract": {"requires":[{"type":"era.initialize.direct.result","cardinality":"exactly_one","display_name":"无需继续同步的初始化结论"}],"provides":[{"key":"initialize_direct_task_result","type":"era.task.result","display_name":"本项任务对应原事件的处理结果"}],"params_schema":{},"params_defaults":{},"input_semantics":{"era.initialize.direct.result":["供本次只操作资源或发生失败时直接向原任务回告。"]},"output_semantics":{"initialize_direct_task_result":["包含实际成功、无变化、失败或取消，以及通知和问题说明，供批次集中回告发起者。"]}},
-  "implementations": [{"language":"typescript","targets":["browser","node"],"completion":"immediate","source":{"kind":"file","ref":"nodes/initialize/shared_pure_adapters.ts","export":"FinalizeDirectInitializationNode"}}],
-  "base_libs": [],
-  "tags": ["初始化事务"],
-  "rulesets": ["vibeflow.process"],
-  "id": "era.initialize.finalize_direct_result",
-  "node_type": "vibeflow.type.process"
-});
-
 export const era_initialize_no_change = defineNode({
   "display_name": "保留无需修改或无法准备的资源结果",
   "description": "当前资源已经满足要求，或准备阶段已经失败时，将相应计划和原因交给后续结算。让初始化能够准确返回无变化或失败结果。",
@@ -169,4 +129,3 @@ export const era_initialize_no_change = defineNode({
   "id": "era.initialize.no_change",
   "node_type": "vibeflow.type.process"
 });
-

@@ -1,5 +1,5 @@
-# 合同一致性检查用 Data Schema
+# 宏注册元数据
 
-本目录JSONC由`packages/era-contracts/scripts/check-schema-sync.mjs`读取，与contracts包的canonical Schema核对结构。它们是实际检查输入，不能按“旧manifests目录”整体删除。
+每个 JSONC 文件保存一种宏数据类型的标识、显示名称和说明。Schema 正文由 `packages/era-contracts/schemas/` 提供。
 
-运行时资源登记以本root的`plugins/`固定SDK声明为准，正式架构由`ARCHITECTURE.jsonc`生成。修改数据合同时同步检查canonical Schema与SDK声明；本目录不恢复项目级descriptors注册。
+在 contracts 包执行 `npm run sync:macro-schemas`，生成 Macro 插件的 SDK 声明。使用 `npm run check:schema-sync` 核对插件实际注册的类型和公开 Schema。

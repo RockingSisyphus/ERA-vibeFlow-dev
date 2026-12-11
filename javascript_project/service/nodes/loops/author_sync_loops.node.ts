@@ -1,4 +1,5 @@
 import { defineNode } from "@vibeflow/plugin";
+import { resourceLoopInputs, resourceLoopOptions } from "../../base_lib/workflow/resource_loop.ts";
 
 export const era_service_loop_workflow_resource_sync_answer_author_sync_operation_loop = defineNode({
   id: "era.service.loop.workflow_resource_sync_answer_author_sync.operation_loop",
@@ -21,21 +22,12 @@ export const era_service_loop_workflow_resource_sync_answer_author_sync_operatio
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.sync_answer_author_sync.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.sync_answer_author_sync.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -65,21 +57,12 @@ export const era_service_loop_workflow_resource_sync_begin_author_call_operation
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.sync_begin_author_call.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.sync_begin_author_call.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -109,21 +92,12 @@ export const era_service_loop_workflow_resource_sync_finish_author_call_operatio
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.sync_finish_author_call.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.sync_finish_author_call.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -153,21 +127,12 @@ export const era_service_loop_workflow_resource_sync_prepare_author_commit_opera
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.sync_prepare_author_commit.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.sync_prepare_author_commit.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -197,21 +162,12 @@ export const era_service_loop_workflow_resource_sync_present_finalized_floor_ope
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.sync_present_finalized_floor.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.sync_present_finalized_floor.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {
@@ -241,21 +197,12 @@ export const era_service_loop_workflow_resource_sync_receive_author_event_operat
       ready: ["已完成全部酒馆操作的业务进度"],
     },
   },
+  base_libs: ["era.service.resource_loop"],
   run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
+    return resourceLoopOptions();
   },
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
-    return {
-      state: inputs["era.communication.sync_receive_author_event.state"].value,
-      host_resources: inputs["era.workflow.host_resources"].value,
-    };
+    return resourceLoopInputs(inputs, "era.communication.sync_receive_author_event.state");
   },
   link_outputs(values: Readonly<Record<string, unknown>>) {
     return {

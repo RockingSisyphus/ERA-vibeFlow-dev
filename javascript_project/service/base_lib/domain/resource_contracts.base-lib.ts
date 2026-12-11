@@ -18,7 +18,7 @@ export const era_service_resource_contracts = defineBaseLib({
       }
     }
   ],
-  "dependencies": [],
+  "dependencies": ["era.settings"],
   "external_packages": [],
   "rulesets": [
     "vibeflow.base_lib"

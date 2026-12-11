@@ -19,7 +19,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "input_0",
@@ -80,17 +79,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}, {"id":"retain_host_resources_signal","definition_id":"era.service.forward_resource_signal","display_name":"转交本段的资源就绪确认","description":"把资源已转交的确认交给下一步。下一步继续使用入口收到的同一资源，不重复接收资源句柄。"}
     ],
     "edges": [
-      {"from": "start", "to": "read_facts", "schedule": true, "transfer": true},
-      {"from": "read_facts", "to": "prepare_preview", "when": "route == 'preview'", "schedule": true, "transfer": true},
-      {"from": "prepare_preview", "to": "preview_history", "schedule": true, "transfer": true},
-      {"from": "preview_history", "to": "finish_preview", "schedule": true, "transfer": true},
-      {"from": "read_facts", "to": "finish_preview", "when": "route == 'preview'", "schedule": false, "transfer": true},
-      {"from": "read_facts", "to": "finish_direct", "when": "route == 'direct'", "schedule": true, "transfer": true},
-      {"from": "finish_preview", "to": "end", "schedule": true, "transfer": true},
-      {"from": "finish_direct", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources_signal", "to": "read_facts", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "preview_history", "schedule": false, "transfer": true}, {"from": "retain_host_resources", "to": "retain_host_resources_signal", "schedule": true, "transfer": true}
+      {"from": "start", "to": "read_facts", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "read_facts", "to": "prepare_preview", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "route == 'preview'"}},
+      {"from": "prepare_preview", "to": "preview_history", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "preview_history", "to": "finish_preview", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "read_facts", "to": "finish_preview", "edge_type": "vibeflow.edge.transfer", "config": {"when": "route == 'preview'"}},
+      {"from": "read_facts", "to": "finish_direct", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "route == 'direct'"}},
+      {"from": "finish_preview", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "finish_direct", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources_signal", "to": "read_facts", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "preview_history", "edge_type": "vibeflow.edge.transfer"}, {"from": "retain_host_resources", "to": "retain_host_resources_signal", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

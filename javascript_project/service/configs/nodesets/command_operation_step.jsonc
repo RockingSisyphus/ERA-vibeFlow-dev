@@ -32,7 +32,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "operation_state",
@@ -123,27 +122,27 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "select_operation", "schedule": true, "transfer": true},
-      {"from": "select_operation", "to": "apply_insert", "when": "take_next_operation_operation_route == 'insert'", "schedule": true, "transfer": true},
-      {"from": "select_operation", "to": "apply_edit", "when": "take_next_operation_operation_route == 'edit'", "schedule": true, "transfer": true},
-      {"from": "select_operation", "to": "apply_delete", "when": "take_next_operation_operation_route == 'delete'", "schedule": true, "transfer": true},
-      {"from": "select_operation", "to": "apply_function_group", "when": "take_next_operation_operation_route == 'function-group'", "schedule": true, "transfer": true},
-      {"from": "select_operation", "to": "apply_stage_call", "when": "take_next_operation_operation_route == 'stage-call'", "schedule": true, "transfer": true},
-      {"from": "select_operation", "to": "skip_operation", "when": "take_next_operation_operation_route == 'skip'", "schedule": true, "transfer": true},
-      {"from": "select_operation", "to": "complete_operations", "when": "take_next_operation_operation_route == 'done'", "schedule": true, "transfer": true},
-      {"from": "apply_insert", "to": "settle_operation", "schedule": true, "transfer": true},
-      {"from": "apply_edit", "to": "settle_operation", "schedule": true, "transfer": true},
-      {"from": "apply_delete", "to": "settle_operation", "schedule": true, "transfer": true},
-      {"from": "apply_function_group", "to": "settle_operation", "schedule": true, "transfer": true},
-      {"from": "apply_stage_call", "to": "settle_operation", "schedule": true, "transfer": true},
-      {"from": "skip_operation", "to": "settle_operation", "schedule": true, "transfer": true},
-      {"from": "settle_operation", "to": "end", "schedule": true, "transfer": true},
-      {"from": "complete_operations", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "select_operation", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_edit", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_function_group", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_stage_call", "schedule": false, "transfer": true}
+      {"from": "start", "to": "select_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_operation", "to": "apply_insert", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "take_next_operation_operation_route == 'insert'"}},
+      {"from": "select_operation", "to": "apply_edit", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "take_next_operation_operation_route == 'edit'"}},
+      {"from": "select_operation", "to": "apply_delete", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "take_next_operation_operation_route == 'delete'"}},
+      {"from": "select_operation", "to": "apply_function_group", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "take_next_operation_operation_route == 'function-group'"}},
+      {"from": "select_operation", "to": "apply_stage_call", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "take_next_operation_operation_route == 'stage-call'"}},
+      {"from": "select_operation", "to": "skip_operation", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "take_next_operation_operation_route == 'skip'"}},
+      {"from": "select_operation", "to": "complete_operations", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "take_next_operation_operation_route == 'done'"}},
+      {"from": "apply_insert", "to": "settle_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_edit", "to": "settle_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_delete", "to": "settle_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_function_group", "to": "settle_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_stage_call", "to": "settle_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "skip_operation", "to": "settle_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "settle_operation", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "complete_operations", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "select_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "apply_edit", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "apply_function_group", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "apply_stage_call", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

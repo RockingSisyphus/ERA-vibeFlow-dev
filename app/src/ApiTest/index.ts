@@ -1,7 +1,7 @@
 /** ERA 公共 Facade 的手工按钮测试。 */
-import { Logger } from './utils';
+import { DiagnosticLogger } from '../diagnostic-logger';
 
-const logger = new Logger('ApiTest');
+const logger = new DiagnosticLogger('ApiTest');
 
 const insertSuite = [
   { insert: { testData: { user: { name: 'Tester', level: 1 }, status: 'active' } } },

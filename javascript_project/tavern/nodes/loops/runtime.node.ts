@@ -1,4 +1,5 @@
 import { defineNode } from "@vibeflow/plugin";
+import { frameLoopOptions, ownedFrameLoopOptions } from "../../base_lib/loop.ts";
 
 export const era_tavern_loop_ordinary_runtime_authors = defineNode({
   id: "era.tavern.loop.ordinary_runtime.authors",
@@ -19,15 +20,8 @@ export const era_tavern_loop_ordinary_runtime_authors = defineNode({
       authors_result: ["当前职责已真实完成或退出的确认"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.call.frame"].value,
@@ -59,15 +53,8 @@ export const era_tavern_loop_ordinary_runtime_notifications = defineNode({
       notifications_result: ["当前职责已真实完成或退出的确认"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.call.frame"].value,
@@ -99,15 +86,8 @@ export const era_tavern_loop_ordinary_runtime_timers = defineNode({
       timers_result: ["当前职责已真实完成或退出的确认"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.call.frame"].value,
@@ -141,16 +121,8 @@ export const era_tavern_loop_workflow_service_events = defineNode({
       events_finished: ["交接事件分支退出确认"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "next_frame" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: ownedFrameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.call.frame"].value,
@@ -185,16 +157,8 @@ export const era_tavern_loop_workflow_service_results = defineNode({
       results_finished: ["接收并落实回信分支退出确认"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "next_frame" },
-        { from: "host_resources", as: "host_resources", update: "retained_host_resources" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: ownedFrameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.call.frame"].value,

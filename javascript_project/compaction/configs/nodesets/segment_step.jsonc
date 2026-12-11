@@ -23,7 +23,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "segment_state",
@@ -84,14 +83,14 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "select_segment", "schedule": true, "transfer": true},
-      {"from": "select_segment", "to": "execute", "schedule": true, "transfer": true},
-      {"from": "execute", "to": "analyze_dependencies", "schedule": true, "transfer": true},
-      {"from": "analyze_dependencies", "to": "rewrite", "schedule": true, "transfer": true},
-      {"from": "rewrite", "to": "verify", "schedule": true, "transfer": true},
-      {"from": "verify", "to": "advance_segment", "schedule": true, "transfer": true},
-      {"from": "advance_segment", "to": "end", "schedule": true, "transfer": true},
-      {"from": "select_segment", "to": "advance_segment", "schedule": false, "transfer": true}
+      {"from": "start", "to": "select_segment", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_segment", "to": "execute", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "execute", "to": "analyze_dependencies", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "analyze_dependencies", "to": "rewrite", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "rewrite", "to": "verify", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "verify", "to": "advance_segment", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "advance_segment", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_segment", "to": "advance_segment", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

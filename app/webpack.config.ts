@@ -1,3 +1,4 @@
+import { nativeWorkflowAliases } from './scripts/native-workflow-entries.mjs';
 import { FSWatcher, watch } from 'chokidar';
 import HtmlInlineScriptWebpackPlugin from 'html-inline-script-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
@@ -523,19 +524,10 @@ function parse_configuration(entry: Entry, release_output?: string): (_env: any,
         }),
       ],
       alias: {
+        ...Object.fromEntries(Object.entries(nativeWorkflowAliases).map(([name, file]) => [name + '$', file])),
         ERA变量框架: path.resolve(import.meta.dirname, 'src/ERA变量框架'),
-        '@era/vibeflow-macro$': path.resolve(import.meta.dirname, '../generated/era-macro/era-macro.js'),
         // VibeFlow JavaScript AOT 的稳定浏览器入口是 workflow.js；测试与运行探针
         // 已使用同一入口，生产 webpack 不能继续指向已废弃的 era-service.js。
-        '@era/vibeflow-service$': path.resolve(import.meta.dirname, '../generated/era-service/workflow.js'),
-        '@era/vibeflow-tavern$': path.resolve(
-          import.meta.dirname,
-          '../javascript_project/tavern/generated/bindings.mjs',
-        ),
-        '@era/vibeflow-tavern-sync$': path.resolve(import.meta.dirname, '../generated/era-tavern/sync/workflow.js'),
-        '@era/vibeflow-tavern-operation$': path.resolve(import.meta.dirname, '../generated/era-tavern/operation/workflow.js'),
-        '@era/vibeflow-tavern-runtime$': path.resolve(import.meta.dirname, '../generated/era-tavern/runtime/workflow.js'),
-        '@era/vibeflow-tavern-parallel-reads$': path.resolve(import.meta.dirname, '../generated/era-tavern/parallel_reads/workflow.js'),
       },
     },
     plugins: (is_release
@@ -693,6 +685,7 @@ function parse_configuration(entry: Entry, release_output?: string): (_env: any,
         request.startsWith('@era/vibeflow-workbench/') ||
         request === '@era/vibeflow-floor-snapshot' ||
         request.startsWith('@era/vibeflow-floor-snapshot/') ||
+        request === '@era/vibeflow-contracts/settings' ||
         request === 'mathjs' ||
         request.startsWith('mathjs/') ||
         request === '@stdlib/math-base-special-gamma' ||

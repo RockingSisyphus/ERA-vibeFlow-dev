@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
+import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -7,109 +8,44 @@ const packageRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-const workspaceRoot = path.resolve(packageRoot, "../..");
 const schemasRoot = path.join(packageRoot, "schemas");
 
-const macroDescriptors = new Map([
-  ["era.macro.substring", "javascript_project/macro/manifests/data/macro-substring.jsonc"],
-  [
+// 这些公开类型必须由对应工作流注册，漏掉注册也应报告。
+const requiredTypes = {
+  macro: [
+    "era.macro.substring",
     "era.macro.stored_stat",
-    "javascript_project/macro/manifests/data/macro-stored-stat.jsonc",
-  ],
-  [
     "era.macro.replacement",
-    "javascript_project/macro/manifests/data/macro-replacement.jsonc",
-  ],
-  [
     "era.macro.substring.checked",
-    "javascript_project/macro/manifests/data/macro-checked-substring.jsonc",
-  ],
-  [
     "era.macro.stored_stat.checked",
-    "javascript_project/macro/manifests/data/macro-checked-stored-stat.jsonc",
-  ],
-  ["era.macro.contains", "javascript_project/macro/manifests/data/macro-contains.jsonc"],
-  [
+    "era.macro.contains",
     "era.macro.occurrence_plan",
-    "javascript_project/macro/manifests/data/macro-occurrence-plan.jsonc",
-  ],
-  [
     "era.macro.replacement.candidate",
-    "javascript_project/macro/manifests/data/macro-replacement-candidate.jsonc",
-  ],
-  [
     "era.macro.replacement.internal",
-    "javascript_project/macro/manifests/data/macro-replacement-internal.jsonc",
-  ],
-  [
     "era.macro.resolved_occurrences",
-    "javascript_project/macro/manifests/data/macro-resolved-occurrences.jsonc",
-  ],
-  ["era.macro.snapshot", "javascript_project/macro/manifests/data/macro-snapshot.jsonc"],
-  [
+    "era.macro.snapshot",
     "era.macro.substring.for_replace",
-    "javascript_project/macro/manifests/data/macro-substring-for-replace.jsonc",
   ],
-]);
-
-const serviceDescriptors = new Map([
-  [
+  service: [
     "era.transport.event.raw",
-    "javascript_project/service/manifests/data/era-transport-event-raw.jsonc",
-  ],
-  [
     "era.transport.event",
-    "javascript_project/service/manifests/data/era-transport-event.jsonc",
-  ],
-  [
     "era.service.state",
-    "javascript_project/service/manifests/data/era-service-state.jsonc",
-  ],
-  [
     "era.service.state.current",
-    "javascript_project/service/manifests/data/era-service-state-current.jsonc",
-  ],
-  [
     "era.service.state.next",
-    "javascript_project/service/manifests/data/era-service-state-next.jsonc",
-  ],
-  [
     "era.service.state.post_batch",
-    "javascript_project/service/manifests/data/era-service-state-post-batch.jsonc",
-  ],
-  [
     "era.collection.reduction",
-    "javascript_project/service/manifests/data/era-collection-reduction.jsonc",
-  ],
-  ["era.batch.plan", "javascript_project/service/manifests/data/era-batch-plan.jsonc"],
-  [
+    "era.batch.plan",
     "era.batch.execution.state",
-    "javascript_project/service/manifests/data/era-batch-execution-state.jsonc",
-  ],
-  [
     "era.batch.execution.state.next",
-    "javascript_project/service/manifests/data/era-batch-execution-state-next.jsonc",
-  ],
-  [
     "era.batch.execution.state.after",
-    "javascript_project/service/manifests/data/era-batch-execution-state-after.jsonc",
-  ],
-  ["era.step.request", "javascript_project/service/manifests/data/era-step-request.jsonc"],
-  [
+    "era.step.request",
     "era.step.request.routed",
-    "javascript_project/service/manifests/data/era-step-request-routed.jsonc",
-  ],
-  ["era.task.result", "javascript_project/service/manifests/data/era-task-result.jsonc"],
-  [
+    "era.task.result",
     "era.batch.finalization",
-    "javascript_project/service/manifests/data/era-batch-finalization.jsonc",
-  ],
-  [
     "era.collection.control",
-    "javascript_project/service/manifests/data/era-collection-control.jsonc",
+    "era.batch.result",
   ],
-  ["era.batch.result", "javascript_project/service/manifests/data/era-batch-result.jsonc"],
-]);
+};
 
 async function readJson(filePath) {
   return JSON.parse(await readFile(filePath, "utf8"));
@@ -120,37 +56,46 @@ function withoutDraft(schema) {
   return portableSchema;
 }
 
-async function assertDescriptorGroup(descriptors, groupName) {
-  for (const [typeKey, descriptorRelativePath] of descriptors) {
-    const canonicalPath = path.join(schemasRoot, `${typeKey}.schema.json`);
-    const descriptorPath = path.join(workspaceRoot, descriptorRelativePath);
-    const canonical = await readJson(canonicalPath);
-    const descriptor = await readJson(descriptorPath);
-
-    assert.equal(
-      descriptor.type_key,
-      typeKey,
-      `${descriptorRelativePath} 的 type_key 与 canonical 契约不一致`,
-    );
-    assert.deepEqual(
-      descriptor.schema,
-      canonical,
-      `${descriptorRelativePath} 已偏离 canonical ${groupName} Schema`,
-    );
+// 使用工作流声明的 SDK 读取插件真正注册的资源；普通 Node 沿用项目分发的同一 SDK。
+const sdk = new URL("../../../kernel/javascript/sdk.mjs", import.meta.url).href;
+const hooks = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    return specifier === "@vibeflow/plugin"
+      ? { url: sdk, shortCircuit: true }
+      : nextResolve(specifier, context);
+  },
+});
+const publicSchemas = new Set(await readdir(schemasRoot));
+const checked = {};
+try {
+  for (const [root, required] of Object.entries(requiredTypes)) {
+    const { plugin } = await import(`../../../javascript_project/${root}/plugins/contracts/plugin.ts`);
+    const shared = new Set();
+    for (const { descriptor } of plugin.resources) {
+      if (descriptor.kind !== "data_schema") continue;
+      const key = descriptor.type_key;
+      const filename = `${key}.schema.json`;
+      if (root === "service" && !publicSchemas.has(filename)) continue;
+      assert(!shared.has(key), `${root} 重复注册 ${key}`);
+      assert.deepEqual(descriptor.schema, await readJson(path.join(schemasRoot, filename)),
+        `${root} 注册的 ${key} 与公开 Schema 不一致`);
+      shared.add(key);
+    }
+    for (const key of required) assert(shared.has(key), `${root} 缺少公开契约 ${key}`);
+    checked[root] = shared.size;
   }
+} finally {
+  hooks.deregister();
 }
 
-await assertDescriptorGroup(macroDescriptors, "Macro");
-// SDK declarations and the public entry schema derive from the same canonical contracts.
-const sdk = await readFile(path.join(workspaceRoot, "javascript_project/macro/plugins/contracts/contracts-1.ts"), "utf8");
-for (const [, source] of sdk.matchAll(/defineDataSchema\((\{.*\})\);/g)) {
-  const declaration = JSON.parse(source);
-  assert.deepEqual(declaration.schema, await readJson(path.join(schemasRoot, `${declaration.type_key}.schema.json`)), `SDK ${declaration.type_key} differs from canonical schema`);
-}
-assert.equal([...sdk.matchAll(/defineDataSchema\(/g)].length, macroDescriptors.size);
 const macroInput = await readJson(path.join(schemasRoot, "era.macro.inputs.v1.schema.json"));
 assert.deepEqual(macroInput.properties.storedStat, withoutDraft(await readJson(path.join(schemasRoot, "era.macro.stored_stat.schema.json"))));
-await assertDescriptorGroup(serviceDescriptors, "Service");
+const dispatchV3 = withoutDraft(await readJson(path.join(schemasRoot, "era.dispatch.context.v3.schema.json")));
+const routedStep = await readJson(path.join(schemasRoot, "era.step.request.routed.schema.json"));
+for (const step of routedStep.oneOf) {
+  const dispatch = step.properties.dispatchContext.oneOf.find(schema => schema.properties.schemaVersion.const === 3);
+  assert.deepEqual(dispatch, dispatchV3, "已路由步骤内嵌的 V3 派发格式偏离公开 Schema");
+}
 
 const eventSchema = await readJson(
   path.join(schemasRoot, "era.transport.event.schema.json"),
@@ -288,6 +233,6 @@ for (const file of await readdir(schemasRoot)) {
 }
 
 process.stdout.write(
-  `Schema 同步检查通过：${macroDescriptors.size} 个 Macro descriptor、` +
-    `${serviceDescriptors.size} 个 Service descriptor与严格计划/任务复合组件。\n`,
+  `Schema 同步检查通过：${checked.macro} 个 Macro 注册类型、` +
+    `${checked.service} 个 Service 注册类型与严格计划/任务复合组件。\n`,
 );

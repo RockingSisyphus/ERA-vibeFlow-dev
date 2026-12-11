@@ -2,13 +2,6 @@
   "findings": [
     {
       "debt": 1,
-      "fingerprint": "bc52a1ab80a10f69b822f16572a6ee0351d0cdd020c27e77f15a59a8207d1983",
-      "objectId": "comment:script:const blockContent = match[3]; -> const cleanedBlock = stripCodeFence(blockContent.trim());",
-      "ruleId": "COMMENT_CHINESE_PRIMARY",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
       "fingerprint": "45f7330b9d40b4c37fe0207a079de694bc8fc57a17678fc988f446e8fbbfbc03",
       "objectId": "comment:script:isDarkMode.value = false; -> }",
       "ruleId": "COMMENT_CHINESE_PRIMARY",
@@ -198,27 +191,6 @@
     },
     {
       "debt": 1,
-      "fingerprint": "ff34deb2f08f19d6aa5e1a90ab63081a702dbaf45e5f6e8f8befb4b47e574dde",
-      "objectId": "src/ERA变量框架/ui/processing/panel-data#function:createPanelBodyHtml",
-      "ruleId": "COMMENT_CHINESE_PRIMARY",
-      "severity": "warning"
-    },
-    {
-      "debt": 12,
-      "fingerprint": "91854eafa52f6b7279099585aeda9f0372e339bb92fe1943acece67d4c5c4015",
-      "objectId": "src/ERA变量框架/ui/processing/panel-data#function:createPanelBodyHtml",
-      "ruleId": "COMMENT_CRITICAL_DOC_CHINESE",
-      "severity": "warning"
-    },
-    {
-      "debt": 2,
-      "fingerprint": "a01e58caefc84f62d41bef9bf2b08a4db6e86332838aa8621d5cfc7a2092b302",
-      "objectId": "src/ERA变量框架/utils/era_data#function:updateScriptSettings",
-      "ruleId": "COMMENT_CRITICAL_DOC_CHINESE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
       "fingerprint": "0ba1593496c5a7d20eb1afaf046a36b5eda1fac07bffe0561c427cb1b46d2c0e",
       "objectId": "src/ERA变量框架/macro/registration#function:registerEraMacro.registerMacroLikeCallback[arg1]",
       "ruleId": "COMMENT_CRITICAL_DOC_MISSING",
@@ -310,20 +282,6 @@
     },
     {
       "debt": 1,
-      "fingerprint": "96dffaa7aa0537994e84eabb90fc409ddba219f9f4736ef344bd5b9961875943",
-      "objectId": "src/ERA变量框架/utils/message#function:extractMessageIdFromDetail",
-      "ruleId": "COMMENT_CRITICAL_DOC_MISSING",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "1d4161cd6ecf94126fcb3874a5b088a3de915c601452cd841379d761933c4fc7",
-      "objectId": "src/ERA变量框架/initer/manual/regex#function:initEraCharacterRegexes",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
       "fingerprint": "649511874400c76a066a14c6203d6a2913551364660eb047bd619aa905aebde8",
       "objectId": "src/ERA变量框架/macro/dom-refresh#function:registerEraMacroDomRefresh",
       "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
@@ -345,127 +303,8 @@
     },
     {
       "debt": 1,
-      "fingerprint": "2076fffe26c64ea09ef377bd5df8de3cbe156df11e3a7e49f2718f4be0ab0db3",
-      "objectId": "src/ERA变量框架/ui/processing/panel-data#function:createPanelBodyHtml",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "7c8b83acd215206c1a72131441cc37ace21b723a7a98d703d1023d5b025e8af2",
-      "objectId": "src/ERA变量框架/ui/processing/panel-data#function:jsonToHtml",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "d03314b2a2a2c6f25cebba984d88834587d24941815fb9a5d75e51ba1dcc060f",
-      "objectId": "src/ERA变量框架/utils/data#function:parseJsonl",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "5859e8ab5115f1cb1518b7cac74ceb2cfd86152a6fabfb2b8c35adcc0d364d04",
-      "objectId": "src/ERA变量框架/utils/data#function:sanitizeArrays",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "8484f7879c5337419bc7051d47ebd78e218060d69bc494b6dc17e7b83ca7e3a5",
-      "objectId": "src/ERA变量框架/utils/era_data#function:updateScriptSettings",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "0ed799d0f080ae172d293cfc5a928c26b70c6a8a15b45b2f23d5b50808eccfa9",
-      "objectId": "src/ERA变量框架/utils/message#function:extractAndParseCommands",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "510f54a7106d47303963e5b7ff3cc4b683f2867b15350562c17dbf7049067316",
-      "objectId": "src/ERA变量框架/utils/message#function:findLastAiMessage",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "50ef7b56910a47a4009d80b8b8c141c51085fa74077d4749690aee0e2c359932",
-      "objectId": "src/ERA变量框架/utils/message#function:updateMessageContent",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "e85d2a0c24043a71c504a924e9086ed7211c935c46665762949ad83f337bf215",
-      "objectId": "src/ERA变量框架/utils/string#function:createTagRegex",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "779e58b5a13be24a7165bfdb6ca13f6e397b1ba40c04f14b481f99d0c9c3cf83",
-      "objectId": "src/ERA变量框架/utils/string#function:extractBlocksByRegex",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "8f2b14d42f8ecfb03724a6a8f508c027ce6d3c7c8ebb9994c0b066281b51cfcb",
-      "objectId": "src/ERA变量框架/utils/string#function:extractValidBlocks",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "3d7ff4cf4ed6eaa237b0b84b5bcc4b743a55417d529e420df1d49c6c1e447fba",
-      "objectId": "src/ERA变量框架/utils/string#function:removeTagsByRegex",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "cc5c38c1bea020976b27668d8e618a258dfff771d9a0524af3d99924e6b04362",
-      "objectId": "src/ERA变量框架/utils/text#function:deepParseCharacterMacros",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "57c3997ee9b2c15e5a8147c491258a2ba71ea1ad6378cf3c5bd18a926bbf452e",
-      "objectId": "src/ERA变量框架/utils/worldbook#function:createAndBindPrimaryWorldbook",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "14d9396ed705301d8a070b8cac0b9fa85daf37e46e95c8eb67fcdddbd4520437",
-      "objectId": "src/ERA变量框架/utils/worldbook#function:getBoundWorldbookNames",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "ce626cd4ed366073b950c0938eee2f82829695a53850557c7620af2853276bf1",
-      "objectId": "src/ERA变量框架/utils/worldbook#function:injectEntryToWorldbook",
-      "ruleId": "COMMENT_CRITICAL_DOC_RATIONALE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
       "fingerprint": "3dad4c4616e249f9df810a00b03fda204f0396b0e16433782f5657abd805ddb0",
       "objectId": "comment:script:import JsonNode from './JsonNode.vue'; -> const logger = new Logger();",
-      "ruleId": "COMMENT_DEVELOPMENT_HISTORY",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "d7e7887edf12bccb5d8b38241ab8a6bda5b10f38a3e0d90fd6051ee73faaeba2",
-      "objectId": "comment:style: -> .input-btn-combo {",
       "ruleId": "COMMENT_DEVELOPMENT_HISTORY",
       "severity": "warning"
     },
@@ -512,45 +351,10 @@
       "severity": "warning"
     },
     {
-      "debt": 1,
-      "fingerprint": "b62100af6d882559fa98c992398ed343777c2d11152f9c4f1f74d9cf1d6521fb",
-      "objectId": "comment:script:onMounted(() => { -> });",
-      "ruleId": "COMMENT_DISABLED_CODE",
-      "severity": "warning"
-    },
-    {
-      "debt": 8,
-      "fingerprint": "36bd306a76360efad87b2362d3ab3adcaa3b1e8eefa3557ea5deddd2ef29bd4e",
-      "objectId": "src/ERA变量框架/events/catalog#type:EventCollisionRule",
-      "ruleId": "COMMENT_EXPORTED_TYPE_DOC",
-      "severity": "warning"
-    },
-    {
-      "debt": 8,
-      "fingerprint": "d70e4578d3990b4bb07629692dd424bc84f03eb353bc7163e0785cba88139f72",
-      "objectId": "src/ERA变量框架/events/catalog#type:EventComboRule",
-      "ruleId": "COMMENT_EXPORTED_TYPE_DOC",
-      "severity": "warning"
-    },
-    {
       "debt": 8,
       "fingerprint": "4a8b4ab1c62eba3913811b9e73b99ea0713ba61add28420e4eb4d110cbc434e0",
       "objectId": "src/ERA变量框架/events/catalog#type:EventDefinition",
       "ruleId": "COMMENT_EXPORTED_TYPE_DOC",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "9f097176468aab73a786410ec0dab9c746c8a7105d66d17970ce0f144cf9dc44",
-      "objectId": "src/ERA变量框架/utils/era_data#function:updateScriptSettings",
-      "ruleId": "COMMENT_JSDOC_EMPTY_TAG",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "db7fab0e1138e77300d8273c764674885bdf0fc5280992043352de49088853cb",
-      "objectId": "src/ERA变量框架/utils/era_data#function:updateScriptSettings",
-      "ruleId": "COMMENT_JSDOC_EMPTY_TAG",
       "severity": "warning"
     },
     {
@@ -890,52 +694,10 @@
       "severity": "warning"
     },
     {
-      "debt": 12,
-      "fingerprint": "7be5de8c8c66e1e4659b58323d49a2bd73cc720a661f84d0e49e5b8ea0458321",
-      "objectId": "src/ERA变量框架/events/catalog",
-      "ruleId": "COMMENT_MODULE_DOC",
-      "severity": "warning"
-    },
-    {
       "debt": 1,
       "fingerprint": "083dc2bc4bcb314714198f8fda3d91814e60c9f8bca07be7fb3e73f0444635c2",
       "objectId": "src/ERA变量框架/utils/log",
       "ruleId": "COMMENT_MODULE_DOC",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "16cae0fb6fb6d5c82ab45bc7af01fab6dbb3fbfbe86f5eabdac6d4ba0ab1eb96",
-      "objectId": "src/ERA变量框架/utils/message",
-      "ruleId": "COMMENT_MODULE_DOC",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "787c3130ffc7a4d34b38cafb89aaede9d433dd6309d5538a02d2b7001cf47380",
-      "objectId": "src/ERA变量框架/utils/string",
-      "ruleId": "COMMENT_MODULE_DOC",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "ce8cfda9b2220bd025109a89293a1d73f77272f090595022010fc3c0e8269064",
-      "objectId": "comment:script:export const ERA_DATA_TAG = 'era_data'; -> export const ERA_DATA_REGEX = new RegExp(`<${ERA_DATA_TAG}>({.*?})<\\\\/${ERA_D",
-      "ruleId": "COMMENT_STALE_FILE_REFERENCE",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "e823121c2b11e72336a039aa6f08bf67f1a81e464781c19a7630a6133aa55c02",
-      "objectId": "comment:script:export const ERA_DATA_TAG = 'era_data'; -> export const ERA_DATA_REGEX = new RegExp(`<${ERA_DATA_TAG}>({.*?})<\\\\/${ERA_D",
-      "ruleId": "COMMENT_STALE_FILE_REFERENCE",
-      "severity": "warning"
-    },
-    {
-      "debt": 3,
-      "fingerprint": "2e3d841e937d44c8ff415f617b0a0d60eeba1b85d05ac1802248a6bfb9d51162",
-      "objectId": "src/ERA变量框架/ui/processing/panel-data",
-      "ruleId": "COMMENT_USEFUL_RATIO_LOW",
       "severity": "warning"
     },
     {
@@ -944,79 +706,9 @@
       "objectId": "runtime-dependency-chain",
       "ruleId": "DEPENDENCY_CHAIN",
       "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "00b5eaa846e0616d21808f5c3227cdcece3b5345f6fb05de6cf95e9b17f15abe",
-      "objectId": "src/ERA变量框架/ui/components/RightRailContent/ActionButtons#function:onFullSync",
-      "ruleId": "STRUCT_DUPLICATE_FUNCTION",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "2ca58be6ffede54b35ac2bc0ebd08c91eb1bb8d0b90b9b1d39012834e321ed71",
-      "objectId": "src/ERA变量框架/ui/components/RightRailContent/ActionButtons#function:onLastSync",
-      "ruleId": "STRUCT_DUPLICATE_FUNCTION",
-      "severity": "warning"
-    },
-    {
-      "debt": 3,
-      "fingerprint": "818e213fa80946d8e7ed2dec2542424347345ff32cbf4e38f9979a352365df47",
-      "objectId": "src/ERA变量框架/utils/data#function:parseJsonl",
-      "ruleId": "STRUCT_FUNCTION_BRANCHES",
-      "severity": "warning"
-    },
-    {
-      "debt": 3,
-      "fingerprint": "3870de76e9b37b44cf86fadb90c8a385394bf38b2839a5620e164d3c4cc65a62",
-      "objectId": "src/ERA变量框架/utils/data#function:stripComments",
-      "ruleId": "STRUCT_FUNCTION_BRANCHES",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "e078dcd997413f1c8a832f2fb79911f62113aaab71ed471ee3546cff2daa32a7",
-      "objectId": "src/ERA变量框架/utils/message#function:extractAndParseCommands",
-      "ruleId": "STRUCT_FUNCTION_BRANCHES",
-      "severity": "warning"
-    },
-    {
-      "debt": 5,
-      "fingerprint": "480c7e6fffb3787528a8499665b6950e99730536bc7cf1ea87ce42b3fb8c7f39",
-      "objectId": "src/ERA变量框架/utils/message#function:extractMessageIdFromDetail",
-      "ruleId": "STRUCT_FUNCTION_BRANCHES",
-      "severity": "warning"
-    },
-    {
-      "debt": 15,
-      "fingerprint": "3d5eedac26ba0b319526131703d2973f06ede795dd448b287a5b5e49a4b70e36",
-      "objectId": "src/ERA变量框架/utils/string#function:containsXMLTags",
-      "ruleId": "STRUCT_FUNCTION_BRANCHES",
-      "severity": "warning"
-    },
-    {
-      "debt": 2,
-      "fingerprint": "155d05db7f4de56209bd02efb8ffed64ed22ec78a2b8332a0ba5f7db99eb3c81",
-      "objectId": "src/ERA变量框架/utils/message#function:extractMessageIdFromDetail",
-      "ruleId": "STRUCT_FUNCTION_LINES",
-      "severity": "warning"
-    },
-    {
-      "debt": 2,
-      "fingerprint": "424f486426da5df0d03fc8618a07d0ab011dc19beb7f205d9905fe34ceba5173",
-      "objectId": "src/ERA变量框架/utils/data#function:parseJsonl",
-      "ruleId": "STRUCT_FUNCTION_NESTING",
-      "severity": "warning"
-    },
-    {
-      "debt": 1,
-      "fingerprint": "da37bcc8d28914a9081c7049b6a31c45d1c95cb4f21316a2e9938bf489460ee3",
-      "objectId": "src/ERA变量框架/utils/string#function:containsXMLTags",
-      "ruleId": "STRUCT_FUNCTION_NESTING",
-      "severity": "warning"
     }
   ],
-  "policyDigest": "b15df9491a1aaa61ed2d0b1e3a6850c335116f543610c0188a49eedb6e6fcd8f",
+  "policyDigest": "d80279cc42dd53a2083ccb63d1f89b092c1151ae3faa2d8c6bd7cfed20b19745",
   "schemaVersion": 1,
   "toolVersion": "1.0.0"
 }

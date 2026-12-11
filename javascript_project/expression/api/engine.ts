@@ -1,4 +1,4 @@
-import { runWorkflow } from "../generated/release/workflow.js";
+import { runWorkflow } from "@era/vibeflow-expression/workflow";
 import type { ExpressionResponse } from "../base_lib/expression_types.ts";
 export function executeExpressionLayer(input: unknown): ExpressionResponse {
   return runWorkflow({ expression_request: input ?? null }, { trace: "off" })

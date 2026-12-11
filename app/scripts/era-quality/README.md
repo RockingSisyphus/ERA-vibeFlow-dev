@@ -20,7 +20,7 @@ ERA 专用的确定性 TypeScript/Vue 质量检查器。它只扫描 `src/ERA变
 baseline 保存 finding 的稳定指纹、严重度和债务值，不包含行号。普通代码移动不会制造新债务；阈值超出量增加则会被识别为恶化。债务减少或消失时，`pnpm quality`
 会要求运行 `pnpm quality:baseline`，从而把改进锁定下来。
 
-修改策略或规则实现源码都会改变 policy digest。审核规则变化后，使用：
+策略摘要来自生效配置。实现改动产生的变化由逐条 finding 对比呈现。调整策略或工具版本后，使用：
 
 ```bash
 pnpm quality:baseline -- --accept-policy-change

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { compactCommandLayer } from "../generated/test/command_compaction_engine.mjs";
+import { compactCommandLayer } from "@era/vibeflow-command-compaction/engine";
 
 function run(content, initialStatData, initialStatFunc = {}) {
   return compactCommandLayer({ content, initialStatData, initialStatFunc });

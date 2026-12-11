@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   deterministicRandomUnit,
   executeExpressionLayer
-} from "../generated/test/expression_engine.mjs";
+} from "@era/vibeflow-expression/engine";
 
 function run(input) {
   return executeExpressionLayer({

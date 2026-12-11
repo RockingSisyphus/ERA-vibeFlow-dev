@@ -24,17 +24,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { watch } from 'vue';
 import { Logger } from '../../../utils/log';
 
 const logger = new Logger();
 
 // 接收父组件传入的两个字段
 const props = defineProps<{ mk: string; messageId: number; isUser: boolean }>(); // 简单的只读展示
-
-onMounted(() => {
-  //logger.debug('onMounted', '组件已挂载', { props });
-});
 
 watch(
   () => props,

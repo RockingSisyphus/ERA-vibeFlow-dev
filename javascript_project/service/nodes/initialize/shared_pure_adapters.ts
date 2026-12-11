@@ -1,6 +1,5 @@
 /** Progress生成器只保存业务局部变量；请求交由Config中的官方节点执行，不持有Node context。 */
 // Adapters with identical declared base libraries share this source.
-import { type EraTaskResultV1 } from "@era/vibeflow-contracts";
 // Original node: nodes/agent/candidate_finish.ts
 /** Candidate retries stay inside the workflow, without a stage handoff. */
 export function CandidateFinishNode(inputs: any): any {
@@ -42,13 +41,6 @@ export function RouteTransitionNode(inputs: Readonly<{
         : "direct";
     return { agent_route, agent_transition_routed: transition, agent_execution_state_routed: executionState };
 }
-// Original node: nodes/initialize/adapt_startup_sync_step.ts
-export function AdaptStartupSyncStepNode(inputs: any): any {
-    return {
-        routed_startup_sync_step: inputs["era.initialize.startup.sync.step"].value,
-        routed_startup_execution_state: inputs["era.batch.execution.state"].value,
-    };
-}
 // Original node: nodes/initialize/build_initialization_commit.ts
 interface BuildInitializationCommit_Envelope<T> {
     readonly value: T;
@@ -77,19 +69,6 @@ export function ComputeInitializationNode(inputs: Readonly<{
     "era.initialize.plan": ComputeInitialization_Envelope<unknown>;
 }>): any {
     return { computed_resource_changes: inputs["era.initialize.plan"].value as Readonly<Record<string, unknown>> };
-}
-// Original node: nodes/initialize/finalize_direct_initialization.ts
-interface FinalizeDirectInitialization_Envelope<T> {
-    readonly value: T;
-}
-export function FinalizeDirectInitializationNode(inputs: Readonly<{
-    "era.initialize.direct.result": FinalizeDirectInitialization_Envelope<unknown>;
-}>): {
-    readonly initialize_direct_task_result: EraTaskResultV1 & Readonly<Record<string, unknown>>;
-} {
-    return {
-        initialize_direct_task_result: inputs["era.initialize.direct.result"].value as EraTaskResultV1 & Readonly<Record<string, unknown>>,
-    };
 }
 // Original node: nodes/initialize/preserve_initialization.ts
 interface PreserveInitialization_Envelope<T> {
@@ -205,10 +184,6 @@ export function RouteFatalNode(inputs: Readonly<{
             ? ("fatal" as const)
             : ("continue" as const),
     };
-}
-/** Keep the API task result distinct inside its expanded workflow. */
-export function AdaptApiTaskResultNode(inputs: any): any {
-    return { api_task_result_common: inputs["era.api.task.result"].value };
 }
 /** 根据脚本安装事实选择启动方式，并交付启动决议。 */
 export function ChooseStartupNode(inputs: any): any {

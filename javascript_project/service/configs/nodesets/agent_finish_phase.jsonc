@@ -22,7 +22,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "input_0",
@@ -72,8 +71,9 @@
       {
         "id": "route_agent_transition",
         "display_name": "选择生成结果后续的处理流程",
-        "description": "在“结束当前生成阶段并准备下一步”流程中，接收生成阶段结论，判断还需历史同步、消息标识确认，还是直接返回阶段结果。将本次请求引向相应分支，使保存与处理确认沿统一流程完成。",
-        "definition_id": "era.agent.route_transition"
+        "description": "等生成阶段结论和原任务资料都准备好，再判断还需历史同步、消息标识确认，还是直接返回阶段结果。选中的分支继续处理原任务。",
+        "definition_id": "era.agent.route_transition",
+        "join_policy": "all"
       },
       {
         "id": "adapt_legacy_step",
@@ -107,20 +107,21 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "carry_preparation_context", "schedule": true, "transfer": true},
-      {"from": "start", "to": "unpack_finish_context", "schedule": true, "transfer": true},
-      {"from": "unpack_finish_context", "to": "prepare_stage_handoff", "schedule": true, "transfer": true},
-      {"from": "prepare_stage_handoff", "to": "form_session_transition", "schedule": true, "transfer": true},
-      {"from": "unpack_finish_context", "to": "form_session_transition", "schedule": false, "transfer": true},
-      {"from": "form_session_transition", "to": "route_agent_transition", "schedule": true, "transfer": true},
-      {"from": "route_agent_transition", "to": "adapt_legacy_step", "when": "agent_route == 'legacy'", "schedule": true, "transfer": true},
-      {"from": "route_agent_transition", "to": "build_direct_result", "when": "agent_route == 'direct'", "schedule": true, "transfer": true},
-      {"from": "adapt_legacy_step", "to": "return_legacy_continuation", "schedule": true, "transfer": true},
-      {"from": "carry_preparation_context", "to": "return_legacy_continuation", "schedule": false, "transfer": true},
-      {"from": "build_direct_result", "to": "return_direct_continuation", "schedule": true, "transfer": true},
-      {"from": "carry_preparation_context", "to": "return_direct_continuation", "schedule": true, "transfer": true},
-      {"from": "return_legacy_continuation", "to": "end", "schedule": true, "transfer": true},
-      {"from": "return_direct_continuation", "to": "end", "schedule": true, "transfer": true}
+      {"from": "start", "to": "carry_preparation_context", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "unpack_finish_context", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "unpack_finish_context", "to": "prepare_stage_handoff", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare_stage_handoff", "to": "form_session_transition", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "unpack_finish_context", "to": "form_session_transition", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "form_session_transition", "to": "route_agent_transition", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "carry_preparation_context", "to": "route_agent_transition", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "route_agent_transition", "to": "adapt_legacy_step", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "agent_route == 'legacy'"}},
+      {"from": "route_agent_transition", "to": "build_direct_result", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "agent_route == 'direct'"}},
+      {"from": "adapt_legacy_step", "to": "return_legacy_continuation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "carry_preparation_context", "to": "return_legacy_continuation", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "build_direct_result", "to": "return_direct_continuation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "carry_preparation_context", "to": "return_direct_continuation", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "return_legacy_continuation", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "return_direct_continuation", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

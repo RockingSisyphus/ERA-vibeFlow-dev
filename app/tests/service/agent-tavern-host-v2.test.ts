@@ -1,10 +1,5 @@
-import { localResourceClient } from '../native-tavern/native-resource-client.mjs';
+import { EVENT_CATALOG } from '../../src/ERA变量框架/events/catalog';
 import { writeSessionProgress } from '../../../javascript_project/service/nodes/agent/execute_generation_session';
-import {
-  connectionId,
-  planConnectionSave,
-  type ConnectionState,
-} from '../../../javascript_project/service/base_lib/agent/agent_flow_policy';
 import {
   buildAgentRequestPolicy,
   captureAgentPresetSnapshot,
@@ -18,14 +13,6 @@ import { agentExecutionRecords, currentAgentRecordChat } from '../../src/ERA变�
 
 const signal = new AbortController().signal;
 const capabilityContext = { signal };
-
-function save(operations: AgentOperations, input: Readonly<Record<string, unknown>>, context: { signal: AbortSignal }) {
-  const state = operations.read_connection_state({ id: connectionId(input.id) }, context) as ConnectionState;
-  return operations.upsert_connection_profile(
-    { ...planConnectionSave(input, state), keyProvider: input.keyProvider },
-    context,
-  );
-}
 
 /** 调用原 Node 的真实写入入口，Host 测试只绑定能力上下文。 */
 function writeSession(
@@ -52,9 +39,6 @@ function writeSession(
 }
 
 describe('AgentTavernHost V2 local routes', () => {
-  const saveSettingsDebounced = vi.fn(async () => undefined);
-  const writeExtensionField = vi.fn(async () => undefined);
-  const fetchMock = vi.fn();
   const generateRawMock = vi.fn(async () => '{"storyPlan":{},"calls":[]}');
 
   beforeEach(() => {
@@ -65,8 +49,6 @@ describe('AgentTavernHost V2 local routes', () => {
       getCurrentChatId: () => 'test-chat',
       characters: [{ data: { extensions: {} } }],
       extensionSettings: {},
-      saveSettingsDebounced,
-      writeExtensionField,
       getRequestHeaders: () => ({ 'Content-Type': 'application/json', 'X-CSRF-TOKEN': 'test-token' }),
     });
     vi.stubGlobal(
@@ -89,14 +71,6 @@ describe('AgentTavernHost V2 local routes', () => {
         extensions: { regex_scripts: [{ find_regex: 'secret' }], apiKey: 'secret' },
       })),
     );
-    fetchMock.mockReset();
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ data: [{ id: 'model-b' }, { id: 'model-a' }, { id: 'model-a' }] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
-    vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('generateRaw', generateRawMock);
     vi.stubGlobal(
       'generate',
@@ -127,6 +101,7 @@ describe('AgentTavernHost V2 local routes', () => {
   async function host() {
     const owner = await fixture(undefined, {
       dynamicApi: globalThis,
+      eventDefinitions: [...EVENT_CATALOG.values()],
       api: { location: { origin: 'http://tavern.test' } },
       agentRecordView: agentExecutionRecords,
       observeAgentRequest: (status: string, value: any) => {
@@ -148,7 +123,7 @@ describe('AgentTavernHost V2 local routes', () => {
       return error;
     };
     const operations: AgentOperations = Object.fromEntries(
-      Object.entries(localResourceClient(owner.session)['era.tavern.agent']).map(([key, call]: [string, any]) => [
+      Object.entries(owner.caps['era.tavern.agent']).map(([key, call]: [string, any]) => [
         key,
         (...args: any[]) => {
           try {
@@ -176,10 +151,6 @@ describe('AgentTavernHost V2 local routes', () => {
   }
 
   it('releases the native waiter from the native event and cleans up its observer', async () => {
-    const handlers = new Map<string, (messageId: number) => void>();
-    vi.stubGlobal('tavern_events', { GENERATION_ENDED: 'generation_ended' });
-    vi.stubGlobal('eventOn', (name: string, handler: (messageId: number) => void) => handlers.set(name, handler));
-    vi.stubGlobal('eventRemoveListener', (name: string) => handlers.delete(name));
     vi.stubGlobal('getChatMessages', () => [{ message_id: 3, message: 'story', swipe_id: 0 }]);
     const instance = await host();
     const stop = instance.stop;
@@ -202,14 +173,13 @@ describe('AgentTavernHost V2 local routes', () => {
       .then(completed);
     await Promise.resolve();
     expect(completed).not.toHaveBeenCalled();
-    expect(handlers.has('js_generation_ended')).toBe(false);
-    handlers.get('generation_ended')!(3);
+    await instance.owner.api.eventEmit('generation_ended', 3);
     await waiting;
     expect(completed).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'completed', executionId: 'cycle-1', messageId: 3 }),
     );
     await stop();
-    expect(handlers.size).toBe(0);
+    expect(instance.owner.handlers.get('generation_ended')?.size).toBe(0);
     await instance.stop();
   });
 
@@ -313,98 +283,6 @@ describe('AgentTavernHost V2 local routes', () => {
     expect(agentExecutionRecords.get(currentAgentRecordChat(), String(result.requestId))?.requestContext).toEqual(
       requestContext,
     );
-  });
-
-  it('stores keys locally while exposing only summaries and preserving an empty edit key', async () => {
-    const operations = (await host()).operations;
-    const created = (await save(
-      operations,
-      { id: 'lab-a', name: 'Lab A', apiUrl: 'http://127.0.0.1:4010/v1', keyProvider: () => 'top-secret-key' },
-      capabilityContext,
-    )) as Record<string, unknown>;
-    expect(JSON.stringify(created)).not.toContain('top-secret-key');
-    expect(JSON.stringify(operations.read_configuration_sources({}, capabilityContext))).not.toContain(
-      'top-secret-key',
-    );
-
-    await save(
-      operations,
-      { id: 'lab-a', name: 'Lab A renamed', apiUrl: 'http://127.0.0.1:4010/v1' },
-      capabilityContext,
-    );
-    const local = SillyTavern.extensionSettings.era_agent.connectionProfiles['lab-a'];
-    expect(local.key).toBe('top-secret-key');
-    expect(local.name).toBe('Lab A renamed');
-  });
-
-  it('loads and generates through the selected local profile without returning the key', async () => {
-    const operations = (await host()).operations;
-    await save(
-      operations,
-      { id: 'lab-b', name: 'Lab B', apiUrl: 'http://127.0.0.1:4020/v1', keyProvider: () => 'another-secret' },
-      capabilityContext,
-    );
-    const listed = await operations.list_connection_models({ id: 'lab-b' }, capabilityContext);
-    expect(listed).toMatchObject({ models: ['model-a', 'model-b'] });
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://tavern.test/api/backends/chat-completions/status',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({
-          reverse_proxy: 'http://127.0.0.1:4020/v1',
-          proxy_password: 'another-secret',
-          chat_completion_source: 'openai',
-        }),
-      }),
-    );
-
-    const generated = await operations.generate(
-      {
-        generationId: 'generation-v2',
-        userInput: 'plan',
-        orderedPrompts: [{ role: 'system', content: 'marker' }, 'user_input'],
-        settings: {},
-        requestPolicy: buildAgentRequestPolicy({ kind: 'custom-profile', profileId: 'lab-b', model: 'model-b' }, {}),
-      },
-      capabilityContext,
-    );
-    expect(generateRawMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        custom_api: expect.objectContaining({
-          apiurl: 'http://127.0.0.1:4020/v1',
-          key: 'another-secret',
-          model: 'model-b',
-        }),
-      }),
-    );
-    expect(JSON.stringify(generated)).not.toContain('another-secret');
-    expect(generated).toMatchObject({
-      route: { kind: 'custom-profile', profileId: 'lab-b', model: 'model-b' },
-    });
-  });
-
-  it('distinguishes a legitimate empty model list from a failed status request', async () => {
-    const operations = (await host()).operations;
-    fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ data: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
-    await expect(
-      operations.list_connection_models_draft(
-        { apiUrl: 'http://127.0.0.1:4020/v1', keyProvider: () => 'placeholder-key' },
-        capabilityContext,
-      ),
-    ).resolves.toEqual({ models: [] });
-
-    fetchMock.mockResolvedValueOnce(new Response('provider unavailable', { status: 503 }));
-    await expect(
-      operations.list_connection_models_draft(
-        { apiUrl: 'http://127.0.0.1:4020/v1', keyProvider: () => 'placeholder-key' },
-        capabilityContext,
-      ),
-    ).rejects.toThrow('ERA_AGENT_MODEL_LIST_FAILED');
   });
 
   it('never silently falls back when a referenced local profile is missing', async () => {

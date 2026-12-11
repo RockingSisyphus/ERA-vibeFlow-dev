@@ -25,7 +25,6 @@
     {"key":"retained_host_resources","type":"era.workflow.host_resources","display_name":"所属 ERA 实例的本地资源"}
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "state",
@@ -162,30 +161,30 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "prepare_request", "schedule": true, "transfer": true},
-      {"from": "prepare_request", "to": "encode_request", "schedule": true, "transfer": true},
-      {"from": "decode_outputs", "to": "inspect_result", "schedule": true, "transfer": true},
-      {"from": "inspect_result", "to": "prepare_wait", "when": "wait_route == 'wait'", "schedule": true, "transfer": true},
-      {"from": "inspect_result", "to": "accept_immediate", "when": "wait_route == 'immediate'", "schedule": true, "transfer": true},
-      {"from": "prepare_wait", "to": "encode_wait_request", "schedule": true, "transfer": true},
-      {"from": "call_operation", "to": "wait_operation", "schedule": true, "transfer": true},
-      {"from": "decode_terminal", "to": "accept_terminal", "schedule": true, "transfer": true},
-      {"from": "accept_terminal", "to": "advance", "schedule": true, "transfer": true},
-      {"from": "accept_immediate", "to": "advance", "schedule": true, "transfer": true},
-      {"from": "advance", "to": "end", "schedule": true, "transfer": true},
-      {"from": "prepare_request", "to": "inspect_result", "schedule": false, "transfer": true},
-      {"from": "inspect_result", "to": "accept_terminal", "schedule": false, "transfer": true},
-      {"from": "encode_request", "to": "invoke_sync_host_turn", "schedule": true, "transfer": true},
-      {"from": "invoke_sync", "to": "decode_outputs", "schedule": true, "transfer": true},
-      {"from": "encode_wait_request", "to": "call_operation", "schedule": true, "transfer": true},
-      {"from": "wait_operation", "to": "decode_terminal", "schedule": true, "transfer": true},
-      {"from": "invoke_sync_host_turn", "to": "invoke_sync", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "prepare_request", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "invoke_sync_host_turn", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "prepare_wait", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "wait_operation", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "accept_terminal", "schedule": false, "transfer": true}
+      {"from": "start", "to": "prepare_request", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare_request", "to": "encode_request", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "decode_outputs", "to": "inspect_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "inspect_result", "to": "prepare_wait", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "wait_route == 'wait'"}},
+      {"from": "inspect_result", "to": "accept_immediate", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "wait_route == 'immediate'"}},
+      {"from": "prepare_wait", "to": "encode_wait_request", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "call_operation", "to": "wait_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "decode_terminal", "to": "accept_terminal", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "accept_terminal", "to": "advance", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "accept_immediate", "to": "advance", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "advance", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare_request", "to": "inspect_result", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "inspect_result", "to": "accept_terminal", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "encode_request", "to": "invoke_sync_host_turn", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "invoke_sync", "to": "decode_outputs", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "encode_wait_request", "to": "call_operation", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "wait_operation", "to": "decode_terminal", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "invoke_sync_host_turn", "to": "invoke_sync", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "prepare_request", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "invoke_sync_host_turn", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "prepare_wait", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "wait_operation", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "accept_terminal", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

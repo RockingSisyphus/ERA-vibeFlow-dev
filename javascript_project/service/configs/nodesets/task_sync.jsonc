@@ -32,7 +32,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "routed_step",
@@ -136,27 +135,27 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "read_sync_context", "schedule": true, "transfer": true},
-      {"from": "read_sync_context", "to": "sidecar_store_prepare", "schedule": true, "transfer": true},
-      {"from": "sidecar_store_prepare", "to": "prepare_block_step", "when": "sidecar_binding_route == 'continue'", "schedule": true, "transfer": true},
-      {"from": "sidecar_store_prepare", "to": "sidecar_binding_blocked_result", "when": "sidecar_binding_route == 'blocked'", "schedule": true, "transfer": true},
-      {"from": "sidecar_store_prepare", "to": "sidecar_binding_applied_result", "when": "sidecar_binding_route == 'applied'", "schedule": true, "transfer": true},
-      {"from": "prepare_block_step", "to": "process_message_blocks", "schedule": true, "transfer": true},
-      {"from": "process_message_blocks", "to": "finalize_block_step", "schedule": true, "transfer": true},
-      {"from": "present_finalized_floor", "to": "build_sync_notification", "schedule": true, "transfer": true},
-      {"from": "build_sync_notification", "to": "end", "schedule": true, "transfer": true},
-      {"from": "sidecar_binding_blocked_result", "to": "end", "schedule": true, "transfer": true},
-      {"from": "sidecar_binding_applied_result", "to": "end", "schedule": true, "transfer": true},
-      {"from": "finalize_block_step", "to": "persist_batch_state", "schedule": true, "transfer": true},
-      {"from": "persist_batch_state", "to": "settle_saved_batch", "schedule": true, "transfer": true},
-      {"from": "settle_saved_batch", "to": "present_finalized_floor", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "read_sync_context", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "sidecar_store_prepare", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "process_message_blocks", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "persist_batch_state", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "settle_saved_batch", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "present_finalized_floor", "schedule": false, "transfer": true}
+      {"from": "start", "to": "read_sync_context", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "read_sync_context", "to": "sidecar_store_prepare", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "sidecar_store_prepare", "to": "prepare_block_step", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "sidecar_binding_route == 'continue'"}},
+      {"from": "sidecar_store_prepare", "to": "sidecar_binding_blocked_result", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "sidecar_binding_route == 'blocked'"}},
+      {"from": "sidecar_store_prepare", "to": "sidecar_binding_applied_result", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "sidecar_binding_route == 'applied'"}},
+      {"from": "prepare_block_step", "to": "process_message_blocks", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "process_message_blocks", "to": "finalize_block_step", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "present_finalized_floor", "to": "build_sync_notification", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "build_sync_notification", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "sidecar_binding_blocked_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "sidecar_binding_applied_result", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "finalize_block_step", "to": "persist_batch_state", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "persist_batch_state", "to": "settle_saved_batch", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "settle_saved_batch", "to": "present_finalized_floor", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "read_sync_context", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "sidecar_store_prepare", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "process_message_blocks", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "persist_batch_state", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "settle_saved_batch", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "present_finalized_floor", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

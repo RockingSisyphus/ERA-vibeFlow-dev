@@ -1,4 +1,4 @@
-import { fixture, sync } from './native-fixture.mjs';
+import { fixture, settingsSaveHost, sync } from './native-fixture.mjs';
 import assert from 'node:assert/strict';
 const calls = [],
   storage = { chat: { outside: 1 }, script: { outside: 2 } },
@@ -57,9 +57,10 @@ const api = {
     async writeExtensionField(...args) {
       calls.push(['writeExtensionField', ...args]);
     },
-    async saveSettingsDebounced() {
+    ...settingsSaveHost(complete => {
       calls.push(['saveSettings']);
-    },
+      queueMicrotask(complete);
+    }),
     async reloadCurrentChat() {
       calls.push(['reload']);
     },

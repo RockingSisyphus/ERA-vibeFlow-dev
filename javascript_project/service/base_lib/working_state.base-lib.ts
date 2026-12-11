@@ -20,7 +20,8 @@ export const era_service_working_state = defineBaseLib({
   ],
   "dependencies": [
     "era.service.sidecar_binding",
-    "era.service.sync_contracts"
+    "era.service.sync_contracts",
+    "era.service.sync_types"
   ],
   "external_packages": [],
   "rulesets": [

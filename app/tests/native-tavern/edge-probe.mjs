@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
+import { EVENT_CATALOG } from '../../src/ERA变量框架/events/catalog.ts';
 import { fixture, deferred } from './native-fixture.mjs';
 const checks = [];
 function batch(owner, records, id, notifications = []) {
@@ -142,21 +143,15 @@ function batch(owner, records, id, notifications = []) {
 }
 {
   const warnings = [];
-  const definitions = [
-    {
-      type: 'generation_started',
-      listenerOrder: 'first',
-      awaitMode: 'generation-barrier',
-      closesCollectionWindow: true,
-    },
-  ];
+  const firstListeners = new Map();
   const f = await fixture(undefined, {
     config: { barrier_watchdog_ms: 5 },
     warn: (message, detail) => warnings.push({ message, detail }),
-    eventDefinitions: definitions,
+    eventDefinitions: [...EVENT_CATALOG.values()],
+    api: { eventMakeFirst: (type, listener) => firstListeners.set(type, listener) },
   });
   const prior = f.client.enqueue('prior', 'era-api');
-  const started = [...f.handlers.get('generation_started')][0];
+  const started = firstListeners.get('GENERATION_AFTER_COMMANDS');
   const barrier = started('normal', {}, false);
   assert.equal(typeof barrier.then, 'function');
   let released = false;
@@ -176,6 +171,8 @@ function batch(owner, records, id, notifications = []) {
   assert.equal(released, true);
   assert.equal(f.session.receipts.has(late.sequence), true);
   assert.equal(f.session.watchdogs.size, 0);
+  const [swiped] = f.handlers.get('message_swiped');
+  assert.equal(swiped(0), undefined);
   f.page.dispatchEvent(new Event('pagehide'));
   await f.work;
   checks.push('生成回调返回真实高水位Promise；watchdog只告警，不超时放行；后来的请求不扩大覆盖范围');

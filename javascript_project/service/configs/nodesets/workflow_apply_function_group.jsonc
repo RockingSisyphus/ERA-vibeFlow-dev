@@ -19,7 +19,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "input0",
@@ -74,15 +73,15 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "prepare", "schedule": true, "transfer": true},
-      {"from": "prepare", "to": "invoke_loop", "when": "needs_call == true", "schedule": true, "transfer": true},
-      {"from": "prepare", "to": "skip_call", "when": "needs_call == false", "schedule": true, "transfer": true},
-      {"from": "invoke_loop", "to": "finish", "schedule": true, "transfer": true},
-      {"from": "skip_call", "to": "finish", "schedule": true, "transfer": true},
-      {"from": "finish", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "prepare", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "invoke_loop", "schedule": false, "transfer": true}
+      {"from": "start", "to": "prepare", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare", "to": "invoke_loop", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "needs_call == true"}},
+      {"from": "prepare", "to": "skip_call", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "needs_call == false"}},
+      {"from": "invoke_loop", "to": "finish", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "skip_call", "to": "finish", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "finish", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "prepare", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "invoke_loop", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

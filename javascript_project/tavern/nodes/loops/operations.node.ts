@@ -1,4 +1,5 @@
 import { defineNode } from "@vibeflow/plugin";
+import { frameLoopOptions } from "../../base_lib/loop.ts";
 
 export const era_tavern_loop_collection_control_apply_commands_loop = defineNode({
   id: "era.tavern.loop.collection_control.apply_commands_loop",
@@ -19,15 +20,8 @@ export const era_tavern_loop_collection_control_apply_commands_loop = defineNode
       era_tavern_flow_collection_control_apply_commands_loop_frame: ["按顺序执行事件收集的计时要求的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.collection_control.prepare_commands"].value,
@@ -59,15 +53,8 @@ export const era_tavern_loop_frame_send_start_notifications_loop = defineNode({
       era_tavern_frame_send_start_notifications_loop_frame: ["执行主服务回传的确认、计时和通知的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.notification_batch.begin"].value,
@@ -99,15 +86,8 @@ export const era_tavern_loop_functions_next_finish_wait_request_loop = defineNod
       functions_next_wait_request_loop_frame: ["等到作者提出操作或真正结束的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.call.frame.next_state"].value,
@@ -139,15 +119,8 @@ export const era_tavern_loop_functions_release_reject_pending_loop = defineNode(
       era_tavern_flow_functions_release_reject_pending_loop_frame: ["结束作者调用并释放相关等待的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.functions_release.close_call"].value,
@@ -179,15 +152,8 @@ export const era_tavern_loop_messages_update_content_update_messages_loop = defi
       era_tavern_flow_messages_update_content_update_messages_loop_frame: ["准备并发起一次消息批量更新的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.messages_update_content.choose_update"].value,
@@ -219,15 +185,8 @@ export const era_tavern_loop_notification_finalize_report_failures_loop = define
       era_tavern_notification_finalize_report_failures_loop_frame: ["按原顺序报告并释放已完成通知组的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.notification_finalize.read"].value,
@@ -259,15 +218,8 @@ export const era_tavern_loop_settlement_settle_receipts_loop = defineNode({
       era_tavern_flow_settlement_settle_receipts_loop_frame: ["逐项回告批次事件并整理后续通知的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.settlement.mark_fatal_transition"].value,
@@ -299,15 +251,8 @@ export const era_tavern_loop_stop_prefix_cancel_receipts_loop = defineNode({
       era_tavern_flow_stop_cancel_receipts_loop_frame: ["解除实例监听、计时和剩余等待的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.stop.clear_timers"].value,
@@ -339,15 +284,8 @@ export const era_tavern_loop_subscription_publish_publish_loop = defineNode({
       subscription_publish_loop_frame: ["将阶段结果依次交给作者回调的处理进度及结果"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "frame", as: "frame", update: "frame" },
-      ],
-    };
-  },
+  base_libs: ["era.tavern.loop_options"],
+  run: frameLoopOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       frame: inputs["era.tavern.frame.subscription_publish.read_cycle"].value,

@@ -1,5 +1,14 @@
 import { defineNode } from "@vibeflow/plugin";
 
+/** 按业务顺序接回当前调用的结果，再处理下一项。 */
+function invokeSequenceOptions() {
+  return {
+    max_iterations: null,
+    stop_when: { from: "done", equals: true },
+    carry: [{ from: "state", as: "state", update: "next_state" }],
+  };
+}
+
 export const era_compaction_loop_compact_layer_segment_loop = defineNode({
   id: "era.compaction.loop.compact_layer.segment_loop",
   node_type: "vibeflow.type.loop",
@@ -59,15 +68,7 @@ export const era_compaction_loop_workflow_execute_invoke_loop = defineNode({
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-      ],
-    };
-  },
+  run: invokeSequenceOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       state: inputs["era.migration.compaction.execute.state"].value,
@@ -99,15 +100,7 @@ export const era_compaction_loop_workflow_rewrite_invoke_loop = defineNode({
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-      ],
-    };
-  },
+  run: invokeSequenceOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       state: inputs["era.migration.compaction.rewrite.state"].value,
@@ -139,15 +132,7 @@ export const era_compaction_loop_workflow_verify_invoke_loop = defineNode({
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-      ],
-    };
-  },
+  run: invokeSequenceOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       state: inputs["era.migration.compaction.verify.state"].value,
@@ -179,15 +164,7 @@ export const era_compaction_loop_workflow_verify_layer_invoke_loop = defineNode(
       final_state: ["本段全部原生调用完成后的业务进度"],
     },
   },
-  run() {
-    return {
-      max_iterations: null,
-      stop_when: { from: "done", equals: true },
-      carry: [
-        { from: "state", as: "state", update: "next_state" },
-      ],
-    };
-  },
+  run: invokeSequenceOptions,
   link_inputs(inputs: Readonly<Record<string, { readonly value: unknown }>>) {
     return {
       state: inputs["era.migration.compaction.verify_layer.state"].value,

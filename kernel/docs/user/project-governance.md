@@ -73,7 +73,7 @@ python run.py architecture --config worker/configs/main.jsonc --output worker/AR
 
 默认 `vibeflow.project.packages` / `vibeflow.root.packages` 要求文件 Plugin 放在 `plugins/<包名>/` 下。独立的 `vibeflow.project.plugin_ownership` / `vibeflow.root.plugin_ownership` 检查入口、贡献声明、实现、支持文件和导入的项目自有代码均在该包内；检查使用规范化后的实际路径，因此相对路径和符号链接不会绕过归属。Python 使用包内相对导入，JavaScript 使用相对模块引用。标准库、第三方依赖及公开 SDK 无需复制进包。
 
-默认规则要求业务 Node 只引用 Plugin 的类型 ID，不加入 Plugin。关闭或替换 packages 规则后，Plugin 可以贡献业务 Node，并应用相同的 NodeType 解析。移除 Plugin 选择会移除它的全部贡献；业务文件保留，并报告所需 NodeType 缺失。不能单独选择 Plugin 内部贡献，也不能借用另一个 root 的私有文件来拼装包。
+默认规则要求业务 Node 引用 Plugin 提供的类型 ID，并把业务定义留在 `nodes/`。关闭或替换 packages 规则后，Plugin 可以贡献业务 Node，并应用相同的 NodeType 解析。移除 Plugin 选择会移除它的全部贡献。仍引用该包 NodeType 或 EdgeType 的配置会报告缺少对应类型。一个 Plugin 按整包选择，私有文件归属自己的 root。
 
 workflow 通过 `plugins` 显式选择资源：
 

@@ -542,6 +542,10 @@
           "type": "null"
         }
       ]
+    },
+    "statusbarPlaceholder": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }

@@ -25,7 +25,6 @@
     {"key":"retained_host_resources","type":"era.workflow.host_resources","display_name":"所属 ERA 实例的本地资源"}
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "replay_state",
@@ -82,17 +81,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "select_candidate", "schedule": true, "transfer": true},
-      {"from": "select_candidate", "to": "prepare_operations", "when": "route == 'replay'", "schedule": true, "transfer": true},
-      {"from": "prepare_operations", "to": "apply_operations", "schedule": true, "transfer": true},
-      {"from": "apply_operations", "to": "compare_candidate", "schedule": true, "transfer": true},
-      {"from": "select_candidate", "to": "compare_candidate", "when": "route == 'replay'", "schedule": false, "transfer": true},
-      {"from": "select_candidate", "to": "finish_candidates", "when": "route == 'done'", "schedule": true, "transfer": true},
-      {"from": "compare_candidate", "to": "end", "schedule": true, "transfer": true},
-      {"from": "finish_candidates", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "select_candidate", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_operations", "schedule": false, "transfer": true}
+      {"from": "start", "to": "select_candidate", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_candidate", "to": "prepare_operations", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "route == 'replay'"}},
+      {"from": "prepare_operations", "to": "apply_operations", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_operations", "to": "compare_candidate", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "select_candidate", "to": "compare_candidate", "edge_type": "vibeflow.edge.transfer", "config": {"when": "route == 'replay'"}},
+      {"from": "select_candidate", "to": "finish_candidates", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "route == 'done'"}},
+      {"from": "compare_candidate", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "finish_candidates", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "select_candidate", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "apply_operations", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

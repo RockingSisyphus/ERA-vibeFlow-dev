@@ -55,7 +55,7 @@ export function PublishWorking(inputs: any, params: any): any {
   if (!f.working.dirty || f.input.publishApplied === true) {
     const snapshot=snapshotFacts({sidecarId:f.input.record.sidecarId,snapshot:f.input.record});
     f.session.activeSnapshot=structuredClone(snapshot);
-    f.session.publishSnapshot?.(snapshot,!f.working.dirty && f.input.notifySubscribers===true);
+    f.session.publishSnapshot?.(snapshot,!f.working.dirty && f.input.notifySubscribers===true,f.input.apiWrite===true);
   }
   f.result={working:f.working};return emit({frame:f},params);
 }

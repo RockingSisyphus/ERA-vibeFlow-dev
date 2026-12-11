@@ -1,5 +1,5 @@
 import { getEraData } from '../utils/era_data';
-import { unescapeEraData } from '../utils/data';
+import { unescapeEraData } from '../utils/era-data-transform';
 import { removeMetaFields } from '../utils/meta-fields';
 import { Logger } from '../utils/log';
 import { createEraLazyMacroToken, createEraMacroRegex, type EraMacroSnapshot } from './syntax';

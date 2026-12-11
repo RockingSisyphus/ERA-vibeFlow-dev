@@ -1,6 +1,6 @@
 /** 在 DOM 和楼层身份就绪前同步安装局部 Facade，避免作者脚本误读顶层状态。 */
 import type { GenerationSubscriptionStop } from './generation-subscriptions';
-import type { EraFacade, EraGetOptions, EraPublicState } from './public-api';
+import type { EraFacade, EraGetOptions, EraPublicState, EraStateListener } from './public-api';
 import { projectPublicState } from './public-state';
 
 /** 只暂存读取意图与订阅；绑定后沿用同一公开对象，不能把早期写入送到最新楼。 */
@@ -10,7 +10,7 @@ export function createPendingStatusbarFacade(globalFacade: EraFacade) {
   let failure: Error | null = null;
   let options: EraGetOptions = {};
   const waiters = new Set<{ resolve: (state: EraPublicState) => void; reject: (error: Error) => void }>();
-  const subscriptions = new Map<(state: EraPublicState) => void, (() => void) | null>();
+  const subscriptions = new Map<EraStateListener, (() => void) | null>();
   const request = (next: EraGetOptions): void => {
     options = { ...options, ...next, force: options.force || next.force };
   };
@@ -44,7 +44,7 @@ export function createPendingStatusbarFacade(globalFacade: EraFacade) {
       return bound.commit(...args);
     },
     /** 将早期订阅迁移到同一楼层接口，避免作者首次订阅丢失。 */
-    subscribe: (listener: (state: EraPublicState) => void) => {
+    subscribe: (listener: EraStateListener) => {
       if (failure) return () => undefined;
       subscriptions.set(listener, bound?.subscribe(listener) ?? null);
       return () => {

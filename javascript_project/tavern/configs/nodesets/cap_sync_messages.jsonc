@@ -18,7 +18,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "frame",
@@ -93,16 +92,16 @@
       }
     ],
     "edges": [
-      {"from": "choose", "to": "route_read_context__check_request", "when": "era_tavern_cap_sync_messages_choose_route == 'read_context'", "schedule": true, "transfer": true},
-      {"from": "route_read_context__return_result", "to": "join_return", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "route_update_content", "when": "era_tavern_cap_sync_messages_choose_route == 'update_content'", "schedule": true, "transfer": true},
-      {"from": "route_update_content", "to": "join_return", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "route_refresh", "when": "era_tavern_cap_sync_messages_choose_route == 'refresh'", "schedule": true, "transfer": true},
-      {"from": "route_refresh", "to": "join_return", "schedule": true, "transfer": true},
-      {"from": "route_read_context__check_request", "to": "route_read_context__execute", "schedule": true, "transfer": true},
-      {"from": "route_read_context__execute", "to": "route_read_context__return_result", "schedule": true, "transfer": true},
-      {"from": "start", "to": "choose", "schedule": true, "transfer": true},
-      {"from": "join_return", "to": "end", "schedule": true, "transfer": true}
+      {"from": "choose", "to": "route_read_context__check_request", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_cap_sync_messages_choose_route == 'read_context'"}},
+      {"from": "route_read_context__return_result", "to": "join_return", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose", "to": "route_update_content", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_cap_sync_messages_choose_route == 'update_content'"}},
+      {"from": "route_update_content", "to": "join_return", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose", "to": "route_refresh", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_cap_sync_messages_choose_route == 'refresh'"}},
+      {"from": "route_refresh", "to": "join_return", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "route_read_context__check_request", "to": "route_read_context__execute", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "route_read_context__execute", "to": "route_read_context__return_result", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "choose", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_return", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ]
   }
 }

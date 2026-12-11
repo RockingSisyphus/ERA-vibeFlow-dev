@@ -1,6 +1,6 @@
 # ERA 原生酒馆辅助流程
 
-`era-tavern`负责宿主通信、事件准入、FIFO、回执、通知、生成屏障和实例资源生命周期。领域规划、变量与历史状态权威保留在Service。当前工具链为VibeFlow 1.7.1，Workflow ABI v21。
+`era-tavern`负责宿主通信、事件准入、FIFO、回执、通知、生成屏障和实例资源生命周期。领域规划、变量与历史状态权威保留在Service。当前工具链为 VibeFlow 1.8.0，Workflow ABI v22。
 
 | Config与命名入口 | 职责 | Architecture |
 | --- | --- | --- |
@@ -39,11 +39,11 @@ Service图在原InvokeSync前显式调用共用`era.workflow.yield_host_turn`，
 
 Agent聊天上下文和原生生成收尾共用当前消息投影：正文及附加资料取Helper默认视图，候选索引及预留位置取完整视图。当前候选直接保存的`era_agent`优先于原生provider封套内的附加资料，避免重开聊天后丢掉已保存的周期；只向Service传递ERA标记，不传递provider元数据。原生预留位置仍为空，周期恢复及阶段选择继续由Service负责，不恢复历史请求。
 
-`bindings.jsonc`及其SDK声明是宿主操作合同来源；机械生成器只转交明确操作与固定参数。源码资源经SDK登记，不手工修改generated。
+`bindings.jsonc`及其SDK声明是宿主操作合同来源；机械生成器只转交明确操作与固定参数。每项能力登记操作、输入输出类型和完成方式。查具体执行步骤时，从该 root 的正式工作流进入相应子流程，例如并行读取脚本变量见 [变量读取流程](configs/nodesets/workflow_read_slot_variables.jsonc)。生成的接线由构建更新。
 
 正式单文件构建使用`pnpm --dir app release`，先重建共享包和工作流AOT再打包；固定工具链及Macro AOT核对要求见[开发总览](../../docs/developer/开发总览.md)。结构变更按协同协议review并更新Architecture，保留CONCERNS及真实失败。
 
-本任务业务验收按用户最新要求使用本地隔离真实酒馆、官方Pack/Harness及公开用户操作，保持原事件、预算与断言。每次测试先使用long-running-task-monitor，由root本人启动、监督、独立审计并完成源码归因修复，不恢复云作业或委托Luna。原三路径和独立可见四步完成后，同最终包先走 497 路综合，再走 927 路细则；安全批次收齐后集中修复，定向通过再全量闭环。当前成绩以[交接说明](../../docs/developer/交接说明.md)为准，不将旧包或局部通过拼成整项验收。
+业务验收在本地隔离酒馆使用 ERA-Test-Pack 与 ST-Test-Harness 执行。定向复验沿用原路径、预算与断言。正式综合和细则的执行顺序、原 ID 对账和验收要求见[回归测试与问题处理](../../docs/developer/回归测试与问题处理.md)，当前批次的范围和结果见[交接说明](../../docs/developer/交接说明.md)。
 ## 原生生成来源
 
 启动节点按事件目录的 `nativeType` 监听宿主信号，按 `type` 交给既有领域流程。ERA 的逻辑 `generation_started` 绑定到酒馆 `GENERATION_AFTER_COMMANDS`，名称保留宿主实际大小写并由本仓接口类型约束：酒馆更早的同名 started 信号也会出现在仅执行斜杠命令、没有回复及结束事件的路径中，不足以建立候选。现有高水位屏障、候选归属、取消、回信及统一保存流程保持同一路径，不增加补偿任务。外部酒馆事件和 ERA 公开 API 不变。

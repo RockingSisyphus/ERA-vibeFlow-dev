@@ -23,7 +23,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "frame",
@@ -120,22 +119,22 @@
       }
     ],
     "edges": [
-      {"from": "choose_item", "to": "one_item_prepare", "when": "era_tavern_collection_control_apply_commands_item_choose_item_route == 'item'", "schedule": true, "transfer": true},
-      {"from": "choose_item", "to": "empty", "when": "era_tavern_collection_control_apply_commands_item_choose_item_route == 'done'", "schedule": true, "transfer": true},
-      {"from": "one_item_prepare", "to": "timer__read_timer", "schedule": true, "transfer": true},
-      {"from": "timer__return_timer", "to": "one_item", "schedule": true, "transfer": true},
-      {"from": "one_item", "to": "join_end", "schedule": true, "transfer": true},
-      {"from": "empty", "to": "join_end", "schedule": true, "transfer": true},
-      {"from": "timer__read_timer", "to": "timer__choose_timer", "schedule": true, "transfer": true},
-      {"from": "timer__choose_timer", "to": "timer__branch_keep", "when": "era_tavern_timer_control_choose_timer_route == 'keep'", "schedule": true, "transfer": true},
-      {"from": "timer__branch_keep", "to": "timer__join_return_timer", "schedule": true, "transfer": true},
-      {"from": "timer__choose_timer", "to": "timer__branch_cancel", "when": "era_tavern_timer_control_choose_timer_route == 'cancel'", "schedule": true, "transfer": true},
-      {"from": "timer__branch_cancel", "to": "timer__join_return_timer", "schedule": true, "transfer": true},
-      {"from": "timer__choose_timer", "to": "timer__branch_schedule", "when": "era_tavern_timer_control_choose_timer_route == 'schedule'", "schedule": true, "transfer": true},
-      {"from": "timer__branch_schedule", "to": "timer__join_return_timer", "schedule": true, "transfer": true},
-      {"from": "timer__join_return_timer", "to": "timer__return_timer", "schedule": true, "transfer": true},
-      {"from": "start", "to": "choose_item", "schedule": true, "transfer": true},
-      {"from": "join_end", "to": "end", "schedule": true, "transfer": true}
+      {"from": "choose_item", "to": "one_item_prepare", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_collection_control_apply_commands_item_choose_item_route == 'item'"}},
+      {"from": "choose_item", "to": "empty", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_collection_control_apply_commands_item_choose_item_route == 'done'"}},
+      {"from": "one_item_prepare", "to": "timer__read_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "timer__return_timer", "to": "one_item", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "one_item", "to": "join_end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "empty", "to": "join_end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "timer__read_timer", "to": "timer__choose_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "timer__choose_timer", "to": "timer__branch_keep", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_timer_control_choose_timer_route == 'keep'"}},
+      {"from": "timer__branch_keep", "to": "timer__join_return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "timer__choose_timer", "to": "timer__branch_cancel", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_timer_control_choose_timer_route == 'cancel'"}},
+      {"from": "timer__branch_cancel", "to": "timer__join_return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "timer__choose_timer", "to": "timer__branch_schedule", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_timer_control_choose_timer_route == 'schedule'"}},
+      {"from": "timer__branch_schedule", "to": "timer__join_return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "timer__join_return_timer", "to": "timer__return_timer", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "choose_item", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "join_end", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

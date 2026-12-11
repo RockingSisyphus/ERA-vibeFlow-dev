@@ -33,7 +33,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "block_step_state",
@@ -136,30 +135,30 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "choose_message_action", "schedule": true, "transfer": true},
-      {"from": "choose_message_action", "to": "author_function_step", "when": "message_action == 'author'", "schedule": true, "transfer": true},
-      {"from": "choose_message_action", "to": "prepare_operations", "when": "message_action == 'operations'", "schedule": true, "transfer": true},
-      {"from": "choose_message_action", "to": "install_author_frame", "when": "message_action == 'author-call'", "schedule": true, "transfer": true},
-      {"from": "choose_message_action", "to": "skip_call", "when": "message_action == 'skip'", "schedule": true, "transfer": true},
-      {"from": "choose_message_action", "to": "finish_message", "when": "message_action == 'message-end'", "schedule": true, "transfer": true},
-      {"from": "choose_message_action", "to": "finish_message_step", "when": "message_action == 'complete'", "schedule": true, "transfer": true},
-      {"from": "prepare_operations", "to": "operation_loop", "schedule": true, "transfer": true},
-      {"from": "prepare_operations", "to": "accept_operations", "schedule": false, "transfer": true},
-      {"from": "operation_loop", "to": "accept_operations", "schedule": true, "transfer": true},
-      {"from": "author_function_step", "to": "finish_message_step", "schedule": true, "transfer": true},
-      {"from": "accept_operations", "to": "finish_message_step", "schedule": true, "transfer": true},
-      {"from": "install_author_frame", "to": "finish_message_step", "schedule": true, "transfer": true},
-      {"from": "skip_call", "to": "finish_message_step", "schedule": true, "transfer": true},
-      {"from": "finish_message", "to": "finish_message_step", "schedule": true, "transfer": true},
-      {"from": "finish_message_step", "to": "apply_command_compaction", "schedule": true, "transfer": true},
-      {"from": "apply_command_compaction", "to": "publish_block_application", "schedule": true, "transfer": true},
-      {"from": "publish_block_application", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "choose_message_action", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "author_function_step", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "operation_loop", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_command_compaction", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "publish_block_application", "schedule": false, "transfer": true}
+      {"from": "start", "to": "choose_message_action", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose_message_action", "to": "author_function_step", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "message_action == 'author'"}},
+      {"from": "choose_message_action", "to": "prepare_operations", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "message_action == 'operations'"}},
+      {"from": "choose_message_action", "to": "install_author_frame", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "message_action == 'author-call'"}},
+      {"from": "choose_message_action", "to": "skip_call", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "message_action == 'skip'"}},
+      {"from": "choose_message_action", "to": "finish_message", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "message_action == 'message-end'"}},
+      {"from": "choose_message_action", "to": "finish_message_step", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "message_action == 'complete'"}},
+      {"from": "prepare_operations", "to": "operation_loop", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "prepare_operations", "to": "accept_operations", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "operation_loop", "to": "accept_operations", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "author_function_step", "to": "finish_message_step", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "accept_operations", "to": "finish_message_step", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "install_author_frame", "to": "finish_message_step", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "skip_call", "to": "finish_message_step", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "finish_message", "to": "finish_message_step", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "finish_message_step", "to": "apply_command_compaction", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_command_compaction", "to": "publish_block_application", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "publish_block_application", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "choose_message_action", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "author_function_step", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "operation_loop", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "apply_command_compaction", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "publish_block_application", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

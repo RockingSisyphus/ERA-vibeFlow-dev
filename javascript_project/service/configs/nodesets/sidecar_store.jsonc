@@ -24,7 +24,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "sync_context",
@@ -76,17 +75,17 @@
       {"id":"retain_host_resources","definition_id":"era.service.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "inspect_current", "schedule": true, "transfer": true},
-      {"from": "inspect_current", "to": "resolve_choice", "schedule": true, "transfer": true},
-      {"from": "inspect_current", "to": "apply_resolution", "schedule": false, "transfer": true},
-      {"from": "resolve_choice", "to": "apply_resolution", "schedule": false, "transfer": true},
-      {"from": "resolve_choice", "to": "publish_choice_prompt", "schedule": true, "transfer": true},
-      {"from": "publish_choice_prompt", "to": "apply_resolution", "schedule": true, "transfer": true},
-      {"from": "apply_resolution", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "inspect_current", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "publish_choice_prompt", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "apply_resolution", "schedule": false, "transfer": true}
+      {"from": "start", "to": "inspect_current", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "inspect_current", "to": "resolve_choice", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "inspect_current", "to": "apply_resolution", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "resolve_choice", "to": "apply_resolution", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "resolve_choice", "to": "publish_choice_prompt", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "publish_choice_prompt", "to": "apply_resolution", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_resolution", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "inspect_current", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "publish_choice_prompt", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "apply_resolution", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

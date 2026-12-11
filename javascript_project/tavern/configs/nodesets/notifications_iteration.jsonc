@@ -22,7 +22,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "frame",
@@ -84,16 +83,16 @@
       }
     ],
     "edges": [
-      {"from": "start", "to": "ready", "schedule": true, "transfer": true},
-      {"from": "ready", "to": "choose", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "work", "when": "era_tavern_runtime_take_notifications_route == 'work'", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "stop", "when": "era_tavern_runtime_take_notifications_route == 'stop'", "schedule": true, "transfer": true},
-      {"from": "ready", "to": "advance", "schedule": false, "transfer": true},
-      {"from": "work", "to": "advance", "schedule": true, "transfer": true},
-      {"from": "advance", "to": "end", "schedule": true, "transfer": true},
-      {"from": "stop", "to": "end", "schedule": true, "transfer": true},
-      {"from": "choose", "to": "finalize", "when": "era_tavern_runtime_take_notifications_route == 'finalize'", "schedule": true, "transfer": true},
-      {"from": "finalize", "to": "advance", "schedule": true, "transfer": true}
+      {"from": "start", "to": "ready", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "ready", "to": "choose", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose", "to": "work", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_runtime_take_notifications_route == 'work'"}},
+      {"from": "choose", "to": "stop", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_runtime_take_notifications_route == 'stop'"}},
+      {"from": "ready", "to": "advance", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "work", "to": "advance", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "advance", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "stop", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "choose", "to": "finalize", "edge_type": "vibeflow.edge.schedule_transfer", "config": {"when": "era_tavern_runtime_take_notifications_route == 'finalize'"}},
+      {"from": "finalize", "to": "advance", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {

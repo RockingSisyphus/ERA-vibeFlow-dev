@@ -19,7 +19,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "frame",
@@ -59,12 +58,12 @@
       {"id":"retain_host_resources","definition_id":"era.tavern.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "wait_owner", "schedule": true, "transfer": true},
-      {"from": "wait_owner", "to": "run_service", "schedule": true, "transfer": true},
-      {"from": "run_service", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "wait_owner", "schedule": true, "transfer": false},
-      {"from": "retain_host_resources", "to": "run_service", "schedule": false, "transfer": true}
+      {"from": "start", "to": "wait_owner", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "wait_owner", "to": "run_service", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "run_service", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "wait_owner", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "retain_host_resources", "to": "run_service", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

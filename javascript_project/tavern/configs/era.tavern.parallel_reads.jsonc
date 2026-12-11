@@ -162,13 +162,13 @@
       }
     ],
     "edges": [
-      {"from": "protocol_parallel_reads_start", "to": "protocol_parallel_reads_decode", "schedule": true, "transfer": true},
-      {"from": "protocol_parallel_reads_decode", "to": "protocol_parallel_reads_body", "schedule": true, "transfer": true},
-      {"from": "protocol_parallel_reads_body", "to": "protocol_parallel_reads_encode", "schedule": true, "transfer": true},
-      {"from": "protocol_parallel_reads_encode", "to": "protocol_parallel_reads_end", "schedule": true, "transfer": true},
-      {"from": "protocol_parallel_reads_start", "to": "protocol_parallel_reads_start_retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "protocol_parallel_reads_start_retain_host_resources", "to": "protocol_parallel_reads_decode", "schedule": true, "transfer": false},
-      {"from": "protocol_parallel_reads_start_retain_host_resources", "to": "protocol_parallel_reads_encode", "schedule": false, "transfer": true}
+      {"from": "protocol_parallel_reads_start", "to": "protocol_parallel_reads_decode", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "protocol_parallel_reads_decode", "to": "protocol_parallel_reads_body", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "protocol_parallel_reads_body", "to": "protocol_parallel_reads_encode", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "protocol_parallel_reads_encode", "to": "protocol_parallel_reads_end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "protocol_parallel_reads_start", "to": "protocol_parallel_reads_start_retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "protocol_parallel_reads_start_retain_host_resources", "to": "protocol_parallel_reads_decode", "edge_type": "vibeflow.edge.schedule"},
+      {"from": "protocol_parallel_reads_start_retain_host_resources", "to": "protocol_parallel_reads_encode", "edge_type": "vibeflow.edge.transfer"}
     ]
   },
   "base_lib": {

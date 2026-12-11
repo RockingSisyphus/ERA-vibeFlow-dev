@@ -1,4 +1,4 @@
-import { fixture, sync as start, asyncEntry as finish } from './native-fixture.mjs';
+import { fixture, settingsSaveHost, sync as start, asyncEntry as finish } from './native-fixture.mjs';
 import assert from 'node:assert/strict';
 const calls = [];
 let values = { chat: { unknown: { keep: 1 }, stat_data: { old: 1 } }, script: {} };
@@ -6,13 +6,6 @@ let enabled = false,
   chatId = 'chat-a',
   bound = { primary: 'book-a', additional: ['extra'] };
 let resolveBook;
-const save = () => {
-  calls.push('save');
-};
-save.flush = async () => {
-  calls.push('flush');
-  enabled = true;
-};
 const tavern = {
   characters: [{ avatar: 'card' }],
   characterId: 0,
@@ -20,7 +13,14 @@ const tavern = {
   writeExtensionField: async (id, key, value) => {
     calls.push(['field', id, key, value]);
   },
-  saveSettingsDebounced: save,
+  ...settingsSaveHost(complete => {
+    calls.push('save');
+    queueMicrotask(() => {
+      enabled = true;
+      calls.push('settings_updated');
+      complete();
+    });
+  }),
   reloadCurrentChat: async () => {
     calls.push('reload');
   },
@@ -96,7 +96,7 @@ assert.deepEqual(calls.at(-1), ['replace-book', 'book-a', [{ uid: 4, unknown: 8 
 const before = calls.length;
 await suspended('regex', 'upsert', { regex: { id: 'regex', script_name: 'r', enabled: true } });
 assert.equal(calls[before][2], 'regex_scripts');
-assert.deepEqual(calls.slice(before + 1), ['save', 'flush', 'reload']);
+assert.deepEqual(calls.slice(before + 1), ['save', 'settings_updated', 'reload']);
 const already = calls.length;
 await suspended('regex', 'upsert', { regex: { id: 'regex2', script_name: 'r2', enabled: true } });
 assert.equal(calls[already][2], 'regex_scripts');
@@ -132,7 +132,7 @@ const report = {
     'create exists',
     'single bind API without extra reads',
     'entry preservation',
-    'regex write/save/flush/reload order',
+    'regex write, settings saved event, then reload',
     'already-enabled no redundant save',
     'cancelled raw request',
     'invalid scope rejected',

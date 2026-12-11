@@ -28,6 +28,8 @@ export const ERA_FACADE_EVENT = {
 } as const;
 
 export type EraCommitScope = 'message' | 'branch' | 'always';
+export type EraCommitOptions = Readonly<{ scope?: EraCommitScope; invalidateOnInputChange?: boolean }>;
+export type EraStateListener = (state: EraPublicState, change: Readonly<{ apiWrite: boolean }>) => void;
 export type EraStatusbarOverflow = 'placeholder' | 'empty' | 'hidden';
 export type EraGetOptions = Readonly<{ force?: boolean; overflow?: EraStatusbarOverflow }>;
 /** 每个数组元素映射为一个有序 ERA 标签，不在浏览器 facade 中合并或防抖。 */
@@ -89,7 +91,7 @@ export type EraStatusbarFactory = (
   commitFromStatusbar: (
     source: EraStatusbarSource,
     operations: readonly EraCommitOperation[],
-    options?: Readonly<{ scope?: EraCommitScope }>,
+    options?: EraCommitOptions,
   ) => Promise<EraCommitReceipt>,
 ) => EraStatusbarController;
 
@@ -99,11 +101,11 @@ export interface EraFacade {
   forCall(parameters: object): EraFacade;
   commit(
     operations: readonly EraCommitOperation[],
-    options?: Readonly<{ scope?: EraCommitScope }>,
+    options?: EraCommitOptions,
   ): Promise<EraCommitReceipt>;
   get(options?: EraGetOptions): EraPublicState;
   ready(options?: EraGetOptions): Promise<EraPublicState>;
-  subscribe(listener: (state: EraPublicState) => void): () => void;
+  subscribe(listener: EraStateListener): () => void;
   sync(options?: Readonly<{ mode?: 'auto' | 'latest' | 'full'; rollbackTo?: number }>): Promise<EraPublicState>;
   readonly generation: {
     subscribe(listener: EraGenerationListener, options?: { stages?: readonly EraGenerationStage[] }): () => void;
@@ -160,13 +162,10 @@ async function submit(type: string, payload: Readonly<Record<string, unknown>>):
 }
 
 /** 订阅只接收当前身份的已提交快照，避免 UI 用事件重放模拟状态。 */
-function subscribePublicState(listener: (state: EraPublicState) => void): () => void {
-  return subscribeSidecarRuntimeSnapshot(publishPublicState.bind(null, listener));
-}
-
-/** 将一次 Sidecar 发布转换为重新核对身份后的公共状态。 */
-function publishPublicState(listener: (state: EraPublicState) => void): void {
-  listener(currentState());
+function subscribePublicState(listener: EraStateListener): () => void {
+  /** 发布时重新核对当前聊天身份，将本次保存的来源交给调用者。 */
+  const publish = (_snapshot: SidecarRuntimeSnapshot | null, apiWrite: boolean) => listener(currentState(), { apiWrite });
+  return subscribeSidecarRuntimeSnapshot(publish);
 }
 
 export type EraSubmit = (type: string, payload: Readonly<Record<string, unknown>>) => Promise<EraSettlement>;
@@ -185,18 +184,21 @@ function assertDenseCommitArrays(value: unknown, visited: WeakSet<object>): void
 
 /** 统一构造内外来源的请求与回执，必须等实际应用成功后才返回committed。 */
 export function createCommit(transport: EraSubmit = submit, readState = currentState) {
+  /** 将写入意图送入当前服务，向状态栏返回对应楼层的提交回执。 */
   return async (
     operations: readonly EraCommitOperation[],
-    options: Readonly<{ scope?: EraCommitScope }> = {},
+    options: EraCommitOptions = {},
     sourceContext?: EraStatusbarSource,
   ): Promise<EraCommitReceipt> => {
-    const scope = options.scope ?? 'message';
+    const { invalidateOnInputChange = false } = options;
+    const scope = options.scope ?? (invalidateOnInputChange ? 'always' : 'message');
     const data = structuredClone(operations);
     assertDenseCommitArrays(data, new WeakSet());
     const settlement = await transport(ERA_FACADE_EVENT.COMMIT, {
       command: 'commit',
       scope,
       operations: data,
+      invalidateOnInputChange,
       windowToken: captureEraLifecycleToken(),
       ...(sourceContext ? { sourceContext: structuredClone(sourceContext) } : {}),
     });
@@ -239,7 +241,7 @@ export function createFunctionFacade(
   const commit = createCommit(transport, readState);
   return Object.freeze({
     ...facade,
-    commit: async (operations: readonly EraCommitOperation[], options?: Readonly<{ scope?: EraCommitScope }>) => {
+    commit: async (operations: readonly EraCommitOperation[], options?: EraCommitOptions) => {
       assertCurrent();
       return commit(operations, options);
     },
@@ -322,13 +324,13 @@ export function installEraPublicApi(createStatusbar: EraStatusbarFactory): () =>
       subscribe: (listener: EraGenerationListener, options?: { stages?: readonly EraGenerationStage[] }) =>
         active ? facade.generation.subscribe(listener, options) : () => undefined,
     }),
-    commit: (operations: readonly EraCommitOperation[], options?: Readonly<{ scope?: EraCommitScope }>) =>
+    commit: (operations: readonly EraCommitOperation[], options?: EraCommitOptions) =>
       active ? facade.commit(operations, options) : Promise.reject(new Error('ERA_APP_SERVICE_UNAVAILABLE')),
     get: (options?: EraGetOptions) => (active ? facade.get(options) : projectPublicState(null)),
     ready: (options?: EraGetOptions) =>
       active ? facade.ready(options) : Promise.reject(new Error('ERA_APP_SERVICE_UNAVAILABLE')),
     /** 停止后的订阅返回空卸载器，不能重新挂到新页面实例。 */
-    subscribe: (listener: (state: EraPublicState) => void) => (active ? facade.subscribe(listener) : () => undefined),
+    subscribe: (...args: Parameters<EraFacade['subscribe']>) => (active ? facade.subscribe(...args) : () => undefined),
     sync: (options?: Readonly<{ mode?: 'auto' | 'latest' | 'full'; rollbackTo?: number }>) =>
       active ? facade.sync(options) : Promise.reject(new Error('ERA_APP_SERVICE_UNAVAILABLE')),
     history: Object.freeze({

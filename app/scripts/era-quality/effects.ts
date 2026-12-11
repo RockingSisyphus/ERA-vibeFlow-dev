@@ -1,3 +1,4 @@
+import { compareFindingSeeds } from './report.ts';
 import type { DependencyGraph, FindingSeed, IdentifierUse, ImportFact, ParsedFile, QualityPolicy } from './types.ts';
 import { matchesPathPattern } from './graph.ts';
 
@@ -162,16 +163,6 @@ function stableEvidenceSort(left: EffectEvidence, right: EffectEvidence): number
     left.line - right.line ||
     left.column - right.column ||
     compareStrings(left.identifier, right.identifier) ||
-    compareStrings(left.objectId, right.objectId)
-  );
-}
-
-function stableFindingSort(left: FindingSeed, right: FindingSeed): number {
-  return (
-    compareStrings(left.path, right.path) ||
-    left.line - right.line ||
-    left.column - right.column ||
-    compareStrings(left.ruleId, right.ruleId) ||
     compareStrings(left.objectId, right.objectId)
   );
 }
@@ -546,5 +537,5 @@ export function effectFindings(files: ParsedFile[], graph: DependencyGraph, poli
     }
   }
 
-  return findings.sort(stableFindingSort);
+  return findings.sort(compareFindingSeeds);
 }

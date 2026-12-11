@@ -48,12 +48,12 @@ export function withVariables(
 
 /** 将已经落盘的本次恢复纳入依据，并移除已经完成的暂存消息写入。 */
 export function withAppendedRestore(
-  sync: SyncContextV1,
+  sync: Extract<SyncContextV1, { readonly status?: "ready" }>,
   messageId: number,
   content: string,
 ): SyncContextV1 {
-  const raw = sync.messagesRaw as { messages: Array<Record<string, unknown>> };
-  const update = (message: Record<string, unknown>) =>
+  const raw = sync.messagesRaw;
+  const update = <T extends { readonly messageId?: unknown }>(message: T) =>
     message.messageId === messageId
       ? { ...message, activeText: content }
       : message;

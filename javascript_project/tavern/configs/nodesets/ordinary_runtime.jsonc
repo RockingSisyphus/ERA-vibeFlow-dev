@@ -19,7 +19,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "async",
     "inputs": [
       {
         "key": "frame",
@@ -104,22 +103,22 @@
       {"id":"retain_host_resources","definition_id":"era.tavern.retain_host_resources","display_name":"保留所属实例的资源","description":"先取出本次运行或本轮迭代收到的本地资源，供下面需要组织工作流通信的步骤使用。资源不写入业务消息。"}
     ],
     "edges": [
-      {"from": "start", "to": "dispatch", "schedule": true, "transfer": true},
-      {"from": "dispatch", "to": "resources", "schedule": true, "transfer": true},
-      {"from": "dispatch", "to": "service", "schedule": true, "transfer": true},
-      {"from": "dispatch", "to": "authors", "schedule": true, "transfer": true},
-      {"from": "dispatch", "to": "notifications", "schedule": true, "transfer": true},
-      {"from": "dispatch", "to": "timers", "schedule": true, "transfer": true},
-      {"from": "resources", "to": "collect", "schedule": true, "transfer": true},
-      {"from": "service", "to": "collect", "schedule": true, "transfer": true},
-      {"from": "authors", "to": "collect", "schedule": true, "transfer": true},
-      {"from": "notifications", "to": "collect", "schedule": true, "transfer": true},
-      {"from": "timers", "to": "collect", "schedule": true, "transfer": true},
-      {"from": "collect", "to": "end", "schedule": true, "transfer": true},
-      {"from": "start", "to": "retain_host_resources", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "dispatch", "schedule": true, "transfer": true},
-      {"from": "retain_host_resources", "to": "resources", "schedule": false, "transfer": true},
-      {"from": "retain_host_resources", "to": "service", "schedule": false, "transfer": true}
+      {"from": "start", "to": "dispatch", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "dispatch", "to": "resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "dispatch", "to": "service", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "dispatch", "to": "authors", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "dispatch", "to": "notifications", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "dispatch", "to": "timers", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "resources", "to": "collect", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "service", "to": "collect", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "authors", "to": "collect", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "notifications", "to": "collect", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "timers", "to": "collect", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "collect", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "retain_host_resources", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "dispatch", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "retain_host_resources", "to": "resources", "edge_type": "vibeflow.edge.transfer"},
+      {"from": "retain_host_resources", "to": "service", "edge_type": "vibeflow.edge.transfer"}
     ],
     "outputs": [
       {

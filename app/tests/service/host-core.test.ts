@@ -204,7 +204,7 @@ describe('ERA 原生辅助workflow核心', () => {
     const gate = host.capabilities['era.tavern.startup_gate'];
     gate.activate({ route: 'allow' });
     const count = listenerCount();
-    expect(count).toBe(4);
+    expect(owner.handlers.get('button:手动同步状态')?.size).toBe(1);
     gate.activate({ route: 'allow' });
     expect(listenerCount()).toBe(count);
     owner.page.dispatchEvent(new Event('pagehide'));
@@ -225,7 +225,7 @@ describe('ERA 原生辅助workflow核心', () => {
     expect(
       allowed.host.capabilities['era.tavern.startup_gate'].activate({ route: 'allow', classification: 'character' }),
     ).toEqual({ activated: true });
-    expect(allowed.listenerCount()).toBe(4);
+    expect(allowed.owner.handlers.get('button:手动同步状态')?.size).toBe(1);
     await allowed.host.stop();
     expect(allowed.listenerCount()).toBe(0);
   });

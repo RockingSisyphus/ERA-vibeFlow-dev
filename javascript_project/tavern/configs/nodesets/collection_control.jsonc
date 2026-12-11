@@ -18,7 +18,6 @@
     }
   ],
   "pipeline": {
-    "entry_mode": "sync",
     "inputs": [
       {
         "key": "frame",
@@ -71,11 +70,11 @@
       }
     ],
     "edges": [
-      {"from": "prepare_commands", "to": "apply_commands_loop", "schedule": true, "transfer": true},
-      {"from": "apply_commands", "to": "return_control", "schedule": true, "transfer": true},
-      {"from": "apply_commands_loop", "to": "apply_commands", "schedule": true, "transfer": true},
-      {"from": "start", "to": "prepare_commands", "schedule": true, "transfer": true},
-      {"from": "return_control", "to": "end", "schedule": true, "transfer": true}
+      {"from": "prepare_commands", "to": "apply_commands_loop", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_commands", "to": "return_control", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "apply_commands_loop", "to": "apply_commands", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "start", "to": "prepare_commands", "edge_type": "vibeflow.edge.schedule_transfer"},
+      {"from": "return_control", "to": "end", "edge_type": "vibeflow.edge.schedule_transfer"}
     ],
     "outputs": [
       {
